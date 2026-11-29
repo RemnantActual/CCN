@@ -2,6 +2,7 @@ const db = require("../../db/db");
 const config = require("../../config");
 const tokens = require("../tokens");
 const { hasMinimumTier, getMemberTier, TIER_LABELS } = require("../permissions");
+const { getType } = require("../orders/types");
 
 // Quest board engine. No Discord calls in here: every function is
 // synchronous better-sqlite3, so handlers can use it before their first ack.
@@ -9,12 +10,19 @@ const { hasMinimumTier, getMemberTier, TIER_LABELS } = require("../permissions")
 // Two kinds share one table:
 // - quest:  admin-made, gated by rank (config.quests.ranks maps a rank to the
 //           minimum tier). Any number of members can complete it; each is
-//           paid once, when Trusted Few+ approve their claim.
+//           paid once. It carries an order type (src/lib/orders/types): a
+//           'manual' quest is completed by proof that Trusted Few+ approve;
+//           any other type completes automatically (see auto.js).
 // - bounty: member-made. The poster's tokens are taken into escrow when it's
 //           posted. The first claim the poster approves is paid from that
 //           escrow and closes it; cancel or expiry refunds the poster.
 // Every escrow move is in the same transaction as the status change that
 // causes it, so a bounty can never pay out twice or refund after paying.
+//
+// Members Accept first (a quest_claims row, status 'accepted'). From there:
+// proof -> 'pending' -> 'approved' (paid) or 'denied' (can resubmit), or, for
+// an automatic quest, the matching activity moves 'accepted' -> 'approved'.
+// Only accepted members are ever auto-completed.
 
 const RANKS = ["S", "A", "B", "C", "D"];
 const rankTier = (rank) => config.quests?.ranks?.[rank] ?? "randoms";
@@ -27,8 +35,15 @@ const MAX_DAYS = 30;
 class EscrowShort extends Error {}
 
 function hydrate(row) {
-  return row ? { ...row, reward: JSON.parse(row.reward) } : null;
+  return row ? { ...row, reward: JSON.parse(row.reward), target: JSON.parse(row.target ?? "{}") } : null;
 }
+
+// Automatic: completed by detected activity, not proof. Bounties never are.
+const isAuto = (quest) => quest.kind === "quest" && !!getType(quest.type) && !getType(quest.type).claimable;
+
+// What the member has to do, in the order type's own words ("" for manual,
+// where the quest's description already says it).
+const howTo = (quest) => (isAuto(quest) ? getType(quest.type).describe(quest.target) : "");
 
 const getQuest = (id) => hydrate(db.prepare("SELECT * FROM quests WHERE id = ?").get(id));
 
@@ -65,14 +80,15 @@ function parseDetails({ title, description, days }) {
 }
 
 const insertStmt = db.prepare(
-  `INSERT INTO quests (kind, title, description, rank, reward, poster_id, deadline_at)
-   VALUES (?, ?, ?, ?, ?, ?, CASE WHEN ? > 0 THEN datetime('now', '+' || ? || ' days') END)`
+  `INSERT INTO quests (kind, type, target, title, description, rank, reward, poster_id, deadline_at)
+   VALUES (?, ?, ?, ?, ?, ?, ?, ?, CASE WHEN ? > 0 THEN datetime('now', '+' || ? || ' days') END)`
 );
 
-function createQuest({ title, description, rank, reward, days = 0, posterId }) {
+function createQuest({ title, description, rank, reward, days = 0, posterId, type = "manual", target = {} }) {
   if (!RANKS.includes(rank)) throw new Error(`Unknown rank: ${rank}`);
   if (!hasReward(reward)) throw new Error("A quest needs a reward.");
-  const { lastInsertRowid } = insertStmt.run("quest", title, description, rank, JSON.stringify(reward), posterId, days, days);
+  if (!getType(type)) throw new Error(`Unknown quest type: ${type}`);
+  const { lastInsertRowid } = insertStmt.run("quest", type, JSON.stringify(target), title, description, rank, JSON.stringify(reward), posterId, days, days);
   return getQuest(lastInsertRowid);
 }
 
@@ -85,7 +101,7 @@ function createBounty({ title, description, reward, days = 0, posterId }) {
   }
   try {
     const id = db.transaction(() => {
-      const { lastInsertRowid } = insertStmt.run("bounty", title, description, null, JSON.stringify(reward), posterId, days, days);
+      const { lastInsertRowid } = insertStmt.run("bounty", "manual", "{}", title, description, null, JSON.stringify(reward), posterId, days, days);
       if (!tokens.spend(posterId, reward, { reason: "bounty_escrow", actorId: posterId, ref: String(lastInsertRowid) })) throw new EscrowShort();
       return lastInsertRowid;
     })();
@@ -96,36 +112,108 @@ function createBounty({ title, description, reward, days = 0, posterId }) {
   }
 }
 
-// Sync: why this member can't claim this quest right now, or null. member is
-// the live guild member (roles are re-checked every time, never cached).
-function claimProblem(quest, userId, member) {
+const claimRow = (questId, userId) => db.prepare("SELECT status FROM quest_claims WHERE quest_id = ? AND discord_id = ?").get(questId, userId);
+
+// Sync: the checks every action shares (open, not your own bounty, a server
+// member of the right rank). member is the live guild member: roles are
+// re-checked every time, never cached.
+function baseProblem(quest, userId, member) {
   if (!quest) return "That quest doesn't exist.";
   if (quest.status !== "open" || isPastDeadline(quest)) return "That one is already closed.";
-  if (quest.kind === "bounty" && quest.poster_id === userId) return "You can't claim your own bounty.";
+  if (quest.kind === "bounty" && quest.poster_id === userId) return "You can't take your own bounty.";
   if (!member || !getMemberTier(member)) return "Only server members can take quests.";
   if (quest.kind === "quest" && !hasMinimumTier(member, rankTier(quest.rank))) {
     return `Rank ${quest.rank} quests are for ${TIER_LABELS[rankTier(quest.rank)]} and up.`;
   }
-  const claim = db.prepare("SELECT status FROM quest_claims WHERE quest_id = ? AND discord_id = ?").get(quest.id, userId);
-  if (claim?.status === "pending") return "Your proof is already waiting for review.";
-  if (claim?.status === "approved") return "You've already completed this one.";
   return null;
 }
 
-// Records a pending claim (re-opens a denied one). Returns { ok } or { error }.
+const STATUS_PROBLEMS = {
+  accepted: "You've already accepted this one.",
+  denied: "You've already accepted this one.",
+  pending: "Your proof is already waiting for review.",
+  approved: "You've already completed this one."
+};
+
+// Sync: why this member can't accept right now, or null.
+function acceptProblem(quest, userId, member) {
+  const base = baseProblem(quest, userId, member);
+  if (base) return base;
+  const row = claimRow(quest.id, userId);
+  return row ? STATUS_PROBLEMS[row.status] : null;
+}
+
+// Returns { ok } or { error }.
+function accept(questId, userId, member) {
+  const problem = acceptProblem(getQuest(questId), userId, member);
+  if (problem) return { error: problem };
+  const changed = db.prepare("INSERT OR IGNORE INTO quest_claims (quest_id, discord_id, status) VALUES (?, ?, 'accepted')").run(questId, userId).changes;
+  return changed === 1 ? { ok: true } : { error: STATUS_PROBLEMS.accepted };
+}
+
+// Gives the quest back. Only before proof is in; returns true if dropped.
+const drop = db.transaction((questId, userId) => {
+  const changed = db.prepare("DELETE FROM quest_claims WHERE quest_id = ? AND discord_id = ? AND status IN ('accepted', 'denied')").run(questId, userId).changes;
+  if (changed) db.prepare("DELETE FROM quest_voice_progress WHERE quest_id = ? AND discord_id = ?").run(questId, userId);
+  return changed === 1;
+});
+
+// Sync: why this member can't submit proof right now, or null.
+function claimProblem(quest, userId, member) {
+  const base = baseProblem(quest, userId, member);
+  if (base) return base;
+  if (isAuto(quest)) return "This one completes automatically once you've done it.";
+  const row = claimRow(quest.id, userId);
+  if (!row) return "Accept it first.";
+  if (row.status === "pending" || row.status === "approved") return STATUS_PROBLEMS[row.status];
+  return null;
+}
+
+// Moves an accepted (or denied) claim to pending with the proof.
+// Returns { ok } or { error }.
 function openClaim(questId, userId, note, member) {
   const problem = claimProblem(getQuest(questId), userId, member);
   if (problem) return { error: problem };
   const changed = db
     .prepare(
-      `INSERT INTO quest_claims (quest_id, discord_id, note) VALUES (?, ?, ?)
-       ON CONFLICT(quest_id, discord_id) DO UPDATE SET
-         note = excluded.note, status = 'pending', reviewed_by = NULL, alert_message_id = NULL, created_at = datetime('now')
-       WHERE quest_claims.status = 'denied'`
+      `UPDATE quest_claims SET note = ?, status = 'pending', reviewed_by = NULL, alert_message_id = NULL, created_at = datetime('now')
+       WHERE quest_id = ? AND discord_id = ? AND status IN ('accepted', 'denied')`
     )
-    .run(questId, userId, note || null).changes;
-  return changed === 1 ? { ok: true } : { error: "Your proof is already waiting for review." };
+    .run(note || null, questId, userId).changes;
+  return changed === 1 ? { ok: true } : { error: STATUS_PROBLEMS.pending };
 }
+
+// Automatic completion for an accepted member. Returns true only the first
+// time, and only while the quest is open.
+const completeAuto = db.transaction((questId, userId) => {
+  const quest = getQuest(questId);
+  if (!quest || quest.status !== "open" || isPastDeadline(quest) || !isAuto(quest)) return false;
+  const changed = db.prepare("UPDATE quest_claims SET status = 'approved' WHERE quest_id = ? AND discord_id = ? AND status = 'accepted'").run(questId, userId).changes;
+  if (changed !== 1) return false;
+  tokens.grantMany(userId, quest.reward, { reason: "quest_reward", actorId: null, ref: String(questId) });
+  return true;
+});
+
+const acceptedMembers = (questId) => db.prepare("SELECT discord_id FROM quest_claims WHERE quest_id = ? AND status = 'accepted'").all(questId).map((r) => r.discord_id);
+
+const listOpenAuto = () => listOpen().filter(isAuto);
+
+// One more minute in a voice quest's channel. Returns the running total.
+const creditVoiceMinute = (questId, userId) =>
+  db
+    .prepare(
+      "INSERT INTO quest_voice_progress (quest_id, discord_id, minutes) VALUES (?, ?, 1) ON CONFLICT(quest_id, discord_id) DO UPDATE SET minutes = minutes + 1 RETURNING minutes"
+    )
+    .get(questId, userId).minutes;
+
+const voiceMinutes = (questId, userId) => db.prepare("SELECT minutes FROM quest_voice_progress WHERE quest_id = ? AND discord_id = ?").get(questId, userId)?.minutes ?? 0;
+
+// Open quests this member has taken on and not finished.
+const myActive = (userId) =>
+  db
+    .prepare("SELECT q.*, c.status AS my_status FROM quests q JOIN quest_claims c ON c.quest_id = q.id WHERE c.discord_id = ? AND q.status = 'open' AND c.status != 'approved' ORDER BY q.id")
+    .all(userId)
+    .map((r) => ({ ...hydrate(r), my_status: r.my_status }));
 
 // Sync: may this reviewer decide claims on this quest? Quests: Trusted Few+.
 // Bounties: the poster, or Council (member may be null in a DM).
@@ -187,6 +275,8 @@ function expireDue() {
 }
 
 const pendingClaimCount = (questId) => db.prepare("SELECT COUNT(*) AS n FROM quest_claims WHERE quest_id = ? AND status = 'pending'").get(questId).n;
+const memberStatus = (questId, userId) => claimRow(questId, userId)?.status ?? null;
+const takerCount = (questId) => db.prepare("SELECT COUNT(*) AS n FROM quest_claims WHERE quest_id = ? AND status IN ('accepted', 'pending', 'denied')").get(questId).n;
 const completerCount = (questId) => db.prepare("SELECT COUNT(*) AS n FROM quest_claims WHERE quest_id = ? AND status = 'approved'").get(questId).n;
 
 module.exports = {
@@ -197,14 +287,27 @@ module.exports = {
   MAX_DESCRIPTION,
   MAX_DAYS,
   getQuest,
+  isAuto,
+  howTo,
   listOpen,
+  listOpenAuto,
+  myActive,
   listOpenBountiesBy,
   isPastDeadline,
   parseDetails,
   createQuest,
   createBounty,
+  acceptProblem,
+  accept,
+  drop,
   claimProblem,
   openClaim,
+  completeAuto,
+  acceptedMembers,
+  creditVoiceMinute,
+  voiceMinutes,
+  memberStatus,
+  takerCount,
   canReview,
   reviewClaim,
   cancel,

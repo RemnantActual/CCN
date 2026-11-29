@@ -13,6 +13,7 @@ const db = require("../../db/db");
 const config = require("../../config");
 const tokens = require("../tokens");
 const quests = require("./quests");
+const auto = require("./auto");
 const { discordTimestamp } = require("../time");
 const { TIER_LABELS } = require("../permissions");
 
@@ -22,7 +23,9 @@ const { TIER_LABELS } = require("../permissions");
 // (quest id, member id), so these keep working across restarts.
 //
 //   qst:pick                     select on the board -> ephemeral detail
+//   qst:accept:<id>, qst:drop:<id>  take a quest on, or give it back
 //   qst:claim:<id>               "Submit proof" -> modal qst:claimmodal:<id>
+//   qst:mine                     My quests: what you've accepted
 //   qst:approve|deny:<id>:<user> review buttons (adminAlerts, or the poster's DM)
 //   qst:b:*                      bounty posting / My bounties (bountyFlow.js)
 
@@ -31,6 +34,9 @@ const CLAIM_PREFIX = "qst:claim:";
 const CLAIM_MODAL_PREFIX = "qst:claimmodal:";
 const APPROVE_PREFIX = "qst:approve:";
 const DENY_PREFIX = "qst:deny:";
+const ACCEPT_PREFIX = "qst:accept:";
+const DROP_PREFIX = "qst:drop:";
+const MY_QUESTS_ID = "qst:mine";
 const NEW_BOUNTY_ID = "qst:b:new";
 const MY_BOUNTIES_ID = "qst:b:mine";
 
@@ -41,7 +47,8 @@ const clip = (text, n) => (text.length > n ? text.slice(0, n - 1) + "…" : text
 const deadlineText = (q) => (q.deadline_at ? `ends ${discordTimestamp(q.deadline_at, "R")}` : "no deadline");
 
 function questLine(q) {
-  return `**#${q.id} · ${q.title}**\n${tokens.formatAmounts(q.reward)} · ${deadlineText(q)}`;
+  const auto = quests.isAuto(q) ? " · ⚙️ auto-tracked" : "";
+  return `**#${q.id} · ${q.title}**\n${tokens.formatAmounts(q.reward)} · ${deadlineText(q)}${auto} · ${quests.takerCount(q.id)} on it`;
 }
 function bountyLine(q) {
   return `**#${q.id} · ${q.title}** — posted by <@${q.poster_id}>\n${tokens.formatAmounts(q.reward)} · ${deadlineText(q)}`;
@@ -84,7 +91,7 @@ function boardPayload() {
       .setColor(BOUNTY_COLOR)
       .setTitle("🎯 Bounties")
       .setDescription(fitLines(bountyList.map(bountyLine), "_No open bounties. Post one with the button below._"))
-      .setFooter({ text: "Pick a quest or bounty below to see details and submit proof. Rewards are paid in tokens." })
+      .setFooter({ text: "Pick one below, press Accept, then complete it. Auto-tracked quests pay as soon as you do them." })
   ];
 
   const components = [];
@@ -107,6 +114,7 @@ function boardPayload() {
   }
   components.push(
     new ActionRowBuilder().addComponents(
+      new ButtonBuilder().setCustomId(MY_QUESTS_ID).setLabel("My quests").setEmoji("📜").setStyle(ButtonStyle.Primary),
       new ButtonBuilder().setCustomId(NEW_BOUNTY_ID).setLabel("Post a bounty").setEmoji("🎯").setStyle(ButtonStyle.Danger),
       new ButtonBuilder().setCustomId(MY_BOUNTIES_ID).setLabel("My bounties").setStyle(ButtonStyle.Secondary)
     )
@@ -147,6 +155,7 @@ async function doRefresh(client) {
 // Every minute: expire anything past its deadline, refund bounties, redraw.
 async function runQuestSweep(client) {
   const expired = quests.expireDue();
+  await auto.runAutoSweep(client).catch((err) => console.error("Quest auto sweep failed:", err));
   if (!expired.length) return;
   for (const q of expired) {
     if (q.kind !== "bounty") continue;
@@ -158,28 +167,57 @@ async function runQuestSweep(client) {
 
 // ---------- detail + claim ----------
 
-function detailPayload(quest, userId, member) {
-  const problem = quests.claimProblem(quest, userId, member);
+// What the member sees for one quest, and which buttons they get, depends
+// on where they are with it: not taken, accepted, proof pending, denied, done.
+function detailPayload(quest, userId, member, note = "") {
+  const status = quests.memberStatus(quest.id, userId);
+  const isAuto = quests.isAuto(quest);
   const embed = new EmbedBuilder()
     .setColor(quest.kind === "quest" ? QUEST_COLOR : BOUNTY_COLOR)
-    .setTitle(`${quest.kind === "quest" ? `📜 Rank ${quest.rank} quest` : "🎯 Bounty"} #${quest.id}: ${quest.title}`)
-    .setDescription(quest.description)
-    .addFields(
-      { name: "Reward", value: tokens.formatAmounts(quest.reward) || "—", inline: true },
-      { name: "Deadline", value: quest.deadline_at ? discordTimestamp(quest.deadline_at, "F") : "None", inline: true },
-      quest.kind === "quest"
-        ? { name: "Who can take it", value: `${TIER_LABELS[quests.rankTier(quest.rank)]} and up`, inline: true }
-        : { name: "Posted by", value: `<@${quest.poster_id}>`, inline: true }
-    );
-  if (quest.kind === "quest") embed.addFields({ name: "Completed by", value: String(quests.completerCount(quest.id)), inline: true });
+    .setTitle(clip(`${quest.kind === "quest" ? `📜 Rank ${quest.rank} quest` : "🎯 Bounty"} #${quest.id}: ${quest.title}`, 256))
+    .setDescription(quest.description);
+  if (isAuto) embed.addFields({ name: "⚙️ Auto-tracked", value: quests.howTo(quest) });
+  embed.addFields(
+    { name: "Reward", value: tokens.formatAmounts(quest.reward) || "—", inline: true },
+    { name: "Deadline", value: quest.deadline_at ? discordTimestamp(quest.deadline_at, "F") : "None", inline: true },
+    quest.kind === "quest"
+      ? { name: "Who can take it", value: `${TIER_LABELS[quests.rankTier(quest.rank)]} and up`, inline: true }
+      : { name: "Posted by", value: `<@${quest.poster_id}>`, inline: true }
+  );
+  if (quest.kind === "quest") embed.addFields({ name: "On it / done", value: `${quests.takerCount(quest.id)} / ${quests.completerCount(quest.id)}`, inline: true });
+  if (status === "accepted" && quest.type === "voice") {
+    embed.addFields({ name: "Your progress", value: `${quests.voiceMinutes(quest.id, userId)} / ${quest.target.minutes} minutes`, inline: true });
+  }
+
+  const accept = new ButtonBuilder().setCustomId(ACCEPT_PREFIX + quest.id).setLabel("Accept").setEmoji("✋").setStyle(ButtonStyle.Primary);
+  const submit = (label) => new ButtonBuilder().setCustomId(CLAIM_PREFIX + quest.id).setLabel(label).setEmoji("✅").setStyle(ButtonStyle.Success);
+  const drop = new ButtonBuilder().setCustomId(DROP_PREFIX + quest.id).setLabel("Drop it").setStyle(ButtonStyle.Secondary);
+
+  let line;
+  let buttons = [];
+  if (!status) {
+    const problem = quests.acceptProblem(quest, userId, member);
+    line = problem ? `_${problem}_` : isAuto ? "Accept it, then just do it: it's tracked and paid automatically." : "Accept it, do it, then submit your proof.";
+    buttons = [accept.setDisabled(!!problem)];
+  } else if (status === "accepted") {
+    line = isAuto ? "✋ **Accepted.** Go do it: you'll be paid automatically the moment it's detected." : "✋ **Accepted.** Done it? Submit your proof.";
+    buttons = isAuto ? [drop] : [submit("Complete: submit proof"), drop];
+  } else if (status === "denied") {
+    line = "❌ Your last proof was denied. You can submit again.";
+    buttons = [submit("Submit proof again"), drop];
+  } else if (status === "pending") {
+    line = `⏳ Your proof is waiting for ${quest.kind === "bounty" ? "the poster" : "an admin"} to review.`;
+  } else {
+    line = "✅ **Completed.** You've been paid for this one.";
+  }
+  if (quest.status !== "open" && status !== "approved") {
+    line = "_That one is closed now._";
+    buttons = [];
+  }
   return {
-    content: problem ? `_${problem}_` : "Done it? Submit your proof and it'll be reviewed.",
+    content: `${note ? note + "\n\n" : ""}${line}`,
     embeds: [embed],
-    components: [
-      new ActionRowBuilder().addComponents(
-        new ButtonBuilder().setCustomId(CLAIM_PREFIX + quest.id).setLabel("Submit proof").setStyle(ButtonStyle.Success).setDisabled(!!problem)
-      )
-    ],
+    components: buttons.length ? [new ActionRowBuilder().addComponents(buttons)] : [],
     allowedMentions: { parse: [] }
   };
 }
@@ -220,6 +258,50 @@ async function handlePick(interaction) {
   return respond(interaction, detailPayload(quest, interaction.user.id, interaction.member));
 }
 
+async function handleAccept(interaction) {
+  const quest = quests.getQuest(Number(interaction.customId.slice(ACCEPT_PREFIX.length)));
+  if (!quest) return respond(interaction, { content: "That quest doesn't exist.", embeds: [], components: [] });
+  const result = quests.accept(quest.id, interaction.user.id, interaction.member);
+  const note = result.error ? `⚠️ ${result.error}` : "";
+  await respond(interaction, detailPayload(quests.getQuest(quest.id), interaction.user.id, interaction.member, note));
+  // Keep the board's "on it" counts current, and (re)join a thread target.
+  if (result.ok) {
+    if (quests.isAuto(quest)) await auto.startQuest(interaction.client, quest);
+    await refreshBoard(interaction.client);
+  }
+}
+
+async function handleDrop(interaction) {
+  const quest = quests.getQuest(Number(interaction.customId.slice(DROP_PREFIX.length)));
+  if (!quest) return respond(interaction, { content: "That quest doesn't exist.", embeds: [], components: [] });
+  const dropped = quests.drop(quest.id, interaction.user.id);
+  await respond(interaction, detailPayload(quest, interaction.user.id, interaction.member, dropped ? "Dropped. You can accept it again any time it's open." : ""));
+  if (dropped) await refreshBoard(interaction.client);
+}
+
+const STATUS_LABELS = { accepted: "✋ accepted", pending: "⏳ proof pending", denied: "❌ proof denied" };
+
+function myQuestsPayload(userId) {
+  const mine = quests.myActive(userId);
+  if (!mine.length) return { content: "You haven't accepted anything open. Pick a quest or bounty on the board and press **Accept**.", embeds: [], components: [] };
+  const lines = mine.map((q) => `**#${q.id} · ${q.title}** · ${STATUS_LABELS[q.my_status] ?? q.my_status}${quests.isAuto(q) ? " · ⚙️ auto" : ""}`);
+  return {
+    content: `**Your quests:**\n${lines.join("\n").slice(0, 1800)}`,
+    embeds: [],
+    components: [
+      new ActionRowBuilder().addComponents(
+        new StringSelectMenuBuilder()
+          .setCustomId(PICK_ID)
+          .setPlaceholder("Open one…")
+          .addOptions(mine.slice(0, 25).map((q) => ({ label: clip(`#${q.id} ${q.title}`, 100), value: String(q.id) })))
+      )
+    ],
+    allowedMentions: { parse: [] }
+  };
+}
+
+const handleMyQuests = (interaction) => respond(interaction, myQuestsPayload(interaction.user.id));
+
 async function handleClaimButton(interaction) {
   const quest = quests.getQuest(Number(interaction.customId.slice(CLAIM_PREFIX.length)));
   const problem = quests.claimProblem(quest, interaction.user.id, interaction.member);
@@ -236,7 +318,10 @@ async function handleClaimModal(interaction) {
 
   const quest = quests.getQuest(questId);
   const reviewer = quest.kind === "bounty" ? "The poster" : "An admin";
-  await interaction.reply({ content: `Proof sent. ${reviewer} will check it, and you'll get a DM either way.`, flags: MessageFlags.Ephemeral });
+  const sentNote = `Proof sent. ${reviewer} will check it, and you'll get a DM either way.`;
+  // The modal came from a private detail screen: refresh it in place.
+  if (interaction.message?.flags?.has(MessageFlags.Ephemeral)) await interaction.update(detailPayload(quest, interaction.user.id, interaction.member, sentNote));
+  else await interaction.reply({ content: sentNote, flags: MessageFlags.Ephemeral });
 
   const header = quest.kind === "bounty" ? `🎯 **Bounty #${questId} claim**` : `📜 **Rank ${quest.rank} quest #${questId} claim**`;
   const content = `${header} from <@${interaction.user.id}>\n**${quest.kind === "bounty" ? "Bounty" : "Quest"}:** ${clip(quest.title, 200)}\n**Proof:** ${clip(note, 1500)}`;
@@ -292,8 +377,15 @@ module.exports = {
   PICK_ID,
   CLAIM_PREFIX,
   CLAIM_MODAL_PREFIX,
+  ACCEPT_PREFIX,
+  DROP_PREFIX,
+  MY_QUESTS_ID,
   NEW_BOUNTY_ID,
   MY_BOUNTIES_ID,
+  myQuestsPayload,
+  handleAccept,
+  handleDrop,
+  handleMyQuests,
   boardPayload,
   refreshBoard,
   runQuestSweep,

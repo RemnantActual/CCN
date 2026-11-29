@@ -165,6 +165,7 @@ async function processJoin(member) {
   // A live "Recruit someone" order pays its reward on top of the referral
   // tokens above, as a separate payout (order_reward vs referral_join).
   await orders.handleEvent(member.client, "recruit", inviterId).catch((err) => console.error("Order recruit hook error:", err));
+  await require("./quests/auto").handleQuestEvent(member.client, "recruit", inviterId).catch((err) => console.error("Quest recruit hook error:", err));
 }
 
 async function onMemberAdd(member) {

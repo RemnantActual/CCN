@@ -1,4 +1,4 @@
-# CLASSIFIED Discord Bot
+# CCN
 
 Discord bot for the CLASSIFIED community: Compulsion Canary Network (CCN) check-ins,
 tier/vetting management, and real-world meetup scheduling.
@@ -181,11 +181,13 @@ Seven token types per member (`src/lib/tokens.js`): Tier I **Red / Green / Blue*
 
 Engine in `src/lib/quests/quests.js` (sync DB only), board and long-lived `qst:` components in `src/lib/quests/board.js`, bounty posting in `src/lib/quests/bountyFlow.js`.
 
-**The board** is one message in `channels.questBoard`, edited in place whenever anything opens or closes, redrawn on startup, and reposted if someone deletes it. It lists open **quests** grouped by rank and open **bounties**, with a picker (shows details and a **Submit proof** button), **Post a bounty**, and **My bounties**. **`/m` → Quests** (home server only) shows the same thing privately.
+**The board** is one message in `channels.questBoard`, edited in place whenever anything opens or closes, redrawn on startup, and reposted if someone deletes it. It lists open **quests** grouped by rank and open **bounties**, with a picker, **My quests**, **Post a bounty**, and **My bounties**. **`/m` → Quests** (home server only) shows the same thing privately.
 
-**Quests** (`/a` → Quests, Trusted Few+, `src/lib/hubs/admin/quest.js`) — any number open at once. Title, description, optional deadline (1–30 days) → rank → reward → preview → post. The rank sets who can take it (`quests.ranks`, checked against live roles on every claim). A member submits proof, it lands in `adminAlerts` with Approve/Deny for Trusted Few+, and each member is paid at most once per quest (a denied member can resubmit). The panel also cancels a quest or bounty (cancelling a bounty refunds its poster).
+**Accept → complete.** Picking a quest or bounty opens its details with buttons for where the member is with it: **Accept** → (**Complete: submit proof** or, for auto-tracked quests, nothing to press) and **Drop it** → ⏳ proof pending → ✅ completed (or ❌ denied → **Submit proof again**). **My quests** lists what you've accepted. Accept re-checks the rank against live roles; dropping is only possible before proof is in.
 
-**Bounties** — any member can post one (up to `quests.maxOpenBountiesPerMember` open at once): reward first (capped at their balance), then title, description and days open (default 7). Posting takes the reward into **escrow** in the same transaction as the insert, so a bounty can't exist unfunded. Hunters submit proof; the claim is DMed to the poster with Approve/Deny (to `adminAlerts` if their DMs are closed, where Council can approve). The first approval pays the hunter from escrow and closes the bounty. Cancelling (My bounties, or an admin) or expiring (per-minute sweep) refunds the poster. Every escrow move is in the same transaction as the status change that causes it, so a bounty can never both pay and refund. Ledger reasons: `quest_reward`, `bounty_escrow`, `bounty_payout`, `bounty_refund`.
+**Quests** (`/a` → Quests, Trusted Few+, `src/lib/hubs/admin/quest.js`) — any number open at once. Title, briefing, optional deadline (1–30 days) → **type** → target → rank → reward → preview → post. The types are the `/a` Order types: **Manual** (proof, reviewed by Trusted Few+ in `adminAlerts`) or one that's **auto-tracked** for members who accepted — vote on a poll or react to a message (paste its link), reply or post an image in a channel/thread, spend X minutes in voice, play a game, check in, recruit someone. Auto quests reuse the order matchers unchanged (`src/lib/quests/auto.js`, fed from the same event hooks plus the per-minute sweep). Unlike orders, a quest doesn't create its own poll or thread: link an existing one. The rank sets who can take it (`quests.ranks`). Each member is paid at most once per quest. The panel also cancels a quest or bounty (cancelling a bounty refunds its poster).
+
+**Bounties** — any member can post one (up to `quests.maxOpenBountiesPerMember` open at once): reward first (capped at their balance), then title, description and days open (default 7). Posting takes the reward into **escrow** in the same transaction as the insert, so a bounty can't exist unfunded. Hunters accept it, then submit proof; the claim is DMed to the poster with Approve/Deny (to `adminAlerts` if their DMs are closed, where Council can approve). The first approval pays the hunter from escrow and closes the bounty. Cancelling (My bounties, or an admin) or expiring (per-minute sweep) refunds the poster. Every escrow move is in the same transaction as the status change that causes it, so a bounty can never both pay and refund. Ledger reasons: `quest_reward`, `bounty_escrow`, `bounty_payout`, `bounty_refund`.
 
 ## YouTube Uploads
 
@@ -194,7 +196,7 @@ Engine in `src/lib/quests/quests.js` (sync DB only), board and long-lived `qst:`
 ## Data
 
 All state lives in a single SQLite file (`data/ccn.sqlite` by default, gitignored).
-Tables: `users`, `checkins`, `meetups`, `missed_checkin_alerts`, `dm_threads`, `dm_relay_messages`, `tasks`, `games`, `game_submissions`, `game_cards`, `warnings`, `personal_reminders`, `unmatched_game_activities`, `token_balances`, `token_ledger`, `orders`, `order_completions`, `order_voice_progress`, `reward_redemptions`, `cyberware_installs`, `quests`, `quest_claims`, `quest_board`, `youtube_channels`, `youtube_seen`.
+Tables: `users`, `checkins`, `meetups`, `missed_checkin_alerts`, `dm_threads`, `dm_relay_messages`, `tasks`, `games`, `game_submissions`, `game_cards`, `warnings`, `personal_reminders`, `unmatched_game_activities`, `token_balances`, `token_ledger`, `orders`, `order_completions`, `order_voice_progress`, `reward_redemptions`, `cyberware_installs`, `quests`, `quest_claims`, `quest_voice_progress`, `quest_board`, `youtube_channels`, `youtube_seen`.
 
 A task's row is deleted the moment it's marked complete (or its thread is deleted
 some other way) — there's no completed-task archive, matching "the thread is

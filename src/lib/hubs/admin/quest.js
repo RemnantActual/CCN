@@ -4,6 +4,7 @@ const {
   ButtonStyle,
   EmbedBuilder,
   StringSelectMenuBuilder,
+  ChannelSelectMenuBuilder,
   ModalBuilder,
   TextInputBuilder,
   TextInputStyle,
@@ -13,16 +14,30 @@ const config = require("../../../config");
 const tokens = require("../../tokens");
 const quests = require("../../quests/quests");
 const board = require("../../quests/board");
+const auto = require("../../quests/auto");
+const { TYPES, getType } = require("../../orders/types");
 const { isTrustedFewPlus, TIER_LABELS } = require("../../permissions");
 const { setState, getState, clearState } = require("../pendingState");
 const { createRewardBuilder } = require("../rewardBuilder");
 
 // /a Quests (Trusted Few+). Panel: what's open, New quest, Cancel one.
-// New quest: details modal -> rank -> reward builder -> preview -> Post.
+// New quest: details modal -> type -> target -> rank -> reward -> preview -> Post.
+//
+// Types are the /a Order types (src/lib/orders/types). "Manual" completes by
+// proof that Trusted Few+ approve; every other type is tracked and paid
+// automatically for members who pressed Accept. Polls and threads have to
+// exist already (link the poll message / pick the thread): unlike orders, a
+// quest doesn't create its own.
 // Cancelling a bounty here refunds its poster.
 
 const NEW_ID = "ab:quest:new";
 const MODAL_ID = "ab:quest:modal";
+const TYPE_SELECT_ID = "ab:quest:type";
+const GAME_SELECT_ID = "ab:quest:game";
+const CHANNEL_SELECT_ID = "ab:quest:channel";
+const MINUTES_SELECT_ID = "ab:quest:minutes";
+const LINK_MODAL_ID = "ab:quest:link";
+const LINK_BUTTON_ID = "ab:quest:linkopen";
 const RANK_SELECT_ID = "ab:quest:rank";
 const POST_ID = "ab:quest:post";
 const ABORT_ID = "ab:quest:abort";
@@ -34,18 +49,29 @@ const abortButton = () => new ButtonBuilder().setCustomId(ABORT_ID).setLabel("Di
 
 const builder = createRewardBuilder("ab:quest:", {
   nextLabel: "Next: preview",
-  header: (state) => `**New rank ${state.rank} quest:** ${state.title}\nEach member whose proof is approved gets this reward.`,
+  header: (state) => `**New rank ${state.rank} quest:** ${state.title}\nEach member who completes it gets this reward.`,
   extraButtons: () => [abortButton()]
 });
+
+const TYPE_HINTS = {
+  manual: "Members submit proof; Trusted Few+ approve it",
+  poll: "Vote on an existing poll (paste its link)",
+  react: "React to a message (paste its link)",
+  reply: "Post in a channel or thread",
+  image: "Post an image in a channel or thread",
+  voice: "Spend X minutes in a voice channel",
+  game: "Play a game (Discord activity)",
+  checkin: "Do a check-in",
+  recruit: "Bring someone new into the server"
+};
 
 function panel(note = "") {
   const open = quests.listOpen();
   const lines = open.map(
-    (q) => `**#${q.id}** ${q.kind === "quest" ? `[${q.rank}]` : `[Bounty by <@${q.poster_id}>]`} ${q.title} · ${tokens.formatAmounts(q.reward)} · ${quests.pendingClaimCount(q.id)} pending`
+    (q) =>
+      `**#${q.id}** ${q.kind === "quest" ? `[${q.rank}${quests.isAuto(q) ? " · auto" : ""}]` : `[Bounty by <@${q.poster_id}>]`} ${q.title} · ${tokens.formatAmounts(q.reward)} · ${quests.takerCount(q.id)} on it · ${quests.pendingClaimCount(q.id)} pending`
   );
-  const components = [
-    new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId(NEW_ID).setLabel("New quest").setStyle(ButtonStyle.Success))
-  ];
+  const components = [new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId(NEW_ID).setLabel("New quest").setStyle(ButtonStyle.Success))];
   if (open.length) {
     components.unshift(
       new ActionRowBuilder().addComponents(
@@ -58,7 +84,7 @@ function panel(note = "") {
   }
   const body = open.length ? lines.join("\n").slice(0, 1700) : "Nothing open right now.";
   return {
-    content: `${note ? note + "\n\n" : ""}**Quest board** (<#${config.channels.questBoard}>)\n${body}\n\nClaims on quests land in <#${config.channels.adminAlerts}> for Trusted Few+ to review.`,
+    content: `${note ? note + "\n\n" : ""}**Quest board** (<#${config.channels.questBoard}>)\n${body}\n\nProof for manual quests lands in <#${config.channels.adminAlerts}> for Trusted Few+ to review.`,
     embeds: [],
     components,
     allowedMentions: { parse: [] }
@@ -79,41 +105,97 @@ function detailsModal() {
     .setTitle("New quest")
     .addComponents(
       row("title", "Title", TextInputStyle.Short, quests.MAX_TITLE, true, "e.g. Touch grass"),
-      row("description", "What do members have to do?", TextInputStyle.Paragraph, quests.MAX_DESCRIPTION, true, "And what counts as proof"),
+      row("description", "Briefing: what's the quest?", TextInputStyle.Paragraph, quests.MAX_DESCRIPTION, true, "For manual quests, also say what counts as proof"),
       row("days", `Days open (1-${quests.MAX_DAYS}, blank = no deadline)`, TextInputStyle.Short, 2, false, "7")
     );
 }
 
+const stepScreen = (content, rows) => ({ content, embeds: [], components: [...rows, new ActionRowBuilder().addComponents(abortButton())] });
+
+function typeStep(state, note = "") {
+  return stepScreen(`${note ? note + "\n\n" : ""}**${state.title}**\nHow is it completed?`, [
+    new ActionRowBuilder().addComponents(
+      new StringSelectMenuBuilder()
+        .setCustomId(TYPE_SELECT_ID)
+        .setPlaceholder("Quest type…")
+        .addOptions(TYPES.map((t) => ({ label: t.label.slice(0, 100), description: (TYPE_HINTS[t.key] ?? "").slice(0, 100) || undefined, value: t.key })))
+    )
+  ]);
+}
+
+function gameStep() {
+  return stepScreen("Which game do members have to play?", [
+    new ActionRowBuilder().addComponents(
+      new StringSelectMenuBuilder()
+        .setCustomId(GAME_SELECT_ID)
+        .setPlaceholder("Game…")
+        // Discord caps a select at 25 options.
+        .addOptions(config.gameTags.slice(0, 25).map((g) => ({ label: g.slice(0, 100), value: g.slice(0, 100) })))
+    )
+  ]);
+}
+
+function channelStep(type) {
+  return stepScreen(`${type.label}: pick the channel.`, [
+    new ActionRowBuilder().addComponents(
+      new ChannelSelectMenuBuilder().setCustomId(CHANNEL_SELECT_ID).setPlaceholder(type.targetHint ?? "Channel…").addChannelTypes(...type.channelTypes)
+    )
+  ]);
+}
+
+function minutesStep(type, channelId) {
+  return stepScreen(`How long in <#${channelId}>?`, [
+    new ActionRowBuilder().addComponents(
+      new StringSelectMenuBuilder()
+        .setCustomId(MINUTES_SELECT_ID)
+        .setPlaceholder("Minutes…")
+        .addOptions(type.minuteChoices.map((m) => ({ label: `${m} minutes`, value: String(m) })))
+    )
+  ]);
+}
+
+// A modal can't open straight from a select, so message types get a button.
+function linkStep(type, note = "") {
+  return stepScreen(`${note ? note + "\n\n" : ""}${type.label}: paste the message link.`, [
+    new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId(LINK_BUTTON_ID).setLabel("Paste message link").setStyle(ButtonStyle.Primary))
+  ]);
+}
+
+function linkModal(type) {
+  return new ModalBuilder()
+    .setCustomId(LINK_MODAL_ID)
+    .setTitle(type.label.slice(0, 45))
+    .addComponents(
+      new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId("link").setLabel(type.targetHint.slice(0, 45)).setStyle(TextInputStyle.Short).setRequired(true))
+    );
+}
+
 function rankStep(state) {
-  return {
-    content: `**${state.title}**\nWhat rank is it? The rank decides who can take it.`,
-    embeds: [],
-    components: [
-      new ActionRowBuilder().addComponents(
-        new StringSelectMenuBuilder()
-          .setCustomId(RANK_SELECT_ID)
-          .setPlaceholder("Rank…")
-          .addOptions(quests.RANKS.map((r) => ({ label: `Rank ${r}`, description: `${TIER_LABELS[quests.rankTier(r)]} and up`, value: r })))
-      ),
-      new ActionRowBuilder().addComponents(abortButton())
-    ]
-  };
+  const how = state.type === "manual" ? "completed by proof" : getType(state.type).describe(state.target);
+  return stepScreen(`**${state.title}**\n${how}\n\nWhat rank is it? The rank decides who can take it.`, [
+    new ActionRowBuilder().addComponents(
+      new StringSelectMenuBuilder()
+        .setCustomId(RANK_SELECT_ID)
+        .setPlaceholder("Rank…")
+        .addOptions(quests.RANKS.map((r) => ({ label: `Rank ${r}`, description: `${TIER_LABELS[quests.rankTier(r)]} and up`, value: r })))
+    )
+  ]);
 }
 
 function preview(state) {
+  const embed = new EmbedBuilder()
+    .setColor(0xc9a227)
+    .setTitle(`📜 Rank ${state.rank} quest: ${state.title}`.slice(0, 256))
+    .setDescription(state.description);
+  if (state.type !== "manual") embed.addFields({ name: "⚙️ Auto-tracked", value: getType(state.type).describe(state.target) });
+  embed.addFields(
+    { name: "Reward (each)", value: tokens.formatAmounts(state.reward), inline: true },
+    { name: "Open for", value: state.days ? `${state.days} day${state.days === 1 ? "" : "s"}` : "No deadline", inline: true },
+    { name: "Who can take it", value: `${TIER_LABELS[quests.rankTier(state.rank)]} and up`, inline: true }
+  );
   return {
-    content: `Preview. Post it to <#${config.channels.questBoard}>?`,
-    embeds: [
-      new EmbedBuilder()
-        .setColor(0xc9a227)
-        .setTitle(`📜 Rank ${state.rank} quest: ${state.title}`)
-        .setDescription(state.description)
-        .addFields(
-          { name: "Reward (each)", value: tokens.formatAmounts(state.reward), inline: true },
-          { name: "Open for", value: state.days ? `${state.days} day${state.days === 1 ? "" : "s"}` : "No deadline", inline: true },
-          { name: "Who can take it", value: `${TIER_LABELS[quests.rankTier(state.rank)]} and up`, inline: true }
-        )
-    ],
+    content: `Preview. Post it to <#${config.channels.questBoard}>? Members press **Accept**, then ${state.type === "manual" ? "submit proof" : "it's tracked automatically"}.`,
+    embeds: [embed],
     components: [
       new ActionRowBuilder().addComponents(
         new ButtonBuilder().setCustomId(POST_ID).setLabel("Post quest").setStyle(ButtonStyle.Success),
@@ -170,6 +252,7 @@ async function handleButton(interaction) {
     clearState(interaction.message.id);
     return interaction.update(panel("Quest discarded."));
   }
+  if (id === LINK_BUTTON_ID) return interaction.showModal(linkModal(getType(state.type)));
   const r = builder.step(id, state);
   if (r) {
     const next = setState(interaction.message.id, r.patch);
@@ -180,8 +263,22 @@ async function handleButton(interaction) {
     const quest = quests.createQuest({ ...state, posterId: interaction.user.id });
     clearState(interaction.message.id);
     await interaction.update(panel(`📜 Quest #${quest.id} posted.`));
+    const warning = await auto.startQuest(interaction.client, quest);
+    if (warning) await interaction.editReply(panel(`📜 Quest #${quest.id} posted.\n⚠️ ${warning}`));
     await board.refreshBoard(interaction.client);
   }
+}
+
+async function handleTypeSelect(interaction, state) {
+  const type = getType(interaction.values[0]);
+  const id = interaction.message.id;
+  setState(id, { type: type.key, target: {} });
+  if (type.target === "text") return interaction.update(rankStep(setState(id, { target: { task: state.description } })));
+  if (type.target === "none") return interaction.update(rankStep(getState(id)));
+  if (type.target === "game") return interaction.update(gameStep());
+  if (type.target === "channel") return interaction.update(channelStep(type));
+  if (type.target === "message") return interaction.update(linkStep(type));
+  return interaction.update(typeStep(state, "That type isn't supported for quests yet."));
 }
 
 async function handleSelect(interaction) {
@@ -203,27 +300,48 @@ async function handleSelect(interaction) {
       allowedMentions: { parse: [] }
     });
   }
-  if (id === RANK_SELECT_ID) {
-    const state = await ownState(interaction);
-    if (!state) return;
-    return interaction.update(builder.rewardScreen(setState(interaction.message.id, { rank: interaction.values[0] })));
+
+  const state = await ownState(interaction);
+  if (!state) return;
+  const msgId = interaction.message.id;
+  if (id === TYPE_SELECT_ID) return handleTypeSelect(interaction, state);
+  if (id === GAME_SELECT_ID) return interaction.update(rankStep(setState(msgId, { target: { game: interaction.values[0] } })));
+  if (id === CHANNEL_SELECT_ID) {
+    const type = getType(state.type);
+    const channelId = interaction.channels.first().id;
+    const next = setState(msgId, { target: { channelId } });
+    return interaction.update(type.minuteChoices ? minutesStep(type, channelId) : rankStep(next));
   }
+  if (id === MINUTES_SELECT_ID) return interaction.update(rankStep(setState(msgId, { target: { ...state.target, minutes: Number(interaction.values[0]) } })));
+  if (id === RANK_SELECT_ID) return interaction.update(builder.rewardScreen(setState(msgId, { rank: interaction.values[0] })));
 }
 
 async function handleModal(interaction) {
   const state = await ownState(interaction);
   if (!state) return;
+
+  if (interaction.customId === LINK_MODAL_ID) {
+    const type = getType(state.type);
+    const target = type.parseTarget(interaction.fields.getTextInputValue("link"));
+    if (!target) return interaction.update(linkStep(type, "⚠️ That isn't a message link."));
+    // Ack before fetching the message (memory: ccn-bot-ack-before-network-io).
+    await interaction.deferUpdate();
+    const error = await type.validate(interaction.client, target);
+    if (error) return interaction.editReply(linkStep(type, `⚠️ ${error}`));
+    return interaction.editReply(rankStep(setState(interaction.message.id, { target })));
+  }
+
   const parsed = quests.parseDetails({
     title: interaction.fields.getTextInputValue("title"),
     description: interaction.fields.getTextInputValue("description"),
     days: interaction.fields.getTextInputValue("days")
   });
   if (parsed.error) return interaction.update(panel(`⚠️ ${parsed.error}`));
-  return interaction.update(rankStep(setState(interaction.message.id, parsed)));
+  return interaction.update(typeStep(setState(interaction.message.id, parsed)));
 }
 
 module.exports = {
-  MODAL_IDS: [MODAL_ID],
+  MODAL_IDS: [MODAL_ID, LINK_MODAL_ID],
   start,
   handleButton,
   handleSelect,

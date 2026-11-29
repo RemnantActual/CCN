@@ -1,4 +1,5 @@
 const orders = require("../lib/orders/orders");
+const questAuto = require("../lib/quests/auto");
 
 module.exports = {
   name: "messagePollVoteAdd",
@@ -10,6 +11,7 @@ module.exports = {
       const user = await client.users.fetch(userId).catch(() => null);
       if (!user || user.bot) return;
       await orders.handleEvent(client, "pollVote", answer, userId);
+      await questAuto.handleQuestEvent(client, "pollVote", answer, userId);
     } catch (err) {
       console.error("Order poll hook error:", err);
     }

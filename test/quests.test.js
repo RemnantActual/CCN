@@ -9,13 +9,20 @@ const config = require("../src/config");
 const tokens = require("../src/lib/tokens");
 const quests = require("../src/lib/quests/quests");
 const board = require("../src/lib/quests/board");
+const auto = require("../src/lib/quests/auto");
 
 let n = 0;
 const member = () => `member-${++n}`;
 const asTier = (tier) => ({ roles: [config.roles[tier]] });
 const give = (id, amounts) => tokens.grantMany(id, amounts, { reason: "test", actorId: null, ref: null });
-const newQuest = (rank = "C", reward = { red: 2 }) =>
-  quests.createQuest({ title: "Touch grass", description: "Go outside", rank, reward, posterId: "admin" });
+const newQuest = (rank = "C", reward = { red: 2 }, type = "manual", target = {}) =>
+  quests.createQuest({ title: "Touch grass", description: "Go outside", rank, reward, posterId: "admin", type, target });
+// Accept, then submit proof.
+const takeAndClaim = (questId, id, tier = "randoms") => {
+  assert.deepEqual(quests.accept(questId, id, asTier(tier)), { ok: true });
+  return quests.openClaim(questId, id, "proof", asTier(tier));
+};
+const fakeClient = () => ({ users: { fetch: async () => ({ send: async () => {} }) }, channels: { fetch: async () => null, cache: new Map() } });
 
 test("parseDetails validates title, description and days", () => {
   assert.deepEqual(quests.parseDetails({ title: " T ", description: " D ", days: "" }), { title: "T", description: "D", days: 0 });
@@ -37,17 +44,20 @@ test("several quests can be open at once and a deadline is stored", () => {
 test("rank gate blocks lower tiers, live", () => {
   const s = newQuest("S");
   const hunter = member();
-  assert.match(quests.claimProblem(s, hunter, asTier("cognizants")), /Rank S/);
-  assert.equal(quests.claimProblem(s, hunter, asTier("trustedFew")), null);
-  assert.equal(quests.claimProblem(newQuest("D"), hunter, asTier("randoms")), null);
-  assert.match(quests.claimProblem(newQuest("D"), hunter, { roles: [] }), /server members/);
+  assert.match(quests.acceptProblem(s, hunter, asTier("cognizants")), /Rank S/);
+  assert.ok(quests.accept(s.id, hunter, asTier("cognizants")).error);
+  assert.equal(quests.acceptProblem(s, hunter, asTier("trustedFew")), null);
+  assert.equal(quests.acceptProblem(newQuest("D"), hunter, asTier("randoms")), null);
+  assert.match(quests.acceptProblem(newQuest("D"), hunter, { roles: [] }), /server members/);
 });
 
 test("a quest pays each member once, and only on approval", () => {
   const q = newQuest("C", { red: 2, cyan: 1 });
   const [a, b] = [member(), member()];
-  for (const id of [a, b]) assert.deepEqual(quests.openClaim(q.id, id, "proof", asTier("randoms")), { ok: true });
+  assert.match(quests.openClaim(q.id, a, "proof", asTier("randoms")).error, /Accept it first/);
+  for (const id of [a, b]) assert.deepEqual(takeAndClaim(q.id, id), { ok: true });
   assert.ok(quests.openClaim(q.id, a, "again", asTier("randoms")).error, "pending blocks a second claim");
+  assert.ok(quests.accept(q.id, a, asTier("randoms")).error, "can't re-accept while pending");
 
   assert.equal(quests.reviewClaim(q.id, a, true, "admin").paid, true);
   assert.equal(quests.reviewClaim(q.id, a, true, "admin").error, "Already reviewed.");
@@ -78,9 +88,9 @@ test("a bounty pays the first approved hunter once and closes", () => {
   give(poster, { green: 4 });
   const { quest } = quests.createBounty({ title: "T", description: "D", reward: { green: 4 }, posterId: poster });
   const [h1, h2] = [member(), member()];
-  assert.match(quests.claimProblem(quest, poster, asTier("randoms")), /own bounty/);
-  quests.openClaim(quest.id, h1, "p", asTier("randoms"));
-  quests.openClaim(quest.id, h2, "p", asTier("randoms"));
+  assert.match(quests.acceptProblem(quest, poster, asTier("randoms")), /own bounty/);
+  takeAndClaim(quest.id, h1);
+  takeAndClaim(quest.id, h2);
 
   assert.equal(quests.canReview(quest, poster, null), true, "poster can review from a DM");
   assert.equal(quests.canReview(quest, h1, asTier("trustedFew")), false);
@@ -113,7 +123,7 @@ test("expiry closes past-deadline quests and refunds bounties once", () => {
   const q = quests.createQuest({ title: "Q", description: "D", rank: "D", reward: { red: 1 }, days: 1, posterId: "admin" });
   db.prepare("UPDATE quests SET deadline_at = datetime('now', '-1 minute') WHERE id IN (?, ?)").run(quest.id, q.id);
 
-  assert.match(quests.claimProblem(quests.getQuest(q.id), member(), asTier("randoms")), /closed/, "past deadline blocks before the sweep");
+  assert.match(quests.acceptProblem(quests.getQuest(q.id), member(), asTier("randoms")), /closed/, "past deadline blocks before the sweep");
   const expired = quests.expireDue().map((x) => x.id);
   assert.ok(expired.includes(quest.id) && expired.includes(q.id));
   assert.deepEqual(quests.expireDue(), []);
@@ -136,4 +146,72 @@ test("board payload renders within Discord limits", () => {
   const select = payload.components[0].toJSON().components[0];
   assert.ok(select.options.length <= 25);
   for (const o of select.options) assert.ok(o.label.length <= 100);
+});
+
+test("drop gives a quest back before proof, not after", () => {
+  const q = newQuest();
+  const a = member();
+  quests.accept(q.id, a, asTier("randoms"));
+  assert.equal(quests.drop(q.id, a), true);
+  assert.equal(quests.memberStatus(q.id, a), null);
+  takeAndClaim(q.id, a);
+  assert.equal(quests.drop(q.id, a), false, "pending proof can't be dropped");
+});
+
+test("auto quests pay accepted members once, and ignore everyone else", async () => {
+  const q = newQuest("D", { magenta: 1 }, "checkin");
+  assert.equal(quests.isAuto(q), true);
+  const [taker, bystander] = [member(), member()];
+  quests.accept(q.id, taker, asTier("randoms"));
+  assert.match(quests.claimProblem(q, taker, asTier("randoms")), /automatically/, "no proof for auto quests");
+
+  await auto.handleQuestEvent(fakeClient(), "checkin", bystander);
+  await auto.handleQuestEvent(fakeClient(), "checkin", taker);
+  await auto.handleQuestEvent(fakeClient(), "checkin", taker);
+  assert.equal(tokens.getBalance(taker, "magenta"), 1);
+  assert.equal(tokens.getBalance(bystander, "magenta"), 0);
+  assert.equal(quests.memberStatus(q.id, taker), "approved");
+  assert.equal(quests.completerCount(q.id), 1);
+});
+
+test("an auto quest stops paying once closed", async () => {
+  const q = newQuest("D", { red: 1 }, "checkin");
+  const a = member();
+  quests.accept(q.id, a, asTier("randoms"));
+  quests.cancel(q.id, "admin");
+  await auto.handleQuestEvent(fakeClient(), "checkin", a);
+  assert.equal(tokens.getBalance(a, "red"), 0);
+});
+
+test("voice quests count minutes only for accepted members", async () => {
+  const q = newQuest("D", { blue: 1 }, "voice", { channelId: "vc", minutes: 2 });
+  const [a, other] = [member(), member()];
+  quests.accept(q.id, a, asTier("randoms"));
+  const inVoice = (ids) => ({ size: ids.length, values: () => ids.map((id) => ({ id, user: { bot: false } })) });
+  const client = { ...fakeClient(), channels: { fetch: async () => null, cache: new Map([["vc", { members: inVoice([a, other]) }]]) } };
+  await auto.runAutoSweep(client);
+  assert.equal(quests.voiceMinutes(q.id, a), 1);
+  assert.equal(quests.voiceMinutes(q.id, other), 0);
+  await auto.runAutoSweep(client);
+  assert.equal(tokens.getBalance(a, "blue"), 1);
+  await auto.runAutoSweep(client);
+  assert.equal(tokens.getBalance(a, "blue"), 1, "paid once");
+});
+
+test("detail screen shows the right buttons for each stage", () => {
+  const q = newQuest();
+  const a = member();
+  const ids = () => board.detailPayload(quests.getQuest(q.id), a, asTier("randoms")).components.flatMap((r) => r.toJSON().components.map((c) => c.custom_id));
+  assert.deepEqual(ids(), [board.ACCEPT_PREFIX + q.id]);
+  quests.accept(q.id, a, asTier("randoms"));
+  assert.deepEqual(ids(), [board.CLAIM_PREFIX + q.id, board.DROP_PREFIX + q.id]);
+  quests.openClaim(q.id, a, "p", asTier("randoms"));
+  assert.deepEqual(ids(), []);
+  quests.reviewClaim(q.id, a, true, "admin");
+  assert.deepEqual(ids(), []);
+
+  const auto1 = newQuest("D", { red: 1 }, "checkin");
+  quests.accept(auto1.id, a, asTier("randoms"));
+  const autoIds = board.detailPayload(quests.getQuest(auto1.id), a, asTier("randoms")).components.flatMap((r) => r.toJSON().components.map((c) => c.custom_id));
+  assert.deepEqual(autoIds, [board.DROP_PREFIX + auto1.id]);
 });

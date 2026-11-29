@@ -373,13 +373,18 @@ CREATE TABLE IF NOT EXISTS order_claims (
 -- any number of members can complete it, each paid once) or 'bounty'
 -- (member-made, reward held in escrow from the poster, first approved hunter
 -- is paid). reward is a JSON token map. status: open, closed, expired,
--- cancelled. winner_id is the hunter a bounty paid.
+-- cancelled. winner_id is the hunter a bounty paid. type/target are an order
+-- type (src/lib/orders/types) and its JSON target: 'manual' quests and all
+-- bounties complete by proof; other types complete automatically for members
+-- who accepted.
 CREATE TABLE IF NOT EXISTS quests (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   kind TEXT NOT NULL,
   title TEXT NOT NULL,
   description TEXT NOT NULL,
   rank TEXT,
+  type TEXT NOT NULL DEFAULT 'manual',
+  target TEXT NOT NULL DEFAULT '{}',
   reward TEXT NOT NULL,
   poster_id TEXT NOT NULL,
   status TEXT NOT NULL DEFAULT 'open',
@@ -392,8 +397,10 @@ CREATE TABLE IF NOT EXISTS quests (
 
 CREATE INDEX IF NOT EXISTS idx_quests_status ON quests(status);
 
--- One claim per member per quest, same shape as order_claims. An approved
--- claim is what makes "paid at most once" hold for a quest.
+-- One row per member per quest. status: accepted (took it on), pending
+-- (proof waiting for review), approved (paid), denied (proof rejected; they
+-- can resubmit). The approved transition is what makes "paid at most once"
+-- hold for a quest.
 CREATE TABLE IF NOT EXISTS quest_claims (
   quest_id INTEGER NOT NULL,
   discord_id TEXT NOT NULL,
@@ -402,6 +409,14 @@ CREATE TABLE IF NOT EXISTS quest_claims (
   reviewed_by TEXT,
   alert_message_id TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (quest_id, discord_id)
+);
+
+-- Minutes an accepted member has spent in a voice quest's channel.
+CREATE TABLE IF NOT EXISTS quest_voice_progress (
+  quest_id INTEGER NOT NULL,
+  discord_id TEXT NOT NULL,
+  minutes INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (quest_id, discord_id)
 );
 

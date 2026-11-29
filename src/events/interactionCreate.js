@@ -89,6 +89,9 @@ module.exports = {
           if (interaction.message?.flags.has(MessageFlags.Ephemeral)) withBackButton(interaction, menu.MAIN_PREFIX);
           if (bountyFlow.isBountyComponent(interaction.customId)) return await bountyFlow.handleButton(interaction);
           if (questBoard.isReviewButton(interaction.customId)) return await questBoard.handleReview(interaction);
+          if (interaction.customId.startsWith(questBoard.ACCEPT_PREFIX)) return await questBoard.handleAccept(interaction);
+          if (interaction.customId.startsWith(questBoard.DROP_PREFIX)) return await questBoard.handleDrop(interaction);
+          if (interaction.customId === questBoard.MY_QUESTS_ID) return await questBoard.handleMyQuests(interaction);
           if (interaction.customId.startsWith(questBoard.CLAIM_PREFIX)) return await questBoard.handleClaimButton(interaction);
           return;
         }

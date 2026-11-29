@@ -1,6 +1,7 @@
 const { ChannelType } = require("discord.js");
 const { forwardDmToThread, forwardThreadReplyToDm } = require("../lib/dmRelay");
 const orders = require("../lib/orders/orders");
+const questAuto = require("../lib/quests/auto");
 
 module.exports = {
   name: "messageCreate",
@@ -12,6 +13,7 @@ module.exports = {
     // the same message.
     if (message.guildId === process.env.GUILD_ID) {
       orders.handleEvent(message.client, "message", message).catch((err) => console.error("Order message hook error:", err));
+      questAuto.handleQuestEvent(message.client, "message", message).catch((err) => console.error("Quest message hook error:", err));
     }
 
     try {

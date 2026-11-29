@@ -96,6 +96,7 @@ async function handleModalSubmit(interaction) {
   // A live "Check in" order. After the ack (it DMs on payout); fire-and-forget
   // so the adminAlerts post below isn't held up.
   orders.handleEvent(interaction.client, "checkin", interaction.user.id).catch((err) => console.error("Order check-in hook error:", err));
+  require("../../quests/auto").handleQuestEvent(interaction.client, "checkin", interaction.user.id).catch((err) => console.error("Quest check-in hook error:", err));
 
   // Submitted check-ins have their own channel; missed-check-in alerts stay in adminAlerts.
   const alertChannel = await interaction.client.channels.fetch(config.channels.checkins || config.channels.adminAlerts).catch(() => null);

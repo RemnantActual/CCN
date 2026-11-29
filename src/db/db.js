@@ -82,4 +82,9 @@ if (customRoleColumns.find((c) => c.name === "discord_id")?.pk) {
 }
 db.exec("CREATE INDEX IF NOT EXISTS idx_custom_roles_discord_id ON custom_roles (discord_id)");
 
+// Quests gained order types after the table first shipped.
+const questColumns = db.prepare("PRAGMA table_info(quests)").all().map((c) => c.name);
+if (!questColumns.includes("type")) db.exec("ALTER TABLE quests ADD COLUMN type TEXT NOT NULL DEFAULT 'manual'");
+if (!questColumns.includes("target")) db.exec("ALTER TABLE quests ADD COLUMN target TEXT NOT NULL DEFAULT '{}'");
+
 module.exports = db;

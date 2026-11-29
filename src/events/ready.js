@@ -38,6 +38,8 @@ module.exports = {
     }
     // Redraw the quest board (or post it, if it's missing).
     await questBoard.refreshBoard(client);
+    // Re-run open auto quests' start hooks (e.g. rejoin a target thread).
+    await require("../lib/quests/auto").startAll(client);
     // Invite snapshot, divider backfill, and referral catch-up.
     await referrals.init(client).catch((err) => console.error("Referrals init failed:", err));
     await backfillPresenceGameTags(client);
