@@ -1,7 +1,7 @@
 {
   "name": "classified-ccn-bot",
   "version": "1.0.0",
-  "description": "Discord bot for the CLASSIFIED community: Compulsion Canary Network, case files, tier/vetting management, and meetup scheduling.",
+  "description": "CCN (Compulsion Canary Network), the Discord bot for Outer Heaven [Remnant Division]: check-ins, tiers and vetting, tokens, quests, and everyday tools.",
   "main": "src/index.js",
   "type": "commonjs",
   "engines": {

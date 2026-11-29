@@ -13,7 +13,7 @@ const ADMIN_COMMANDS = [
 ];
 
 module.exports = {
-  data: new SlashCommandBuilder().setName("help").setDescription("List available CLASSIFIED bot commands"),
+  data: new SlashCommandBuilder().setName("help").setDescription("List available CCN commands"),
 
   async execute(interaction) {
     const lines = [...AGENT_COMMANDS];

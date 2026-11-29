@@ -221,7 +221,7 @@ async function applyRank(interaction, agent, targetTier, reason) {
   if (isDemotion) await reportToAdminAlerts(interaction, summary);
 
   await targetMember.user
-    .send(`Your CLASSIFIED tier has been ${isDemotion ? "changed" : "updated"} to **${TIER_LABELS[targetTier]}**.${reason ? `\nReason: ${reason}` : ""}`)
+    .send(`Your Outer Heaven tier has been ${isDemotion ? "changed" : "updated"} to **${TIER_LABELS[targetTier]}**.${reason ? `\nReason: ${reason}` : ""}`)
     .catch(() => {});
 }
 

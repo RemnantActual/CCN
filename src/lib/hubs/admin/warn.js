@@ -57,7 +57,7 @@ async function handleModalSubmit(interaction) {
   // Poke, Meetup) is plain content; an embed here would be a one-off tone
   // inconsistency. The embed only goes to adminAlerts, below.
   const delivered = await agent
-    .send(`You've received a warning from CLASSIFIED CCN.\nReason: ${reason}\n\nThis is warning #${count} for you.`)
+    .send(`You've received a warning from CCN.\nReason: ${reason}\n\nThis is warning #${count} for you.`)
     .then(() => true, () => false);
 
   console.log(`Warn issued by ${interaction.user.tag} to ${agent.tag} (warning #${count}): ${reason}`);
