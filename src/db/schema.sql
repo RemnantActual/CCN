@@ -187,7 +187,7 @@ CREATE INDEX IF NOT EXISTS idx_personal_reminders_sweep ON personal_reminders(re
 
 -- Tracks which unrecognized "Playing X" presence activity names have already
 -- been reported to admins (see src/lib/gameTags.js), so an unmatched game
--- only ever generates one admin-alerts post -- not one per presence event,
+-- only ever generates one gameAlerts post -- not one per presence event,
 -- and not one per bot restart (this survives restarts, unlike an in-memory
 -- dedupe would). normalized_name is UNIQUE so reporting is a plain
 -- insert-if-absent check.

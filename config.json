@@ -15,7 +15,8 @@
     "tokenLog": "1529686139135328437",
     "questBoard": "1576435809920360598",
     "announcements": "1545829189343772722",
-    "checkins": "1576436116301811712"
+    "checkins": "1576436116301811712",
+    "gameAlerts": "1576463119067254824"
   },
   "quests": {
     "ranks": {
@@ -62,7 +63,48 @@
     "Rainbow Six Siege",
     "Call of Duty",
     "Call of Duty: Modern Warfare 4",
-    "HITMAN 3"
+    "HITMAN 3",
+    "Dressmaker",
+    "Homestead",
+    "GameMaps",
+    "Farming Simulator 19",
+    "Roblox",
+    "Destiny 2",
+    "Forza Horizon 5",
+    "BeamNG.drive",
+    "Valheim",
+    "Baldur's Gate III",
+    "CRACK",
+    "Scam With Your Friends",
+    "Finals Week",
+    "Shadows of Doubt",
+    "Trash Day",
+    "Batman: Return to Arkham - Arkham City",
+    "ELDEN RING",
+    "Mafia II: Definitive Edition",
+    "Dune: Awakening",
+    "Historic Crafts",
+    "Far Cry 5",
+    "Blade & Sorcery: Nomad",
+    "Blade & Sorcery",
+    "Grand Theft Auto VI",
+    "Zombies Aren't Real",
+    "Breachway",
+    "Battlevoid: Harbinger",
+    "Rat Game",
+    "Safari-TV",
+    "Bongo Cat",
+    "Star Wars Battlefront II: Celebration Edition",
+    "Batman: Arkham Shadow",
+    "Spirit City: Lofi Sessions",
+    "Crashout Crew",
+    "RV There Yet?",
+    "VRChat",
+    "Wordle",
+    "Sea of Thieves",
+    "Mafia: The Old Country",
+    "PC Store Together",
+    "S.O.N.A.R.: Submarine Operators Not Actually Ready"
   ],
   "gameTagAliases": {
     "Red Dead Redemption 2": [
@@ -77,6 +119,15 @@
     ],
     "HITMAN 3": [
       "HITMAN World of Assassination"
+    ],
+    "Farming Simulator 19": [
+      "FS 19"
+    ],
+    "Baldur's Gate III": [
+      "Baldur's Gate 3"
+    ],
+    "Ghost Recon: Wildlands": [
+      "Tom Clancy's Ghost Recon® Wildlands"
     ]
   },
   "tokens": {

@@ -19,6 +19,15 @@ function normalize(str) {
     .toLowerCase();
 }
 
+// Clip recorders rewrite the presence name: Medal reports "Valorant with
+// Medal" instead of "Valorant". Strip that suffix so the real game name is
+// what gets matched, deduped and reported. Anchored to the end so a game
+// actually named "Medal of Honor" is untouched.
+function stripRecorderSuffix(name) {
+  if (!name) return name;
+  return name.replace(/\s+with\s+medal\s*$/i, "").trim();
+}
+
 // normalized name -> canonical tag, built from config.gameTags plus every
 // alias in config.gameTagAliases. Rebuilt on every call rather than cached
 // at module load, since config.json can change without a code change (only
@@ -77,11 +86,14 @@ async function reportUnmatchedActivity(client, discordId, activityName) {
     "INSERT INTO unmatched_game_activities (normalized_name, activity_name, first_seen_id) VALUES (?, ?, ?)"
   ).run(normalized, activityName, discordId);
 
-  const alertChannel = await client.channels.fetch(config.channels.adminAlerts).catch(() => null);
+  // Unrecognized-game alerts have their own channel; fall back to adminAlerts
+  // if it isn't configured.
+  const channelId = config.channels.gameAlerts || config.channels.adminAlerts;
+  const alertChannel = await client.channels.fetch(channelId).catch(() => null);
   if (alertChannel) {
     await alertChannel.send({ embeds: [unmatchedGameActivityEmbed(discordId, activityName)] }).catch(() => {});
   }
-  console.log(`Game tags: unmatched activity "${activityName}" (reported to admin alerts, first seen from ${discordId})`);
+  console.log(`Game tags: unmatched activity "${activityName}" (reported to ${channelId}, first seen from ${discordId})`);
 }
 
 // Additive only -- a tag means "a game you play", not "currently playing",
@@ -95,11 +107,14 @@ async function autoTagFromActivities(client, discordId, activities) {
   for (const activity of activities) {
     if (activity.type !== ActivityType.Playing) continue;
 
-    const tag = matchGameTag(activity.name);
+    const name = stripRecorderSuffix(activity.name);
+    if (!name) continue;
+
+    const tag = matchGameTag(name);
     if (tag) {
       current.add(tag);
     } else {
-      await reportUnmatchedActivity(client, discordId, activity.name);
+      await reportUnmatchedActivity(client, discordId, name);
     }
   }
 
@@ -110,6 +125,7 @@ async function autoTagFromActivities(client, discordId, activities) {
 
 module.exports = {
   normalize,
+  stripRecorderSuffix,
   matchGameTag,
   getUserGameTags,
   setUserGameTags,
