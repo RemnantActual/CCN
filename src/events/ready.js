@@ -2,6 +2,7 @@ const { startScheduler } = require("../lib/scheduler");
 const { autoTagFromActivities } = require("../lib/gameTags");
 const orders = require("../lib/orders/orders");
 const referrals = require("../lib/referrals");
+const questBoard = require("../lib/quests/board");
 
 // Best-effort only: sweeps whatever guild members/presences are already
 // cached at startup so someone already mid-game when the bot restarts gets
@@ -35,6 +36,8 @@ module.exports = {
       const warning = await orders.startOrder(client, active);
       if (warning) console.warn(`Order #${active.id}: ${warning}`);
     }
+    // Redraw the quest board (or post it, if it's missing).
+    await questBoard.refreshBoard(client);
     // Invite snapshot, divider backfill, and referral catch-up.
     await referrals.init(client).catch((err) => console.error("Referrals init failed:", err));
     await backfillPresenceGameTags(client);

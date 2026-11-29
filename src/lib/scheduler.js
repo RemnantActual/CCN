@@ -6,6 +6,8 @@ const { effectiveIntervalHours } = require("./checkins");
 const { runGameRoundSweep } = require("./hubs/games/cardGame");
 const { missedCheckinPokeButton, clearPokeDms } = require("./hubs/admin/poke");
 const { runOrderSweep } = require("./orders/orders");
+const { runQuestSweep } = require("./quests/board");
+const { pollUploads } = require("./uploads");
 
 const MS_PER_HOUR = 3600000;
 
@@ -149,6 +151,14 @@ function startScheduler(client) {
   // /a Order: deadline expiry, and a minute of credit for voice orders.
   cron.schedule("* * * * *", () => {
     runOrderSweep(client).catch((err) => console.error("Order sweep failed:", err));
+  });
+  // Quest board: expire past-deadline quests, refund expired bounties.
+  cron.schedule("* * * * *", () => {
+    runQuestSweep(client).catch((err) => console.error("Quest sweep failed:", err));
+  });
+  // New YouTube uploads from the curated channel list.
+  cron.schedule("*/10 * * * *", () => {
+    pollUploads(client).catch((err) => console.error("Upload poll failed:", err));
   });
 }
 

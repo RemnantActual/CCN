@@ -10,6 +10,8 @@ const cardBank = require("../lib/hubs/games/cardBank");
 const ron = require("../commands/ron");
 const tokensPanel = require("../lib/hubs/menu/tokens");
 const orderClaims = require("../lib/orders/claims");
+const questBoard = require("../lib/quests/board");
+const bountyFlow = require("../lib/quests/bountyFlow");
 const { MessageFlags } = require("discord.js");
 const { withBackButton } = require("../lib/hubs/backButton");
 const { getState } = require("../lib/hubs/pendingState");
@@ -80,6 +82,17 @@ module.exports = {
         // the order (and member) ids themselves.
         if (interaction.customId.startsWith("ord:")) return await orderClaims.handleButton(interaction);
 
+        // "qst:" buttons: the public quest board, the private screens it opens,
+        // and claim reviews in adminAlerts or a poster's DM. Long-lived; they
+        // carry their own ids. Only a private screen gets "Back to menu".
+        if (interaction.customId.startsWith("qst:")) {
+          if (interaction.message?.flags.has(MessageFlags.Ephemeral)) withBackButton(interaction, menu.MAIN_PREFIX);
+          if (bountyFlow.isBountyComponent(interaction.customId)) return await bountyFlow.handleButton(interaction);
+          if (questBoard.isReviewButton(interaction.customId)) return await questBoard.handleReview(interaction);
+          if (interaction.customId.startsWith(questBoard.CLAIM_PREFIX)) return await questBoard.handleClaimButton(interaction);
+          return;
+        }
+
         // Hub menus: every screen with components gets "Back to menu" (see
         // lib/hubs/backButton.js) -- one wrap here instead of one per flow.
         if (interaction.customId.startsWith("ab:")) withBackButton(interaction, adminBackPrefix(interaction));
@@ -107,6 +120,13 @@ module.exports = {
         if (interaction.customId.startsWith(cardBank.SAVE_SELECT_ID)) return await cardBank.handleSaveSelect(interaction);
         if (interaction.customId === ron.MISSION_SELECT_ID) return await ron.handleMissionSelect(withBackButton(interaction, ron.MAIN_PREFIX));
 
+        if (interaction.customId.startsWith("qst:")) {
+          if (interaction.message?.flags.has(MessageFlags.Ephemeral)) withBackButton(interaction, menu.MAIN_PREFIX);
+          if (interaction.customId === questBoard.PICK_ID) return await questBoard.handlePick(interaction);
+          if (bountyFlow.isBountyComponent(interaction.customId)) return await bountyFlow.handleSelect(interaction);
+          return;
+        }
+
         // "tok:" picker on a My roles panel; same Back-to-menu rule as the "tok:" buttons.
         if (interaction.customId.startsWith("tok:")) {
           if (interaction.message.flags.has(MessageFlags.Ephemeral)) withBackButton(interaction, menu.MAIN_PREFIX);
@@ -130,6 +150,11 @@ module.exports = {
         // "game:" buttons above.
         if (interaction.customId.startsWith(cardGame.SUBMIT_MODAL_ID)) return await cardGame.handleSubmitModalSubmit(interaction);
         if (interaction.customId.startsWith("ord:")) return await orderClaims.handleModalSubmit(interaction);
+        if (interaction.customId.startsWith(questBoard.CLAIM_MODAL_PREFIX)) return await questBoard.handleClaimModal(interaction);
+        if (bountyFlow.isBountyComponent(interaction.customId)) {
+          if (interaction.message?.flags.has(MessageFlags.Ephemeral)) withBackButton(interaction, menu.MAIN_PREFIX);
+          return await bountyFlow.handleModal(interaction);
+        }
         // Custom role forms opened from a /m Tokens panel; same Back-to-menu rule as the "tok:" buttons.
         if (interaction.customId.startsWith("tok:")) {
           if (interaction.message?.flags.has(MessageFlags.Ephemeral)) withBackButton(interaction, menu.MAIN_PREFIX);

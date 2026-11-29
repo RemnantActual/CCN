@@ -368,3 +368,62 @@ CREATE TABLE IF NOT EXISTS order_claims (
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   PRIMARY KEY (order_id, discord_id)
 );
+
+-- Quest board (see src/lib/quests/). kind: 'quest' (admin-made, rank-gated,
+-- any number of members can complete it, each paid once) or 'bounty'
+-- (member-made, reward held in escrow from the poster, first approved hunter
+-- is paid). reward is a JSON token map. status: open, closed, expired,
+-- cancelled. winner_id is the hunter a bounty paid.
+CREATE TABLE IF NOT EXISTS quests (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  kind TEXT NOT NULL,
+  title TEXT NOT NULL,
+  description TEXT NOT NULL,
+  rank TEXT,
+  reward TEXT NOT NULL,
+  poster_id TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'open',
+  deadline_at TEXT,
+  winner_id TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  closed_at TEXT,
+  closed_by TEXT
+);
+
+CREATE INDEX IF NOT EXISTS idx_quests_status ON quests(status);
+
+-- One claim per member per quest, same shape as order_claims. An approved
+-- claim is what makes "paid at most once" hold for a quest.
+CREATE TABLE IF NOT EXISTS quest_claims (
+  quest_id INTEGER NOT NULL,
+  discord_id TEXT NOT NULL,
+  note TEXT,
+  status TEXT NOT NULL DEFAULT 'pending',
+  reviewed_by TEXT,
+  alert_message_id TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (quest_id, discord_id)
+);
+
+-- The one live board message, so it's edited in place rather than reposted.
+CREATE TABLE IF NOT EXISTS quest_board (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  channel_id TEXT NOT NULL,
+  message_id TEXT NOT NULL
+);
+
+-- YouTube upload announcements (see src/lib/uploads.js). Admin-curated
+-- channels; youtube_seen is the dedupe: a video is claimed here before it's
+-- announced, so it's posted at most once.
+CREATE TABLE IF NOT EXISTS youtube_channels (
+  channel_id TEXT PRIMARY KEY,
+  label TEXT NOT NULL,
+  added_by TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS youtube_seen (
+  video_id TEXT PRIMARY KEY,
+  channel_id TEXT NOT NULL,
+  seen_at TEXT NOT NULL DEFAULT (datetime('now'))
+);

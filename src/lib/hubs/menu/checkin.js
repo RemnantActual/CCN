@@ -97,7 +97,8 @@ async function handleModalSubmit(interaction) {
   // so the adminAlerts post below isn't held up.
   orders.handleEvent(interaction.client, "checkin", interaction.user.id).catch((err) => console.error("Order check-in hook error:", err));
 
-  const alertChannel = await interaction.client.channels.fetch(config.channels.adminAlerts).catch(() => null);
+  // Submitted check-ins have their own channel; missed-check-in alerts stay in adminAlerts.
+  const alertChannel = await interaction.client.channels.fetch(config.channels.checkins || config.channels.adminAlerts).catch(() => null);
   if (alertChannel) {
     await alertChannel.send({ embeds: [checkinEmbed(interaction.user, { mentally, spiritually, physically, notes })] }).catch(() => {});
   }

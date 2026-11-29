@@ -19,6 +19,7 @@ const verse = require("../lib/hubs/menu/verse");
 const revelation = require("../lib/hubs/menu/revelation");
 const tokens = require("../lib/hubs/menu/tokens");
 const cyberware = require("../lib/hubs/menu/cyberware");
+const quests = require("../lib/hubs/menu/quests");
 
 const MAIN_PREFIX = "mn:main:";
 
@@ -77,6 +78,7 @@ const CATEGORIES = [
     emoji: "⬛",
     style: ButtonStyle.Secondary,
     actions: [
+      ["quests", "Quests", true],
       ["scp", "SCP Lookup"],
       ["paper", "Random Paper"],
       ["bug-report", "Report a Bug/Issue"]
@@ -167,6 +169,7 @@ module.exports = {
     if (key === "revelation") return revelation.start(interaction);
     if (key === "tokens") return tokens.start(interaction);
     if (key === "cyberware") return cyberware.start(interaction);
+    if (key === "quests") return quests.start(interaction);
 
     if (key === "status") return status.start(interaction);
   },

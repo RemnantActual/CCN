@@ -21,6 +21,8 @@ const encryption = require("../lib/hubs/admin/encryption");
 const order = require("../lib/hubs/admin/order");
 const tokensAdmin = require("../lib/hubs/admin/tokens");
 const cyberwareAdmin = require("../lib/hubs/admin/cyberware");
+const questAdmin = require("../lib/hubs/admin/quest");
+const uploadsAdmin = require("../lib/hubs/admin/uploads");
 const { getActiveOrder } = require("../lib/orders/orders");
 
 const MAIN_PREFIX = "ab:main:";
@@ -55,7 +57,8 @@ const CATEGORIES = [
       ["tokens", "Tokens", tokensAdmin, "trustedFew", prompt("Whose tokens do you want to change?", tokensAdmin)],
       ["cyberware", "Cyberware", cyberwareAdmin, "trustedFew", prompt("Whose cyberware do you want to view?", cyberwareAdmin)],
       // Label reads "Order (active)" while an order is running.
-      ["order", "Order", order, "trustedFew", (i) => order.start(i)]
+      ["order", "Order", order, "trustedFew", (i) => order.start(i)],
+      ["quests", "Quests", questAdmin, "trustedFew", (i) => questAdmin.start(i)]
     ]
   },
   {
@@ -66,7 +69,8 @@ const CATEGORIES = [
       ["council-contact", "Council Contact", councilContact, "council", prompt("Who do you want to contact?", councilContact)],
       ["echo", "Echo", echo, "council", prompt("Pick a channel to echo into:", echo)],
       ["announce", "Announcement", announce, "council", prompt("Pick a channel to announce into:", announce)],
-      ["osint-username", "OSINT: Username", osintUsername, "council", (i) => osintUsername.showModal(i)]
+      ["osint-username", "OSINT: Username", osintUsername, "council", (i) => osintUsername.showModal(i)],
+      ["uploads", "YouTube Uploads", uploadsAdmin, "council", (i) => uploadsAdmin.start(i)]
     ]
   },
   {
@@ -194,6 +198,8 @@ module.exports = {
     if (id === cyberwareAdmin.USER_SELECT_ID) return cyberwareAdmin.handleUserSelect(interaction);
     if (cyberwareAdmin.isApplySelect(id)) return cyberwareAdmin.handleApplySelect(interaction);
     if (order.isOrderComponent(id)) return order.handleSelect(interaction);
+    if (questAdmin.isQuestComponent(id)) return questAdmin.handleSelect(interaction);
+    if (uploadsAdmin.isUploadsComponent(id)) return uploadsAdmin.handleSelect(interaction);
   },
 
   async handleOtherButton(interaction) {
@@ -218,6 +224,8 @@ module.exports = {
     if (cyberwareAdmin.isCyberwareButton(id)) return cyberwareAdmin.handleButton(interaction);
     if (gameTagsAdmin.isPageButton(id)) return gameTagsAdmin.handlePageButton(interaction);
     if (order.isOrderComponent(id)) return order.handleButton(interaction);
+    if (questAdmin.isQuestComponent(id)) return questAdmin.handleButton(interaction);
+    if (uploadsAdmin.isUploadsComponent(id)) return uploadsAdmin.handleButton(interaction);
   },
 
   MODAL_IDS: [
@@ -231,7 +239,9 @@ module.exports = {
     warn.MODAL_ID,
     announce.MODAL_ID,
     osintUsername.MODAL_ID,
-    ...order.MODAL_IDS
+    ...order.MODAL_IDS,
+    ...questAdmin.MODAL_IDS,
+    ...uploadsAdmin.MODAL_IDS
   ],
 
   async handleModalSubmit(interaction) {
@@ -247,5 +257,7 @@ module.exports = {
     if (id === announce.MODAL_ID) return announce.handleModalSubmit(interaction);
     if (id === osintUsername.MODAL_ID) return osintUsername.handleModalSubmit(interaction);
     if (order.MODAL_IDS.includes(id)) return order.handleModal(interaction);
+    if (questAdmin.MODAL_IDS.includes(id)) return questAdmin.handleModal(interaction);
+    if (uploadsAdmin.MODAL_IDS.includes(id)) return uploadsAdmin.handleModal(interaction);
   }
 };

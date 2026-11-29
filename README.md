@@ -36,6 +36,10 @@ tier/vetting management, and real-world meetup scheduling.
    - `channels.quotes` — a public text channel where messages sent via the **Quote** right-click action (see below) are posted
    - `channels.orders` — where `/a` → Order posts order announcements and end-of-order summaries
    - `channels.tokenLog` — a private channel that logs every `/a` → Tokens grant/remove
+   - `channels.checkins` — a private channel (as private as `adminAlerts`: check-ins carry members' mental/spiritual/physical notes) where submitted check-ins are posted; falls back to `adminAlerts` if unset
+   - `channels.questBoard` — where the live Quest Board message lives (best as a read-only channel so the board stays on top)
+   - `channels.announcements` — where new YouTube uploads from `/a` → YouTube Uploads are announced
+   - `quests.ranks` — the minimum tier for each quest rank (S/A/B/C/D), and `quests.maxOpenBountiesPerMember`
    - `tokens.emojis` — the seven token emojis (`name` + `id`), already filled in for the server's `:RedToken:` … `:FullSpectrumToken:`
    - `rewards` — the rewards list for `/m` → Tokens → Rewards (empty by default; see **Tokens & Orders** below for the shape)
    - `channels.declassified` / `secret` / `topSecret` are no longer read by any command (they were case-file routing channels; case files have been removed) — leave them or delete them from `config.json`, either is fine
@@ -173,10 +177,24 @@ Seven token types per member (`src/lib/tokens.js`): Tier I **Red / Green / Blue*
 
 **Rewards** — pressing one opens a preview with its details and cost, and nothing is spent until **Buy** (**Cancel** returns to the list). `rewards` in `config.json`, each `{ "id": "vip", "name": "VIP role", "cost": { "spectrum": 1 }, "grants": { "role": "<role id>" } }` (or `"grants": { "manual": "what an admin hands over" }`, which posts the redemption to `adminAlerts` for someone to fulfil, or `"grants": { "cyberware": "oracle" }`, which installs that catalog piece). `id` must not contain `:`. Redeeming spends the tokens first, then grants; if the role can't be given (e.g. the bot's role is below it), the tokens are refunded. The list ships with one reward per cyberware piece, shown 15 to a page. A chrome reward checks the slot and install limit before spending anything.
 
+## Quest Board & Bounties
+
+Engine in `src/lib/quests/quests.js` (sync DB only), board and long-lived `qst:` components in `src/lib/quests/board.js`, bounty posting in `src/lib/quests/bountyFlow.js`.
+
+**The board** is one message in `channels.questBoard`, edited in place whenever anything opens or closes, redrawn on startup, and reposted if someone deletes it. It lists open **quests** grouped by rank and open **bounties**, with a picker (shows details and a **Submit proof** button), **Post a bounty**, and **My bounties**. **`/m` → Quests** (home server only) shows the same thing privately.
+
+**Quests** (`/a` → Quests, Trusted Few+, `src/lib/hubs/admin/quest.js`) — any number open at once. Title, description, optional deadline (1–30 days) → rank → reward → preview → post. The rank sets who can take it (`quests.ranks`, checked against live roles on every claim). A member submits proof, it lands in `adminAlerts` with Approve/Deny for Trusted Few+, and each member is paid at most once per quest (a denied member can resubmit). The panel also cancels a quest or bounty (cancelling a bounty refunds its poster).
+
+**Bounties** — any member can post one (up to `quests.maxOpenBountiesPerMember` open at once): reward first (capped at their balance), then title, description and days open (default 7). Posting takes the reward into **escrow** in the same transaction as the insert, so a bounty can't exist unfunded. Hunters submit proof; the claim is DMed to the poster with Approve/Deny (to `adminAlerts` if their DMs are closed, where Council can approve). The first approval pays the hunter from escrow and closes the bounty. Cancelling (My bounties, or an admin) or expiring (per-minute sweep) refunds the poster. Every escrow move is in the same transaction as the status change that causes it, so a bounty can never both pay and refund. Ledger reasons: `quest_reward`, `bounty_escrow`, `bounty_payout`, `bounty_refund`.
+
+## YouTube Uploads
+
+**`/a` → YouTube Uploads** (Council, `src/lib/hubs/admin/uploads.js`, engine in `src/lib/uploads.js`) — add a channel by link, @handle or `UC…` ID, or remove one. Every 10 minutes the bot reads each channel's public RSS feed (no API key) and posts new videos to `channels.announcements`. A video is claimed in `youtube_seen` before it's posted, so it's announced at most once; adding a channel marks its existing videos as seen, and anything older than 48 hours is never posted. Feed errors are logged and retried next tick. TikTok isn't supported: it has no public feed.
+
 ## Data
 
 All state lives in a single SQLite file (`data/ccn.sqlite` by default, gitignored).
-Tables: `users`, `checkins`, `meetups`, `missed_checkin_alerts`, `dm_threads`, `dm_relay_messages`, `tasks`, `games`, `game_submissions`, `game_cards`, `warnings`, `personal_reminders`, `unmatched_game_activities`, `token_balances`, `token_ledger`, `orders`, `order_completions`, `order_voice_progress`, `reward_redemptions`, `cyberware_installs`.
+Tables: `users`, `checkins`, `meetups`, `missed_checkin_alerts`, `dm_threads`, `dm_relay_messages`, `tasks`, `games`, `game_submissions`, `game_cards`, `warnings`, `personal_reminders`, `unmatched_game_activities`, `token_balances`, `token_ledger`, `orders`, `order_completions`, `order_voice_progress`, `reward_redemptions`, `cyberware_installs`, `quests`, `quest_claims`, `quest_board`, `youtube_channels`, `youtube_seen`.
 
 A task's row is deleted the moment it's marked complete (or its thread is deleted
 some other way) — there's no completed-task archive, matching "the thread is
@@ -212,4 +230,4 @@ cached `tier` column in `users` — that column is only a convenience record.
 
 - CCN check-in sweeps apply to Cognizants and above — Randoms/Vetting members aren't expected to check in since they haven't been onboarded as agents yet.
 - Missed check-ins post to the `adminAlerts` channel rather than DMing one specific contact, so any Trusted Few+ admin online can respond. Each alert carries a **👉 Poke to check in** button — a one-click alternative to the full `/a` → Checkins → user-select → Poke → modal flow, sending the same reminder DM with no custom note. Whoever clicks it gets the button on that alert disabled and relabeled ("Poked by @admin", or a failure note if the agent's DMs are closed) so a second admin glancing at the channel doesn't also poke the same agent — that only affects this one alert message, not a lasting cooldown, so nothing stops re-poking later (via `/a`) if they still haven't checked in.
-- Every successful Checkin (in `/m`) also posts a quick confirmation to `adminAlerts` (`✅ @agent checked in`), so admins see check-ins as they happen, not just misses.
+- Every successful Checkin (in `/m`) also posts a quick confirmation to `channels.checkins` (or `adminAlerts` if that's unset) (`✅ @agent checked in`), so admins see check-ins as they happen, not just misses.

@@ -12,7 +12,20 @@
     "adminAlerts": "1529686139135328437",
     "quotes": "1529690128434331738",
     "orders": "1545829189343772722",
-    "tokenLog": "1529686139135328437"
+    "tokenLog": "1529686139135328437",
+    "questBoard": "1576435809920360598",
+    "announcements": "1545829189343772722",
+    "checkins": "1576436116301811712"
+  },
+  "quests": {
+    "ranks": {
+      "S": "trustedFew",
+      "A": "cognizants",
+      "B": "cognizants",
+      "C": "randoms",
+      "D": "randoms"
+    },
+    "maxOpenBountiesPerMember": 3
   },
   "ccn": {
     "checkInIntervalHours": 24,
