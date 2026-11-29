@@ -3,6 +3,7 @@ const config = require("../../config");
 const tokens = require("../tokens");
 const { hasMinimumTier, getMemberTier, TIER_LABELS } = require("../permissions");
 const { getType } = require("../orders/types");
+const { deadlineAt } = require("../deadlines");
 
 // Quest board engine. No Discord calls in here: every function is
 // synchronous better-sqlite3, so handlers can use it before their first ack.
@@ -30,7 +31,6 @@ const maxOpenBounties = () => config.quests?.maxOpenBountiesPerMember ?? 3;
 
 const MAX_TITLE = 80;
 const MAX_DESCRIPTION = 1000;
-const MAX_DAYS = 30;
 
 class EscrowShort extends Error {}
 
@@ -64,44 +64,41 @@ const listOpenBountiesBy = (posterId) =>
 const hasReward = (reward) => Object.values(reward ?? {}).some((n) => n > 0);
 
 // Sync: validates the free-text parts of a quest or bounty. Returns
-// { title, description, days } or { error }.
-function parseDetails({ title, description, days }) {
+// { title, description } or { error }.
+function parseDetails({ title, description }) {
   const t = (title ?? "").trim();
   const d = (description ?? "").trim();
   if (!t) return { error: "It needs a title." };
   if (t.length > MAX_TITLE) return { error: `Keep the title under ${MAX_TITLE} characters.` };
   if (!d) return { error: "It needs a description of what to do." };
   if (d.length > MAX_DESCRIPTION) return { error: `Keep the description under ${MAX_DESCRIPTION} characters.` };
-  const raw = (days ?? "").trim();
-  if (!raw) return { title: t, description: d, days: 0 };
-  const n = Number(raw);
-  if (!Number.isInteger(n) || n < 1 || n > MAX_DAYS) return { error: `Days must be a whole number from 1 to ${MAX_DAYS} (or blank for no deadline).` };
-  return { title: t, description: d, days: n };
+  return { title: t, description: d };
 }
 
 const insertStmt = db.prepare(
   `INSERT INTO quests (kind, type, target, title, description, rank, reward, poster_id, deadline_at)
-   VALUES (?, ?, ?, ?, ?, ?, ?, ?, CASE WHEN ? > 0 THEN datetime('now', '+' || ? || ' days') END)`
+   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
 );
 
-function createQuest({ title, description, rank, reward, days = 0, posterId, type = "manual", target = {} }) {
+// deadlineMs: how long it stays open (0 = no deadline), as in src/lib/deadlines.js.
+function createQuest({ title, description, rank, reward, deadlineMs = 0, posterId, type = "manual", target = {} }) {
   if (!RANKS.includes(rank)) throw new Error(`Unknown rank: ${rank}`);
   if (!hasReward(reward)) throw new Error("A quest needs a reward.");
   if (!getType(type)) throw new Error(`Unknown quest type: ${type}`);
-  const { lastInsertRowid } = insertStmt.run("quest", type, JSON.stringify(target), title, description, rank, JSON.stringify(reward), posterId, days, days);
+  const { lastInsertRowid } = insertStmt.run("quest", type, JSON.stringify(target), title, description, rank, JSON.stringify(reward), posterId, deadlineAt(deadlineMs));
   return getQuest(lastInsertRowid);
 }
 
 // Takes the reward into escrow and posts the bounty, or neither.
 // Returns { quest } or { error }.
-function createBounty({ title, description, reward, days = 0, posterId }) {
+function createBounty({ title, description, reward, deadlineMs = 0, posterId }) {
   if (!hasReward(reward)) return { error: "A bounty needs a reward." };
   if (listOpenBountiesBy(posterId).length >= maxOpenBounties()) {
     return { error: `You already have ${maxOpenBounties()} open bounties. Close or cancel one first.` };
   }
   try {
     const id = db.transaction(() => {
-      const { lastInsertRowid } = insertStmt.run("bounty", "manual", "{}", title, description, null, JSON.stringify(reward), posterId, days, days);
+      const { lastInsertRowid } = insertStmt.run("bounty", "manual", "{}", title, description, null, JSON.stringify(reward), posterId, deadlineAt(deadlineMs));
       if (!tokens.spend(posterId, reward, { reason: "bounty_escrow", actorId: posterId, ref: String(lastInsertRowid) })) throw new EscrowShort();
       return lastInsertRowid;
     })();
@@ -285,7 +282,6 @@ module.exports = {
   maxOpenBounties,
   MAX_TITLE,
   MAX_DESCRIPTION,
-  MAX_DAYS,
   getQuest,
   isAuto,
   howTo,

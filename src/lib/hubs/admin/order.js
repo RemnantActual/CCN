@@ -54,14 +54,7 @@ const CANCEL_ID = "ab:order:cancel";
 const CONFIRM_PREFIX = "ab:order:confirm:";
 const PANEL_ID = "ab:order:panel";
 
-const DEADLINES = [
-  ["none", "No deadline", 0],
-  ["1h", "1 hour", 3600e3],
-  ["6h", "6 hours", 6 * 3600e3],
-  ["24h", "24 hours", 24 * 3600e3],
-  ["3d", "3 days", 3 * 86400e3],
-  ["7d", "7 days", 7 * 86400e3]
-];
+const { DEADLINES } = require("../../deadlines");
 
 const abortButton = () => new ButtonBuilder().setCustomId(ABORT_ID).setLabel("Cancel").setStyle(ButtonStyle.Secondary);
 

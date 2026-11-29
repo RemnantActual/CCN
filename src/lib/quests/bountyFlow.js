@@ -16,11 +16,12 @@ const board = require("./board");
 const { getMemberTier } = require("../permissions");
 const { setState, getState, clearState } = require("../hubs/pendingState");
 const { createRewardBuilder } = require("../hubs/rewardBuilder");
+const { deadlineMs, deadlineLabel, deadlineSelectRow } = require("../deadlines");
 
 // Posting a bounty and managing your own: "qst:b:*". Opened from the board's
 // buttons (a private reply) or /m → Quests (in place). Steps share the one
 // ephemeral message, so pendingState is keyed by its id:
-//   reward builder -> details modal -> preview -> Post (escrow taken here)
+//   reward builder -> details modal -> deadline -> preview -> Post (escrow taken here)
 // My bounties: list -> pick one -> Cancel (escrow refunded).
 
 const PREFIX = "qst:b:";
@@ -31,7 +32,7 @@ const POST_ID = "qst:b:post";
 const ABORT_ID = "qst:b:abort";
 const CANCEL_PICK_ID = "qst:b:cancelpick";
 const CANCEL_PREFIX = "qst:b:cancel:";
-const DEFAULT_DAYS = 7;
+const DEADLINE_SELECT_ID = "qst:b:deadline";
 
 const abortButton = () => new ButtonBuilder().setCustomId(ABORT_ID).setLabel("Discard").setStyle(ButtonStyle.Secondary);
 
@@ -75,8 +76,16 @@ async function start(interaction) {
   setState(messageId, state);
 }
 
+// Bounties always end (they hold escrow), so no "No deadline" here.
+function deadlineStep() {
+  return {
+    content: "How long should it stay open? If nobody is approved by then, your tokens come back.",
+    embeds: [],
+    components: [deadlineSelectRow(DEADLINE_SELECT_ID, { allowNone: false }), new ActionRowBuilder().addComponents(abortButton())]
+  };
+}
+
 function previewPayload(state) {
-  const days = state.days || DEFAULT_DAYS;
   return {
     content: `Preview. Posting takes ${tokens.formatAmounts(state.reward)} from your balance into escrow.`,
     embeds: [
@@ -86,7 +95,7 @@ function previewPayload(state) {
         .setDescription(state.description)
         .addFields(
           { name: "Reward", value: tokens.formatAmounts(state.reward), inline: true },
-          { name: "Open for", value: `${days} day${days === 1 ? "" : "s"}`, inline: true }
+          { name: "Open for", value: `${deadlineLabel(state.deadline)} after posting`, inline: true }
         )
     ],
     components: [
@@ -111,8 +120,7 @@ function detailsModal(state) {
     .setTitle("Bounty details")
     .addComponents(
       input("title", "Title", TextInputStyle.Short, quests.MAX_TITLE, true, state.title, "e.g. Find me a co-op partner for Elden Ring"),
-      input("description", "What does the hunter have to do?", TextInputStyle.Paragraph, quests.MAX_DESCRIPTION, true, state.description),
-      input("days", `Days open (1-${quests.MAX_DAYS}, blank = ${DEFAULT_DAYS})`, TextInputStyle.Short, 2, false, state.days || "")
+      input("description", "What does the hunter have to do?", TextInputStyle.Paragraph, quests.MAX_DESCRIPTION, true, state.description)
     );
 }
 
@@ -198,7 +206,7 @@ async function handleButton(interaction) {
   if (id === POST_ID) {
     const problem = eligibility(interaction);
     if (problem) return interaction.update({ content: problem, embeds: [], components: [] });
-    const result = quests.createBounty({ title: state.title, description: state.description, reward: state.reward, days: state.days || DEFAULT_DAYS, posterId: state.posterId });
+    const result = quests.createBounty({ title: state.title, description: state.description, reward: state.reward, deadlineMs: deadlineMs(state.deadline), posterId: state.posterId });
     if (result.error) return interaction.update(builder.rewardScreen(state, `⚠️ ${result.error}`));
     clearState(interaction.message.id);
     await interaction.update({
@@ -212,6 +220,11 @@ async function handleButton(interaction) {
 
 async function handleSelect(interaction) {
   if (interaction.customId === CANCEL_PICK_ID) return handleCancelPick(interaction);
+  if (interaction.customId === DEADLINE_SELECT_ID) {
+    const state = await ownState(interaction);
+    if (!state) return;
+    return interaction.update(previewPayload(setState(interaction.message.id, { deadline: interaction.values[0] })));
+  }
 }
 
 async function handleModal(interaction) {
@@ -220,11 +233,11 @@ async function handleModal(interaction) {
   if (!state) return;
   const parsed = quests.parseDetails({
     title: interaction.fields.getTextInputValue("title"),
-    description: interaction.fields.getTextInputValue("description"),
-    days: interaction.fields.getTextInputValue("days")
+    description: interaction.fields.getTextInputValue("description")
   });
   if (parsed.error) return interaction.update(builder.rewardScreen(state, `⚠️ ${parsed.error} Press Next to try again.`));
-  return interaction.update(previewPayload(setState(interaction.message.id, parsed)));
+  setState(interaction.message.id, parsed);
+  return interaction.update(deadlineStep());
 }
 
 module.exports = { PREFIX, start, minePayload, handleButton, handleSelect, handleModal, isBountyComponent: (id) => id.startsWith(PREFIX) };

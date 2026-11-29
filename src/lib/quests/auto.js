@@ -13,6 +13,7 @@ const { getType } = require("../orders/types");
 
 async function finish(client, quest, userId) {
   if (!quests.completeAuto(quest.id, userId)) return false;
+  require("./board").refreshBoard(client);
   const user = await client.users.fetch(userId).catch(() => null);
   await user?.send(`📜 Quest complete: **#${quest.id} · ${quest.title}**. You earned ${tokens.formatAmounts(quest.reward)}. Check \`/m\` → Tokens.`).catch(() => {});
   return true;

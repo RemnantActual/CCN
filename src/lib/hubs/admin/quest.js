@@ -19,9 +19,10 @@ const { TYPES, getType } = require("../../orders/types");
 const { isTrustedFewPlus, TIER_LABELS } = require("../../permissions");
 const { setState, getState, clearState } = require("../pendingState");
 const { createRewardBuilder } = require("../rewardBuilder");
+const { deadlineMs, deadlineLabel, deadlineSelectRow } = require("../../deadlines");
 
 // /a Quests (Trusted Few+). Panel: what's open, New quest, Cancel one.
-// New quest: details modal -> type -> target -> rank -> reward -> preview -> Post.
+// New quest: details modal -> type -> target -> rank -> reward -> deadline -> preview -> Post.
 //
 // Types are the /a Order types (src/lib/orders/types). "Manual" completes by
 // proof that Trusted Few+ approve; every other type is tracked and paid
@@ -39,6 +40,7 @@ const MINUTES_SELECT_ID = "ab:quest:minutes";
 const LINK_MODAL_ID = "ab:quest:link";
 const LINK_BUTTON_ID = "ab:quest:linkopen";
 const RANK_SELECT_ID = "ab:quest:rank";
+const DEADLINE_SELECT_ID = "ab:quest:deadline";
 const POST_ID = "ab:quest:post";
 const ABORT_ID = "ab:quest:abort";
 const PANEL_ID = "ab:quest:panel";
@@ -48,7 +50,7 @@ const CANCEL_PREFIX = "ab:quest:cancel:";
 const abortButton = () => new ButtonBuilder().setCustomId(ABORT_ID).setLabel("Discard").setStyle(ButtonStyle.Secondary);
 
 const builder = createRewardBuilder("ab:quest:", {
-  nextLabel: "Next: preview",
+  nextLabel: "Next: deadline",
   header: (state) => `**New rank ${state.rank} quest:** ${state.title}\nEach member who completes it gets this reward.`,
   extraButtons: () => [abortButton()]
 });
@@ -105,8 +107,7 @@ function detailsModal() {
     .setTitle("New quest")
     .addComponents(
       row("title", "Title", TextInputStyle.Short, quests.MAX_TITLE, true, "e.g. Touch grass"),
-      row("description", "Briefing: what's the quest?", TextInputStyle.Paragraph, quests.MAX_DESCRIPTION, true, "For manual quests, also say what counts as proof"),
-      row("days", `Days open (1-${quests.MAX_DAYS}, blank = no deadline)`, TextInputStyle.Short, 2, false, "7")
+      row("description", "Briefing: what's the quest?", TextInputStyle.Paragraph, quests.MAX_DESCRIPTION, true, "For manual quests, also say what counts as proof")
     );
 }
 
@@ -182,6 +183,10 @@ function rankStep(state) {
   ]);
 }
 
+function deadlineStep() {
+  return stepScreen("Deadline?", [deadlineSelectRow(DEADLINE_SELECT_ID)]);
+}
+
 function preview(state) {
   const embed = new EmbedBuilder()
     .setColor(0xc9a227)
@@ -190,7 +195,7 @@ function preview(state) {
   if (state.type !== "manual") embed.addFields({ name: "⚙️ Auto-tracked", value: getType(state.type).describe(state.target) });
   embed.addFields(
     { name: "Reward (each)", value: tokens.formatAmounts(state.reward), inline: true },
-    { name: "Open for", value: state.days ? `${state.days} day${state.days === 1 ? "" : "s"}` : "No deadline", inline: true },
+    { name: "Deadline", value: deadlineMs(state.deadline) ? `${deadlineLabel(state.deadline)} after posting` : "None", inline: true },
     { name: "Who can take it", value: `${TIER_LABELS[quests.rankTier(state.rank)]} and up`, inline: true }
   );
   return {
@@ -258,9 +263,9 @@ async function handleButton(interaction) {
     const next = setState(interaction.message.id, r.patch);
     return interaction.update(r.screen === "amount" ? builder.amountScreen(next) : builder.rewardScreen(next, r.note));
   }
-  if (id === builder.ids.next) return interaction.update(preview(state));
+  if (id === builder.ids.next) return interaction.update(deadlineStep());
   if (id === POST_ID) {
-    const quest = quests.createQuest({ ...state, posterId: interaction.user.id });
+    const quest = quests.createQuest({ ...state, deadlineMs: deadlineMs(state.deadline), posterId: interaction.user.id });
     clearState(interaction.message.id);
     await interaction.update(panel(`📜 Quest #${quest.id} posted.`));
     const warning = await auto.startQuest(interaction.client, quest);
@@ -314,6 +319,7 @@ async function handleSelect(interaction) {
   }
   if (id === MINUTES_SELECT_ID) return interaction.update(rankStep(setState(msgId, { target: { ...state.target, minutes: Number(interaction.values[0]) } })));
   if (id === RANK_SELECT_ID) return interaction.update(builder.rewardScreen(setState(msgId, { rank: interaction.values[0] })));
+  if (id === DEADLINE_SELECT_ID) return interaction.update(preview(setState(msgId, { deadline: interaction.values[0] })));
 }
 
 async function handleModal(interaction) {
@@ -333,8 +339,7 @@ async function handleModal(interaction) {
 
   const parsed = quests.parseDetails({
     title: interaction.fields.getTextInputValue("title"),
-    description: interaction.fields.getTextInputValue("description"),
-    days: interaction.fields.getTextInputValue("days")
+    description: interaction.fields.getTextInputValue("description")
   });
   if (parsed.error) return interaction.update(panel(`⚠️ ${parsed.error}`));
   return interaction.update(typeStep(setState(interaction.message.id, parsed)));

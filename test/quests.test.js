@@ -10,6 +10,7 @@ const tokens = require("../src/lib/tokens");
 const quests = require("../src/lib/quests/quests");
 const board = require("../src/lib/quests/board");
 const auto = require("../src/lib/quests/auto");
+const { deadlineMs, deadlineAt } = require("../src/lib/deadlines");
 
 let n = 0;
 const member = () => `member-${++n}`;
@@ -24,17 +25,15 @@ const takeAndClaim = (questId, id, tier = "randoms") => {
 };
 const fakeClient = () => ({ users: { fetch: async () => ({ send: async () => {} }) }, channels: { fetch: async () => null, cache: new Map() } });
 
-test("parseDetails validates title, description and days", () => {
-  assert.deepEqual(quests.parseDetails({ title: " T ", description: " D ", days: "" }), { title: "T", description: "D", days: 0 });
-  assert.equal(quests.parseDetails({ title: "T", description: "D", days: "7" }).days, 7);
+test("parseDetails validates title and description", () => {
+  assert.deepEqual(quests.parseDetails({ title: " T ", description: " D " }), { title: "T", description: "D" });
   assert.ok(quests.parseDetails({ title: "", description: "D" }).error);
   assert.ok(quests.parseDetails({ title: "T", description: "  " }).error);
-  for (const days of ["0", "31", "1.5", "soon"]) assert.ok(quests.parseDetails({ title: "T", description: "D", days }).error, days);
 });
 
 test("several quests can be open at once and a deadline is stored", () => {
   const a = newQuest();
-  const b = quests.createQuest({ title: "B", description: "B", rank: "S", reward: { blue: 1 }, days: 3, posterId: "admin" });
+  const b = quests.createQuest({ title: "B", description: "B", rank: "S", reward: { blue: 1 }, deadlineMs: deadlineMs("3d"), posterId: "admin" });
   const open = quests.listOpen().map((q) => q.id);
   assert.ok(open.includes(a.id) && open.includes(b.id));
   assert.equal(a.deadline_at, null);
@@ -78,7 +77,7 @@ test("a bounty takes escrow, and an unaffordable one is rejected with nothing ta
   assert.equal(tokens.getBalance(poster, "red"), 3);
   assert.equal(quests.listOpenBountiesBy(poster).length, 0, "no row left behind");
 
-  const { quest } = quests.createBounty({ title: "T", description: "D", reward: { red: 2 }, days: 7, posterId: poster });
+  const { quest } = quests.createBounty({ title: "T", description: "D", reward: { red: 2 }, deadlineMs: deadlineMs("7d"), posterId: poster });
   assert.equal(quest.kind, "bounty");
   assert.equal(tokens.getBalance(poster, "red"), 1);
 });
@@ -119,8 +118,8 @@ test("cancel refunds a bounty exactly once", () => {
 test("expiry closes past-deadline quests and refunds bounties once", () => {
   const poster = member();
   give(poster, { yellow: 1 });
-  const { quest } = quests.createBounty({ title: "T", description: "D", reward: { yellow: 1 }, days: 1, posterId: poster });
-  const q = quests.createQuest({ title: "Q", description: "D", rank: "D", reward: { red: 1 }, days: 1, posterId: "admin" });
+  const { quest } = quests.createBounty({ title: "T", description: "D", reward: { yellow: 1 }, deadlineMs: deadlineMs("1h"), posterId: poster });
+  const q = quests.createQuest({ title: "Q", description: "D", rank: "D", reward: { red: 1 }, deadlineMs: deadlineMs("1h"), posterId: "admin" });
   db.prepare("UPDATE quests SET deadline_at = datetime('now', '-1 minute') WHERE id IN (?, ?)").run(quest.id, q.id);
 
   assert.match(quests.acceptProblem(quests.getQuest(q.id), member(), asTier("randoms")), /closed/, "past deadline blocks before the sweep");
@@ -214,4 +213,53 @@ test("detail screen shows the right buttons for each stage", () => {
   quests.accept(auto1.id, a, asTier("randoms"));
   const autoIds = board.detailPayload(quests.getQuest(auto1.id), a, asTier("randoms")).components.flatMap((r) => r.toJSON().components.map((c) => c.custom_id));
   assert.deepEqual(autoIds, [board.DROP_PREFIX + auto1.id]);
+});
+
+test("quest deadlines use the orders' deadline choices", () => {
+  const before = Date.now();
+  const q = quests.createQuest({ title: "D", description: "D", rank: "D", reward: { red: 1 }, deadlineMs: deadlineMs("6h"), posterId: "admin" });
+  const at = new Date(q.deadline_at + "Z").getTime();
+  assert.ok(Math.abs(at - (before + 6 * 3600e3)) < 5000);
+  assert.equal(newQuest().deadline_at, null, "no deadline by default");
+  assert.equal(deadlineAt(0), null);
+  const { deadlineSelectRow } = require("../src/lib/deadlines");
+  const values = (opts) => deadlineSelectRow("x", opts).toJSON().components[0].options.map((o) => o.value);
+  assert.deepEqual(values(), ["none", "1h", "6h", "24h", "3d", "7d"]);
+  assert.ok(!values({ allowNone: false }).includes("none"), "bounties always end");
+});
+
+test("Add to quest list offers only what you can take, and adds several at once", async () => {
+  const a = member();
+  const [q1, q2] = [newQuest("D"), newQuest("D", { red: 1 }, "checkin")];
+  const high = newQuest("S");
+  const offered = () => board.addListPayload(a, asTier("randoms")).components[0]?.toJSON().components[0].options.map((o) => Number(o.value)) ?? [];
+  assert.ok(offered().includes(q1.id) && offered().includes(q2.id));
+  assert.ok(!offered().includes(high.id), "rank-locked quests aren't offered");
+
+  const shown = [];
+  const interaction = {
+    values: [String(q1.id), String(q2.id), String(high.id)],
+    user: { id: a },
+    member: asTier("randoms"),
+    message: { flags: { has: () => true } },
+    client: fakeClient(),
+    update: async (p) => shown.push(p)
+  };
+  await board.handleAddPick(interaction);
+  assert.equal(quests.memberStatus(q1.id, a), "accepted");
+  assert.equal(quests.memberStatus(q2.id, a), "accepted");
+  assert.equal(quests.memberStatus(high.id, a), null);
+  assert.match(shown[0].content, /Added/);
+  assert.match(shown[0].content, /Couldn't add/);
+  assert.ok(!offered().includes(q1.id), "already on the list");
+});
+
+test("board counts move from 'on it' to 'done' when someone completes", async () => {
+  const q = newQuest("D", { red: 1 }, "checkin");
+  const a = member();
+  quests.accept(q.id, a, asTier("randoms"));
+  const line = () => board.boardPayload().embeds[0].data.description.split("\n\n").find((l) => l.includes(`#${q.id} ·`)) ?? board.boardPayload().embeds[0].data.description;
+  assert.match(line(), /1 on it · 0 done/);
+  await auto.handleQuestEvent(fakeClient(), "checkin", a);
+  assert.match(line(), /0 on it · 1 done/);
 });

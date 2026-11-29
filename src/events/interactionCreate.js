@@ -92,6 +92,7 @@ module.exports = {
           if (interaction.customId.startsWith(questBoard.ACCEPT_PREFIX)) return await questBoard.handleAccept(interaction);
           if (interaction.customId.startsWith(questBoard.DROP_PREFIX)) return await questBoard.handleDrop(interaction);
           if (interaction.customId === questBoard.MY_QUESTS_ID) return await questBoard.handleMyQuests(interaction);
+          if (interaction.customId === questBoard.ADD_LIST_ID) return await questBoard.handleAddList(interaction);
           if (interaction.customId.startsWith(questBoard.CLAIM_PREFIX)) return await questBoard.handleClaimButton(interaction);
           return;
         }
@@ -126,6 +127,7 @@ module.exports = {
         if (interaction.customId.startsWith("qst:")) {
           if (interaction.message?.flags.has(MessageFlags.Ephemeral)) withBackButton(interaction, menu.MAIN_PREFIX);
           if (interaction.customId === questBoard.PICK_ID) return await questBoard.handlePick(interaction);
+          if (interaction.customId === questBoard.ADD_PICK_ID) return await questBoard.handleAddPick(interaction);
           if (bountyFlow.isBountyComponent(interaction.customId)) return await bountyFlow.handleSelect(interaction);
           return;
         }
