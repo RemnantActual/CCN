@@ -70,6 +70,8 @@ code, kbd {
 }
 .nav a:hover { color: var(--text); text-decoration: none; border-color: var(--rule); }
 .nav a[aria-current="page"] { color: var(--green); border-color: var(--green-dim); }
+.nav a.join { background: var(--green); color: #04130a; border-color: var(--green); margin-left: 8px; }
+.nav a.join:hover { background: #6af59d; color: #04130a; }
 
 /* ---------- layout ---------- */
 main { max-width: var(--max); margin: 0 auto; padding: 40px 20px 80px; }

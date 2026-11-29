@@ -169,7 +169,7 @@ function layout(rel, meta, body) {
   const title = rel === "index.html" ? SERVER : `${meta.title} · ${SERVER}`;
   const nav = NAV.map(([href, label]) =>
     `<a href="${root}${href}"${href === rel ? ' aria-current="page"' : ""}>${label}</a>`
-  ).join("");
+  ).join("") + (siteCfg.inviteUrl ? `<a class="join" href="${esc(siteCfg.inviteUrl)}" rel="noopener">Join</a>` : "");
   return `<!doctype html>
 <html lang="en">
 <head>
