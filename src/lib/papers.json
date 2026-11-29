@@ -1,0 +1,1682 @@
+[
+{
+"title": "Affective Computing",
+"topic": "affective computing",
+"url": "http://affect.media.mit.edu/pdfs/95.picard.pdf"
+},
+{
+"title": "Theories, Methods and Current Research on Emotions",
+"topic": "affective computing",
+"url": "https://irenelopatovska.files.wordpress.com/2012/10/lopatovska_arapakis_2011_theories.pdf"
+},
+{
+"title": "Analyzing Inter-Application Communication in Android",
+"topic": "android",
+"url": "https://www.eecs.berkeley.edu/~daw/papers/intents-mobisys11.pdf"
+},
+{
+"title": "Effective Inter-Component Communication Mapping in Android with Epicc: An Essential Step Towards Holistic Security Analysis",
+"topic": "android",
+"url": "http://docteau.github.io/pubs/octeau-sec13.pdf"
+},
+{
+"title": "FlowDroid: Precise Context, Flow, Field, Object-sensitive and Lifecycle-aware Taint Analysis for Android Apps",
+"topic": "android",
+"url": "http://www.bodden.de/pubs/far+14flowdroid.pdf"
+},
+{
+"title": "Architectural Styles and the Design of Network-based Software Architectures (REST) by Roy Fielding",
+"topic": "api design",
+"url": "https://roy.gbiv.com/pubs/dissertation/fielding_dissertation.pdf"
+},
+{
+"title": "Computing Machinery and Intelligence",
+"topic": "artificial intelligence",
+"url": "http://www.csee.umbc.edu/courses/471/papers/turing.pdf"
+},
+{
+"title": "Judea Pearl",
+"topic": "artificial intelligence",
+"url": "http://bayes.cs.ucla.edu/jp_home.html"
+},
+{
+"title": "Mastering the Game of Go with Deep Neural Networks and Tree Search",
+"topic": "artificial intelligence",
+"url": "http://airesearch.com/wp-content/uploads/2016/01/deepmind-mastering-go.pdf"
+},
+{
+"title": "A Universal Music Translation Network (2018)",
+"topic": "artificial intelligence",
+"url": "https://arxiv.org/pdf/1805.07848.pdf"
+},
+{
+"title": "Attention is all you need",
+"topic": "artificial intelligence",
+"url": "https://arxiv.org/pdf/1706.03762.pdf"
+},
+{
+"title": "ReAct: Synergizing Reasoning and Acting in Language Models (2023)",
+"topic": "artificial intelligence",
+"url": "https://arxiv.org/pdf/2210.03629.pdf"
+},
+{
+"title": "WaveNet: A Generative Model for Raw Audio",
+"topic": "audio comp sci",
+"url": "https://arxiv.org/pdf/1609.03499.pdf"
+},
+{
+"title": "Announcement and interactive examples",
+"topic": "audio comp sci",
+"url": "https://www.deepmind.com/blog/wavenet-a-generative-model-for-raw-audio"
+},
+{
+"title": "Molecular Computation of Solutions to Combinatorial Problems",
+"topic": "biocomputing",
+"url": "http://www.cs.duke.edu/courses/cps296.4/spring04/papers/Adleman94.pdf"
+},
+{
+"title": "The chemical basis of morphogenesis",
+"topic": "biocomputing",
+"url": "http://www.dna.caltech.edu/courses/cs191/paperscs191/turing.pdf"
+},
+{
+"title": "A DNA-Based Archival Storage System",
+"topic": "biocomputing",
+"url": "https://homes.cs.washington.edu/~luisceze/publications/dnastorage-asplos16.pdf"
+},
+{
+"title": "SneakySnake: A Fast and Accurate Universal Genome Pre-Alignment Filter for CPUs, GPUs, and FPGAs (2019)",
+"topic": "bioinformatics",
+"url": "https://arxiv.org/abs/1910.09020v2"
+},
+{
+"title": "Shouji: a fast and efficient pre-alignment filter for sequence alignment (2019)",
+"topic": "bioinformatics",
+"url": "https://arxiv.org/ftp/arxiv/papers/1809/1809.07858.pdf"
+},
+{
+"title": "Shifted Hamming distance: a fast and accurate SIMD-friendly filter to accelerate alignment verification in read mapping (2015)",
+"topic": "bioinformatics",
+"url": "https://doi.org/10.1093/bioinformatics/btu856"
+},
+{
+"title": "Brain-computer interfaces for communication and control",
+"topic": "brain computer interface",
+"url": "http://www.cs.cmu.edu/~tanja/BCI/BCIreview.pdf"
+},
+{
+"title": "Breaking the silence: Brain-computer interfaces (BCI) for communication and motor control",
+"topic": "brain computer interface",
+"url": "https://onlinelibrary.wiley.com/doi/full/10.1111/j.1469-8986.2006.00456.x"
+},
+{
+"title": "Learning to Control a Brain–Machine Interface for Reaching and Grasping by Primates",
+"topic": "brain computer interface",
+"url": "https://journals.plos.org/plosbiology/article?id=10.1371/journal.pbio.0000042"
+},
+{
+"title": "BrainNet: A Multi-Person Brain-to-Brain Interface for Direct Collaboration Between Brains",
+"topic": "brain computer interface",
+"url": "https://arxiv.org/pdf/1809.08632.pdf"
+},
+{
+"title": "2Q: A Low Overhead High Performance Buffer Management Replacement Algorithm",
+"topic": "caching",
+"url": "http://www.vldb.org/conf/1994/P439.PDF"
+},
+{
+"title": "A Program Optimization for Automatic Database Result Caching",
+"topic": "caching",
+"url": "http://adam.chlipala.net/papers/SqlcachePOPL17/SqlcachePOPL17.pdf"
+},
+{
+"title": "Turing, On computable numbers, with an application to the Entscheidungsproblem",
+"topic": "comp sci fundamentals and history",
+"url": "https://www.cs.virginia.edu/~robins/Turing_Paper_1936.pdf"
+},
+{
+"title": "Turing, On computable numbers, with an application to the Entscheidungsproblem",
+"topic": "comp sci fundamentals and history",
+"url": "http://www.cs.virginia.edu/~robins/Turing_Paper_1936.pdf"
+},
+{
+"title": "Mealy, A Method for Synthesizing Sequential Circuits",
+"topic": "comp sci fundamentals and history",
+"url": "http://www3.alcatel-lucent.com/bstj/vol34-1955/articles/bstj34-5-1045.pdf"
+},
+{
+"title": "On the Computational Complexity of Algorithms",
+"topic": "comp sci fundamentals and history",
+"url": "http://www.ams.org/journals/tran/1965-117-00/S0002-9947-1965-0170805-7/S0002-9947-1965-0170805-7.pdf"
+},
+{
+"title": "Why Programming is a good medium for expressing poorly understood and sloppily-formulated ideas",
+"topic": "comp sci fundamentals and history",
+"url": "https://web.archive.org/web/20220426132729/https://web.media.mit.edu/~minsky/papers/Why%20programming%20is--.html"
+},
+{
+"title": "MEXICA: a computer model of a cognitive account of creative writing.",
+"topic": "computational creativity",
+"url": "https://www.researchgate.net/publication/220080099_MEXICA_A_computer_model_of_a_cognitive_account_of_creative_writing"
+},
+{
+"title": "Piranha: A Scalable Architecture Based on Single-Chip Multiprocessing",
+"topic": "computer architecture",
+"url": "http://barroso.org/publications/isca00.pdf"
+},
+{
+"title": "Digital Video Stabilization and Rolling Shutter Correction using Gyroscopes",
+"topic": "computer graphics",
+"url": "http://graphics.stanford.edu/papers/stabilization/karpenko_gyro.pdf"
+},
+{
+"title": "An Improved Illumination Model for Shaded Display",
+"topic": "computer graphics",
+"url": "https://www.cs.drexel.edu/~david/Classes/CS586/Papers/p343-whitted.pdf"
+},
+{
+"title": "GigaVoxels : Ray-Guided Streaming for Efficient and Detailed Voxel Rendering",
+"topic": "computer graphics",
+"url": "http://maverick.inria.fr/Publications/2009/CNLE09/CNLE09.pdf"
+},
+{
+"title": "Continuous shading of curved surfaces",
+"topic": "computer graphics",
+"url": "http://page.mi.fu-berlin.de/block/htw-lehre/wise2015_2016/bel_und_rend/skripte/gouraud1971.pdf"
+},
+{
+"title": "Illumination for computer generated pictures",
+"topic": "computer graphics",
+"url": "http://users.cs.northwestern.edu/~ago820/cs395/Papers/Phong_1975.pdf"
+},
+{
+"title": "The Rendering Equation",
+"topic": "computer graphics",
+"url": "http://www.cs.rpi.edu/~cutler/classes/advancedgraphics/S08/lectures/kajiya.pdf"
+},
+{
+"title": "Poisson surface reconstruction",
+"topic": "computer graphics",
+"url": "http://research.microsoft.com/en-us/um/people/hoppe/poissonrecon.pdf"
+},
+{
+"title": "KinectFusion: Real-time 3D Reconstruction and Interaction Using a Moving Depth Camera",
+"topic": "computer graphics",
+"url": "https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/kinectfusion-uist-comp.pdf"
+},
+{
+"title": "3-Sweep: Extracting Editable Objects from a Single Photo",
+"topic": "computer graphics",
+"url": "http://www.cs.tau.ac.il/~dcor/articles/2013/3-Sweep-Extracting-Editable-Objects.pdf"
+},
+{
+"title": "Deep Photo Style Transfer",
+"topic": "computer graphics",
+"url": "https://arxiv.org/pdf/1703.07511.pdf"
+},
+{
+"title": "Light Propagation Volumes in CryEngine 3",
+"topic": "computer graphics",
+"url": "http://www.crytek.com/download/Light_Propagation_Volumes.pdf"
+},
+{
+"title": "Interactive Horizon Mapping: Shadows for bump-mapped surfaces",
+"topic": "computer graphics",
+"url": "https://www.ppsloan.org/publications/bs.pdf"
+},
+{
+"title": "Interior Mapping: A new technique for rendering realistic buildings",
+"topic": "computer graphics",
+"url": "http://www.proun-game.com/Oogst3D/CODING/InteriorMapping/InteriorMapping.pdf"
+},
+{
+"title": "Procedural Modeling of Buildings",
+"topic": "computer graphics",
+"url": "http://www.peterwonka.net/Publications/pdfs/2006.SG.Mueller.ProceduralModelingOfBuildings.final.pdf"
+},
+{
+"title": "Instant Architecture",
+"topic": "computer graphics",
+"url": "http://www.peterwonka.net/Publications/pdfs/2003.SG.Wonka.InstantArchitecture.high.pdf"
+},
+{
+"title": "PushPull++",
+"topic": "computer graphics",
+"url": "http://peterwonka.net/Publications/pdfs/2014.SG.Lipp.PushPull.pdf"
+},
+{
+"title": "Imaging Vector Fields Using Line Integral Convolution",
+"topic": "computer graphics",
+"url": "http://cs.brown.edu/courses/csci2370/2000/1999/cabral.pdf"
+},
+{
+"title": "Shape Grammars and the Generative Specification of Painting and Sculpture",
+"topic": "computer graphics",
+"url": "http://shapegrammar.org/ifip/SGBestPapers72.pdf"
+},
+{
+"title": "Simulating Ocean Water",
+"topic": "computer graphics",
+"url": "http://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.161.9102&rep=rep1&type=pdf"
+},
+{
+"title": "Blue Screen Matting",
+"topic": "computer graphics",
+"url": "https://graphics.stanford.edu/courses/cs148-09-fall/papers/smith-blinn.pdf"
+},
+{
+"title": "Bayesian Approach to Digital Matting",
+"topic": "computer graphics",
+"url": "https://grail.cs.washington.edu/projects/digital-matting/papers/cvpr2001.pdf"
+},
+{
+"title": "Learning-based Sampling for Natural Image Matting",
+"topic": "computer graphics",
+"url": "https://openaccess.thecvf.com/content_CVPR_2019/papers/Tang_Learning-Based_Sampling_for_Natural_Image_Matting_CVPR_2019_paper.pdf"
+},
+{
+"title": "Coupled 3D Reconstruction of Sparse Facial Hair and Skin",
+"topic": "computer vision",
+"url": "http://studios.disneyresearch.com/wp-content/uploads/2019/03/Coupled-3D-Reconstruction-of-Sparse-Facial-Hair-and-Skin.pdf"
+},
+{
+"title": "High-Quality Single-Shot Capture of Facial Geometry",
+"topic": "computer vision",
+"url": "http://studios.disneyresearch.com/wp-content/uploads/2019/03/High-Quality-Single-Shot-Capture-of-Facial-Geometry/"
+},
+{
+"title": "Object Identification for Computer Vision Using Image Segmentation",
+"topic": "computer vision",
+"url": "https://ieeexplore.ieee.org/document/5529412"
+},
+{
+"title": "Computer Vision Based Detection and Localization of Potholes in Asphalt Pavement Images",
+"topic": "computer vision",
+"url": "https://ieeexplore.ieee.org/document/7726722"
+},
+{
+"title": "Color Constancy and Non-Uniform Illumination: Can Existing Algorithms Work?",
+"topic": "computer vision",
+"url": "http://www5.informatik.uni-erlangen.de/Forschung/Publikationen/2011/Bleier11-CCA.pdf"
+},
+{
+"title": "3D Thermal Imaging: Fusion of Thermography and Depth Cameras",
+"topic": "computer vision",
+"url": "https://www.ndt.net/article/qirt2014/papers/QIRT-2014-035.pdf"
+},
+{
+"title": "Realtime depth map estimation from infrared stereo images of RGB-D cameras",
+"topic": "computer vision",
+"url": "https://isprs-annals.copernicus.org/articles/V-2-2021/107/2021/isprs-annals-V-2-2021-107-2021.pdf"
+},
+{
+"title": "Generating 3D Models for Prototyping of Virtual Environments using NeRF",
+"topic": "computer vision",
+"url": "https://ieeexplore.ieee.org/document/10493505"
+},
+{
+"title": "Everything You Always Wanted to Know About Synchronization but Were Afraid to Ask",
+"topic": "concurrency",
+"url": "http://sigops.org/sosp/sosp13/papers/p33-david.pdf"
+},
+{
+"title": "Time, Clocks, and the Ordering of Events in a Distributed System",
+"topic": "concurrency",
+"url": "https://lamport.azurewebsites.net/pubs/time-clocks.pdf"
+},
+{
+"title": "Heap Architectures For Concurrent Languages Using Message Passing",
+"topic": "concurrency",
+"url": "http://www.fantasi.se/publications/ISMM02.pdf"
+},
+{
+"title": "Message Analysis for Concurrent Languages",
+"topic": "concurrency",
+"url": "http://user.it.uu.se/~kostis/Papers/escape.pdf"
+},
+{
+"title": "Finding Race Conditions in Erlang with QuickCheck and PULSE",
+"topic": "concurrency",
+"url": "http://publications.lib.chalmers.se/records/fulltext/125252/local_125252.pdf"
+},
+{
+"title": "The Semantics of x86-CC Multiprocessor Machine Code",
+"topic": "concurrency",
+"url": "http://www.cl.cam.ac.uk/~pes20/weakmemory/popl09.pdf"
+},
+{
+"title": "Experience with Processes and Monitors in Mesa",
+"topic": "concurrency",
+"url": "https://people.eecs.berkeley.edu/~brewer/cs262/Mesa.pdf"
+},
+{
+"title": "Simple, Fast, and Practical Non-Blocking and Blocking Concurrent Queue Algorithms",
+"topic": "concurrency",
+"url": "http://www.cs.rochester.edu/~scott/papers/1996_PODC_queues.pdf"
+},
+{
+"title": "Crash-Only Software",
+"topic": "crash only",
+"url": "https://www.usenix.org/legacy/events/hotos03/tech/full_papers/candea/candea.pdf"
+},
+{
+"title": "Microreboot -- A technique for cheap recovery",
+"topic": "crash only",
+"url": "https://www.usenix.org/legacy/event/osdi04/tech/full_papers/candea/candea.pdf"
+},
+{
+"title": "A Method for Obtaining Digital Signatures and Public-Key Cryptosystems (1977)",
+"topic": "cryptography",
+"url": "https://dl.acm.org/doi/10.1145/359340.359342"
+},
+{
+"title": "Twenty Years of Attacks on the RSA Cryptosystem (1999)",
+"topic": "cryptography",
+"url": "https://crypto.stanford.edu/~dabo/papers/RSA-survey.pdf"
+},
+{
+"title": "New Directions in Cryptography (1976)",
+"topic": "cryptography",
+"url": "http://www-ee.stanford.edu/~hellman/publications/24.pdf"
+},
+{
+"title": "RSA Key Extraction via Low-Bandwidth Acoustic Cryptanalysis (2013)",
+"topic": "cryptography",
+"url": "http://www.cs.tau.ac.il/~tromer/papers/acoustic-20131218.pdf"
+},
+{
+"title": "The Moral Character of Cryptographic Work (2015)",
+"topic": "cryptography",
+"url": "http://web.cs.ucdavis.edu/~rogaway/papers/moral-fn.pdf"
+},
+{
+"title": "NTRU Prime (2016)",
+"topic": "cryptography",
+"url": "https://eprint.iacr.org/2016/461.pdf"
+},
+{
+"title": "Key Reinstallation Attacks: Forcing Nonce Reuse in WPA2 (2017)",
+"topic": "cryptography",
+"url": "https://papers.mathyvanhoef.com/ccs2017.pdf"
+},
+{
+"title": "A New Approach to Linear Filtering and Prediction Problems",
+"topic": "data fusion",
+"url": "https://www.cs.unc.edu/~welch/kalman/media/pdf/Kalman1960.pdf"
+},
+{
+"title": "Immutability Changes Everything",
+"topic": "data replication",
+"url": "http://cidrdb.org/cidr2015/Papers/CIDR15_Paper16.pdf"
+},
+{
+"title": "Dynamic Hash Tables",
+"topic": "data structures",
+"url": "http://www.csd.uoc.gr/~hy460/pdf/Dynamic%20Hash%20Tables.pdf"
+},
+{
+"title": "Simple, Fast, and Practical Non-Blocking and Blocking Concurrent Queue Algorithms",
+"topic": "data structures",
+"url": "https://www.cs.rochester.edu/u/scott/papers/1996_PODC_queues.pdf"
+},
+{
+"title": "RRB-Trees: Efﬁcient Immutable Vectors",
+"topic": "data structures",
+"url": "http://infoscience.epfl.ch/record/169879/files/RMTrees.pdf"
+},
+{
+"title": "Cuckoo Hashing",
+"topic": "data structures",
+"url": "https://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.104.9191&rep=rep1&type=pdf"
+},
+{
+"title": "Fenwick Tree",
+"topic": "data structures",
+"url": "http://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.14.8917&rep=rep1&type=pdf"
+},
+{
+"title": "Hopscotch Hashing",
+"topic": "data structures",
+"url": "http://mcg.cs.tau.ac.il/papers/disc2008-hopscotch.pdf"
+},
+{
+"title": "Calvin: Fast Distributed Transactions for Partitioned Database Systems",
+"topic": "datastores",
+"url": "http://cs.yale.edu/homes/thomson/publications/calvin-sigmod12.pdf"
+},
+{
+"title": "f4: Facebook’s Warm BLOB Storage System",
+"topic": "datastores",
+"url": "https://www.usenix.org/system/files/conference/osdi14/osdi14-paper-muralidhar.pdf"
+},
+{
+"title": "The Case for Determinism in Database Systems",
+"topic": "datastores",
+"url": "http://cs-www.cs.yale.edu/homes/dna/papers/determinism-vldb10.pdf"
+},
+{
+"title": "Consistency Tradeoffs in Modern Distributed Database System Design",
+"topic": "datastores",
+"url": "http://cs-www.cs.yale.edu/homes/dna/papers/abadi-pacelc.pdf"
+},
+{
+"title": "Modularity and Scalability in Calvin",
+"topic": "datastores",
+"url": "http://sites.computer.org/debull/A13june/calvin1.pdf"
+},
+{
+"title": "Lightweight Locking for Main Memory Database Systems",
+"topic": "datastores",
+"url": "http://cs-www.cs.yale.edu/homes/dna/papers/vll-vldb13.pdf"
+},
+{
+"title": "Cassandra - A Decentralized Structured Storage System",
+"topic": "datastores",
+"url": "http://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.161.6751&rep=rep1&type=pdf"
+},
+{
+"title": "CRUSH: Controlled, Scalable, Decentralized Placement of Replicated Data",
+"topic": "datastores",
+"url": "http://www.ssrc.ucsc.edu/Papers/weil-sc06.pdf"
+},
+{
+"title": "Don’t Settle for Eventual: Scalable Causal Consistency for Wide-Area Storage with COPS",
+"topic": "datastores",
+"url": "http://www.cs.cmu.edu/~dga/papers/cops-sosp2011.pdf"
+},
+{
+"title": "Dremel: Interactive Analysis of Web-Scale Datasets",
+"topic": "datastores",
+"url": "http://static.googleusercontent.com/media/research.google.com/en/us/pubs/archive/36632.pdf"
+},
+{
+"title": "F1: A Distributed SQL Database That Scales",
+"topic": "datastores",
+"url": "http://static.googleusercontent.com/media/research.google.com/en/us/pubs/archive/41344.pdf"
+},
+{
+"title": "HaLoop: Efficient Iterative Data Processing on Large Clusters",
+"topic": "datastores",
+"url": "http://homes.cs.washington.edu/~billhowe/pubs/HaLoop.pdf"
+},
+{
+"title": "HyperDex: A Distributed, Searchable Key-Value Store",
+"topic": "datastores",
+"url": "https://cs.uwaterloo.ca/~bernard/hyperdex.pdf"
+},
+{
+"title": "Introduction to a System for Distributed Databases SDD-1",
+"topic": "datastores",
+"url": "http://people.eecs.berkeley.edu/~wong/wong_pubs/wong73.pdf"
+},
+{
+"title": "Making Reliable Distributed Systems in the Presence of Software Errors",
+"topic": "datastores",
+"url": "http://www.erlang.org/download/armstrong_thesis_2003.pdf"
+},
+{
+"title": "Managing Update Conflicts in Bayou, a Weakly Connected Replicated Storage System",
+"topic": "datastores",
+"url": "http://www.cs.utexas.edu/~lorenzo/corsi/cs380d/papers/p172-terry.pdf"
+},
+{
+"title": "Map-Reduce-Merge: Simplified Relational Data Processing on Large Clusters",
+"topic": "datastores",
+"url": "http://www.cs.duke.edu/courses/cps399.28/current/papers/sigmod07-YangDasdanEtAl-map_reduce_merge.pdf"
+},
+{
+"title": "MDCC: Multi-Data Center Consistency",
+"topic": "datastores",
+"url": "https://amplab.cs.berkeley.edu/wp-content/uploads/2013/03/mdcc-eurosys13.pdf"
+},
+{
+"title": "Optimistic replication",
+"topic": "datastores",
+"url": "http://pages.cs.wisc.edu/~remzi/Classes/739/Spring2004/Papers/optimistic-survey.pdf"
+},
+{
+"title": "The Dangers of Replication and a Solution",
+"topic": "datastores",
+"url": "http://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.21.2707&rep=rep1&type=pdf"
+},
+{
+"title": "Towards a Next Generation Data Center Architecture: Scalability and Commoditization",
+"topic": "datastores",
+"url": "http://research.microsoft.com/pubs/79348/presto27-greenberg.pdf"
+},
+{
+"title": "No Silver Bullet — Essence and Accidents of Software Engineering",
+"topic": "design",
+"url": "https://www.semanticscholar.org/paper/No-Silver-Bullet-Essence-and-Accidents-of-Software-Brooks/ed0759b7001f8be53bb4282750e98198b359307d"
+},
+{
+"title": "Traits: A Mechanism for Fine-Grained Reuse",
+"topic": "design",
+"url": "http://scg.unibe.ch/archive/papers/Duca06bTOPLASTraits.pdf"
+},
+{
+"title": "THING-MODEL-VIEW-EDITOR an Example from a planningsystem",
+"topic": "design",
+"url": "http://heim.ifi.uio.no/~trygver/1979/mvc-1/1979-05-MVC.pdf"
+},
+{
+"title": "Ethereum: a secure decentralized generalized transaction ledger",
+"topic": "digital currency",
+"url": "https://ethereum.github.io/yellowpaper/paper.pdf"
+},
+{
+"title": "Sun NFS",
+"topic": "distributed file systems",
+"url": "http://www.cs.ucf.edu/~eurip/papers/sandbergnfs.pdf"
+},
+{
+"title": "Google (GFS)",
+"topic": "distributed file systems",
+"url": "https://static.googleusercontent.com/media/research.google.com/en//archive/gfs-sosp2003.pdf"
+},
+{
+"title": "Hadoop (HDFS)",
+"topic": "distributed file systems",
+"url": "https://storageconference.us/2010/Papers/MSST/Shvachko.pdf"
+},
+{
+"title": "Ceph",
+"topic": "distributed file systems",
+"url": "https://ceph.io/assets/pdfs/weil-ceph-osdi06.pdf"
+},
+{
+"title": "Coda",
+"topic": "distributed file systems",
+"url": "http://www.coda.cs.cmu.edu/ljpaper/lj.html"
+},
+{
+"title": "Frangipani",
+"topic": "distributed file systems",
+"url": "https://pdos.csail.mit.edu/6.824/papers/thekkath-frangipani.pdf"
+},
+{
+"title": "Actor Formalism",
+"topic": "distributed file systems",
+"url": "http://worrydream.com/refs/Hewitt-ActorModel.pdf"
+},
+{
+"title": "A Note on Distributed Computing",
+"topic": "distributed systems",
+"url": "https://www.researchgate.net/profile/Ellen-Isaacs/publication/220168963_Why_do_users_like_video/links/02e7e5186b67219c70000000/Why-do-users-like-video.pdf#page=89"
+},
+{
+"title": "A simple totally ordered broadcast protocol",
+"topic": "distributed systems",
+"url": "http://diyhpl.us/~bryan/papers2/distributed/distributed-systems/zab.totally-ordered-broadcast-protocol.2008.pdf"
+},
+{
+"title": "Above the Clouds: A Berkeley View of Cloud Computing",
+"topic": "distributed systems",
+"url": "http://www.eecs.berkeley.edu/Pubs/TechRpts/2009/EECS-2009-28.pdf"
+},
+{
+"title": "Chord: A Scalable Peer-to-peer Lookup Service for Internet Applications",
+"topic": "distributed systems",
+"url": "http://pdos.csail.mit.edu/papers/chord:sigcomm01/chord_sigcomm.pdf"
+},
+{
+"title": "Kafka: a Distributed Messaging System for Log Processing",
+"topic": "distributed systems",
+"url": "http://notes.stephenholiday.com/Kafka.pdf"
+},
+{
+"title": "Large-scale cluster management at Google with Borg",
+"topic": "distributed systems",
+"url": "http://static.googleusercontent.com/media/research.google.com/en/us/pubs/archive/43438.pdf"
+},
+{
+"title": "Linearizability: A Correctness Condition for Concurrent Objects",
+"topic": "distributed systems",
+"url": "http://cs.brown.edu/~mph/HerlihyW90/p463-herlihy.pdf"
+},
+{
+"title": "Implementing Fault-Tolerant Services Using the State Machine Approach: A Tutorial",
+"topic": "distributed systems",
+"url": "https://www.cs.cornell.edu/fbs/publications/SMSurvey.pdf"
+},
+{
+"title": "Hoard: A Scalable Memory Allocator for Multithreaded Applications",
+"topic": "distributed systems",
+"url": "http://people.cs.umass.edu/~emery/pubs/berger-asplos2000.pdf"
+},
+{
+"title": "MillWheel: Fault-Tolerant Stream Processing at Internet Scale",
+"topic": "distributed systems",
+"url": "http://static.googleusercontent.com/media/research.google.com/en/us/pubs/archive/41378.pdf"
+},
+{
+"title": "Omega: flexible, scalable schedulers for large compute clusters",
+"topic": "distributed systems",
+"url": "http://research.google.com/pubs/archive/41684.pdf"
+},
+{
+"title": "Orleans: Distributed Virtual Actors for Programmability and Scalability",
+"topic": "distributed systems",
+"url": "http://research.microsoft.com/apps/pubs/default.aspx?id=210931"
+},
+{
+"title": "Paxos Made Live - An Engineering Perspective",
+"topic": "distributed systems",
+"url": "http://www.cs.utexas.edu/users/lorenzo/corsi/cs380d/papers/paper2-1.pdf"
+},
+{
+"title": "Practical Byzantine Fault Tolerance and Proactive Recovery",
+"topic": "distributed systems",
+"url": "http://www.microsoft.com/research/wp-content/uploads/2017/01/p398-castro-bft-tocs.pdf"
+},
+{
+"title": "Pregel: A System for Large-Scale Graph Processing",
+"topic": "distributed systems",
+"url": "http://kowshik.github.io/JPregel/pregel_paper.pdf"
+},
+{
+"title": "Replication, History, and Grafting in the Ori File System",
+"topic": "distributed systems",
+"url": "http://sigops.org/sosp/sosp13/papers/p151-mashtizadeh.pdf"
+},
+{
+"title": "Resilient Overlay Networks",
+"topic": "distributed systems",
+"url": "http://nms.lcs.mit.edu/papers/ron-sosp2001.pdf"
+},
+{
+"title": "Sinfonia: A New Paradigm for Building Scalable Distributed Systems",
+"topic": "distributed systems",
+"url": "http://www.mshah.org/papers/sosp_2007_aguilera.pdf"
+},
+{
+"title": "Sparrow: Distributed, Low Latency Scheduling",
+"topic": "distributed systems",
+"url": "http://people.csail.mit.edu/matei/papers/2013/sosp_sparrow.pdf"
+},
+{
+"title": "The Byzantine Generals Problem",
+"topic": "distributed systems",
+"url": "http://www.andrew.cmu.edu/course/15-749/READINGS/required/resilience/lamport82.pdf"
+},
+{
+"title": "Hashgraph Consensus: Fair, Fast, Byzantine Fault Tolerance",
+"topic": "distributed systems",
+"url": "https://swirlds.com/downloads/SWIRLDS-TR-2016-01.pdf"
+},
+{
+"title": "The Chubby Lock Service for Loosely-Coupled Distributed Systems",
+"topic": "distributed systems",
+"url": "http://static.googleusercontent.com/media/research.google.com/en/us/archive/chubby-osdi06.pdf"
+},
+{
+"title": "The Join Calculus: a Language for Distributed Mobile Programming",
+"topic": "distributed systems",
+"url": "http://research.microsoft.com/en-us/um/people/fournet/papers/join-tutorial.pdf"
+},
+{
+"title": "The Part-Time Parliament",
+"topic": "distributed systems",
+"url": "http://research.microsoft.com/en-us/um/people/lamport/pubs/lamport-paxos.pdf"
+},
+{
+"title": "There Is More Consensus in Egalitarian Parliaments",
+"topic": "distributed systems",
+"url": "https://www.cs.cmu.edu/~dga/papers/epaxos-sosp2013.pdf"
+},
+{
+"title": "Transactional Client-Server Cache Consistency: Alternatives and Performance",
+"topic": "distributed systems",
+"url": "http://drum.lib.umd.edu/bitstream/handle/1903/751/CS-TR-3511.pdf"
+},
+{
+"title": "Unicorn: A System for Searching the Social Graph",
+"topic": "distributed systems",
+"url": "http://db.disi.unitn.eu/pages/VLDBProgram/pdf/industry/p871-curtiss.pdf"
+},
+{
+"title": "Unikernels: Library Operating Systems for the Cloud",
+"topic": "distributed systems",
+"url": "http://unikernel.org/files/2013-asplos-mirage.pdf"
+},
+{
+"title": "Untraceable Electronic Mail, Return Addresses, and Digital Pseudonyms",
+"topic": "distributed systems",
+"url": "http://www.cs.utexas.edu/~shmat/courses/cs395t_fall04/chaum81.pdf"
+},
+{
+"title": "Viewstamped Replication: A New Primary Copy Method to Support Highly-Available Distributed Systems",
+"topic": "distributed systems",
+"url": "http://www.pmg.csail.mit.edu/papers/vr.pdf"
+},
+{
+"title": "VL2: A Scalable and Flexible Data Center Network",
+"topic": "distributed systems",
+"url": "http://research.microsoft.com/pubs/80693/vl2-sigcomm09-final.pdf"
+},
+{
+"title": "f4: Facebook’s Warm BLOB Storage System",
+"topic": "distributed systems",
+"url": "http://www.usenix.org/system/files/conference/osdi14/osdi14-paper-muralidhar.pdf"
+},
+{
+"title": "IronFleet: Proving Practical Distributed Systems Correct",
+"topic": "distributed systems",
+"url": "https://www.microsoft.com/en-us/research/wp-content/uploads/2015/10/ironfleet.pdf"
+},
+{
+"title": "Auctions and bidding: A guide for computer scientists (2011)",
+"topic": "economics",
+"url": "http://www.sci.brooklyn.cuny.edu/~parsons/projects/mech-design/publications/bluffers-final.pdf"
+},
+{
+"title": "Optimal Bidding in Online Auctions (2001)",
+"topic": "economics",
+"url": "http://www.mit.edu/~dbertsim/papers/Revenue%20Management/Optimal%20Bidding%20in%20Online%20Auctions.pdf"
+},
+{
+"title": "The Simple Economics of Open Source  (2000)",
+"topic": "economics",
+"url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=224008"
+},
+{
+"title": "Contract Enforceability and Economic Institutions in Early Trade: The Maghribi Traders' Coalition (1993)",
+"topic": "economics",
+"url": "https://web.stanford.edu/~avner/Greif_Papers/1993%20Greif%20AER%201993.pdf"
+},
+{
+"title": "Two-person cooperative games (1950)",
+"topic": "economics",
+"url": "https://www.rand.org/content/dam/rand/pubs/papers/2005/P172.pdf"
+},
+{
+"title": "Emergent Economies for Role Playing Games (2012)",
+"topic": "economics",
+"url": "https://ianparberry.com/pubs/econ.pdf"
+},
+{
+"title": "Reflections on Trusting Trust",
+"topic": "ethics",
+"url": "http://www.ece.cmu.edu/~ganger/712.fall02/papers/p761-thompson.pdf"
+},
+{
+"title": "Coq: The world’s best macro assembler?",
+"topic": "faults and verification",
+"url": "https://research.microsoft.com/en-us/um/people/nick/coqasm.pdf"
+},
+{
+"title": "GN&C Fault Protection Fundamentals",
+"topic": "faults and verification",
+"url": "https://trs.jpl.nasa.gov/bitstream/handle/2014/41696/08-0125.pdf"
+},
+{
+"title": "Defining Gamification - A Service Marketing Perspective",
+"topic": "gamification",
+"url": "https://www.researchgate.net/publication/259841647_Defining_Gamification_-_A_Service_Marketing_Perspective"
+},
+{
+"title": "Design Requirements for Technologies that Encourage Physical Activity",
+"topic": "gamification",
+"url": "https://www.cs.helsinki.fi/u/thusu/opinnot/uschool/T-121.5500/p457-consolvo.pdf"
+},
+{
+"title": "Exploring the Potential of Gamification Among Frail Elderly Persons",
+"topic": "gamification",
+"url": "http://gamification-research.org/wp-content/uploads/2011/04/12-Gerling.pdf"
+},
+{
+"title": "From Game Design Elements to Gamefulness: Defining “Gamification”",
+"topic": "gamification",
+"url": "https://uwaterloo.ca/scholar/sites/ca.scholar/files/lnacke/files/From_game_design_elements_to_gamefulness-_defining_gamification.pdf"
+},
+{
+"title": "MoviPill: Improving Medication Compliance for Elders - Using a Mobile Persuasive Social Game",
+"topic": "gamification",
+"url": "http://www.ic.unicamp.br/~oliveira/doc/Ubicomp2010_MoviPill.pdf"
+},
+{
+"title": "Removing Gamification from an Enterprise SNS",
+"topic": "gamification",
+"url": "https://dl.acm.org/doi/pdf/10.1145/2145204.2145362"
+},
+{
+"title": "A Unified Theory of Garbage Collection",
+"topic": "garbage collection",
+"url": "https://www.cs.cornell.edu/courses/cs6120/2019fa/blog/unified-theory-gc/"
+},
+{
+"title": "A LISP Garbage-Collector for Virtual-Memory Computer Systems",
+"topic": "garbage collection",
+"url": "https://www.cs.purdue.edu/homes/hosking/690M/p611-fenichel.pdf"
+},
+{
+"title": "Incremental Collection of Mature Objects",
+"topic": "garbage collection",
+"url": "http://pdf.aminer.org/000/465/194/incremental_collection_of_mature_objects.pdf"
+},
+{
+"title": "Incremental Mature Garbage Collection Using the Train Algorithm",
+"topic": "garbage collection",
+"url": "https://www.sics.se/~seif/DatalogiII/Book/train.ps"
+},
+{
+"title": "Incremental Garbage Collection: The Train Algorithm",
+"topic": "garbage collection",
+"url": "http://www.ssw.uni-linz.ac.at/General/Staff/TW/Wuerthinger05Train.pdf"
+},
+{
+"title": "On-the-Fly Garbage Collection: An Exercise in Cooperation",
+"topic": "garbage collection",
+"url": "https://lamport.azurewebsites.net/pubs/garbage.pdf"
+},
+{
+"title": "The Lisp II Garbage Collector",
+"topic": "garbage collection",
+"url": "http://www.softwarepreservation.com/projects/LISP/lisp2/TM-3417_500_00_LISP2_GC_Spec.pdf"
+},
+{
+"title": "The Treadmill: Real-Time Garbage Collection Without Motion Sickness",
+"topic": "garbage collection",
+"url": "http://plover.com/~mjd/misc/hbaker-archive/NoMotionGC.html"
+},
+{
+"title": "Epidemic Algorithms for Replicated Database Maintenance",
+"topic": "gossip",
+"url": "http://bitsavers.informatik.uni-stuttgart.de/pdf/xerox/parc/techReports/CSL-89-1_Epidemic_Algorithms_for_Replicated_Database_Maintenance.pdf"
+},
+{
+"title": "The Peer Sampling Service: Experimental Evaluation of Unstructured Gossip-Based Implementations",
+"topic": "gossip",
+"url": "http://infoscience.epfl.ch/record/83409/files/neg--1184036295all.pdf"
+},
+{
+"title": "HyParView: a membership protocol for reliable gossip-based broadcast",
+"topic": "gossip",
+"url": "http://asc.di.fct.unl.pt/~jleitao/pdf/dsn07-leitao.pdf"
+},
+{
+"title": "SWIM: Scalable Weakly-consistent Infection-style Process Group Membership Protocol",
+"topic": "gossip",
+"url": "http://research.cs.cornell.edu/projects/Quicksilver/public_pdfs/SWIM.pdf"
+},
+{
+"title": "Large-Scale Newscast Computing on the Internet",
+"topic": "gossip",
+"url": "http://www.researchgate.net/profile/Maarten-Van-Steen/publication/2479853_Large-Scale_Newscast_Computing_on_the_Internet/links/579132c708ae0831552f97f4/Large-Scale-Newscast-Computing-on-the-Internet.pdf"
+},
+{
+"title": "Bimodal Multicast",
+"topic": "gossip",
+"url": "http://www.csl.mtu.edu/cs6461/www/Reading/Birman99.pdf"
+},
+{
+"title": "Efficient Reconciliation and Flow Control for Anti-Entropy Protocols",
+"topic": "gossip",
+"url": "http://www.cs.cornell.edu/home/rvr/papers/flowgossip.pdf"
+},
+{
+"title": "Epidemic Broadcast Trees",
+"topic": "gossip",
+"url": "http://www.gsd.inesc-id.pt/~ler/reports/srds07.pdf"
+},
+{
+"title": "A Gossip-Style Failure Detection Service",
+"topic": "gossip",
+"url": "https://ecommons.cornell.edu/bitstream/handle/1813/7341/98-1687.pdf"
+},
+{
+"title": "The ϕ Accrual Failure Detector",
+"topic": "gossip",
+"url": "https://dspace.jaist.ac.jp/dspace/bitstream/10119/4784/1/IS-RR-2004-010.pdf"
+},
+{
+"title": "Graph of Word and TW-IDF",
+"topic": "information retrieval",
+"url": "http://www.lix.polytechnique.fr/~rousseau/papers/rousseau-cikm2013.pdf"
+},
+{
+"title": "The PageRank Citation Ranking: Bringing Order to the Web",
+"topic": "information retrieval",
+"url": "http://ilpubs.stanford.edu:8090/422/1/1999-66.pdf"
+},
+{
+"title": "Okapi at TREC3",
+"topic": "information retrieval",
+"url": "http://trec.nist.gov/pubs/trec3/papers/city.ps.gz"
+},
+{
+"title": "Authoritative Sources in a Hyperlinked Environment",
+"topic": "information retrieval",
+"url": "https://www.cs.cornell.edu/home/kleinber/auth.pdf"
+},
+{
+"title": "Differential Privacy",
+"topic": "information theory",
+"url": "https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/dwork.pdf"
+},
+{
+"title": "Can Programming Be Liberated from the von Neumann Style? A Functional Style and Its Algebra of Programs",
+"topic": "languages theory",
+"url": "https://dl.acm.org/doi/pdf/10.1145/359576.359579"
+},
+{
+"title": "Programming and Reasoning with Algebraic Effects and Dependent Types",
+"topic": "languages theory",
+"url": "https://web.archive.org/web/20150102181601id_/http://eb.host.cs.st-andrews.ac.uk/drafts/effects.pdf"
+},
+{
+"title": "Programming Languages: History and Future",
+"topic": "languages theory",
+"url": "http://www.csee.umbc.edu/courses/undergraduate/CMSC331/resources/papers/sammet1972.pdf"
+},
+{
+"title": "Soft Typing",
+"topic": "languages theory",
+"url": "http://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.24.9333&rep=rep1&type=pdf"
+},
+{
+"title": "Composable and Compilable Macros: You Want it When?",
+"topic": "languages theory",
+"url": "https://www.cs.utah.edu/plt/publications/macromod.pdf"
+},
+{
+"title": "Propositions as Types",
+"topic": "languages theory",
+"url": "http://homepages.inf.ed.ac.uk/wadler/papers/propositions-as-types/propositions-as-types.pdf"
+},
+{
+"title": "Liquid Types",
+"topic": "languages theory",
+"url": "https://goto.ucsd.edu/~rjhala/liquid/liquid_types.pdf"
+},
+{
+"title": "sciencedirect",
+"topic": "languages",
+"url": "https://www.sciencedirect.com/science/article/pii/016764239190036W"
+},
+{
+"title": "Purely Functional Lazy Non-deterministic Programming",
+"topic": "logic and programming",
+"url": "http://citeseerx.ist.psu.edu/viewdoc/summary?doi=10.1.1.148.524"
+},
+{
+"title": "On the Meanings of the Logical Constants and the Justifications of the Logical Laws",
+"topic": "logic and programming",
+"url": "http://uberty.org/wp-content/uploads/2017/06/Martin-Lof83.pdf"
+},
+{
+"title": "Top 10 algorithms in data mining",
+"topic": "machine learning",
+"url": "https://www.researchgate.net/publication/29467751_Top_10_algorithms_in_data_mining"
+},
+{
+"title": "A Few Useful Things to Know about Machine Learning",
+"topic": "machine learning",
+"url": "http://homes.cs.washington.edu/~pedrod/papers/cacm12.pdf"
+},
+{
+"title": "Random Forests",
+"topic": "machine learning",
+"url": "https://www.stat.berkeley.edu/~breiman/randomforest2001.pdf"
+},
+{
+"title": "Conditional Random Fields: Probabilistic Models for Segmenting and Labeling Sequence Data",
+"topic": "machine learning",
+"url": "http://repository.upenn.edu/cgi/viewcontent.cgi?article=1162&context=cis_papers"
+},
+{
+"title": "Support-Vector Networks",
+"topic": "machine learning",
+"url": "http://rd.springer.com/content/pdf/10.1007%2FBF00994018.pdf"
+},
+{
+"title": "The Fast Johnson-Lindenstrauss Transforms",
+"topic": "machine learning",
+"url": "https://www.cs.princeton.edu/~chazelle/pubs/FJLT-sicomp09.pdf"
+},
+{
+"title": "Applications of Machine Learning to Location Data",
+"topic": "machine learning",
+"url": "http://www.berkkapicioglu.com/wp-content/uploads/2013/11/thesis_final.pdf"
+},
+{
+"title": "\"Why Should I Trust You?\" Explaining the Predictions of Any Classifier",
+"topic": "machine learning",
+"url": "http://www.kdd.org/kdd2016/papers/files/rfp0573-ribeiroA.pdf"
+},
+{
+"title": "Multiple Narrative Disentanglement: Unraveling *Inﬁnite Jest*",
+"topic": "machine learning",
+"url": "http://aclanthology.org/N12-1001.pdf"
+},
+{
+"title": "ImageNet Classification with Deep Convolutional Neural Networks",
+"topic": "machine learning",
+"url": "http://papers.nips.cc/paper/4824-imagenet-classification-with-deep-convolutional-neural-networks.pdf"
+},
+{
+"title": "Mamba: Linear-Time Sequence Modeling with Selective State Spaces",
+"topic": "machine learning",
+"url": "https://arxiv.org/pdf/2312.00752.pdf"
+},
+{
+"title": "Interpretable machine learning: definitions, methods, and applications",
+"topic": "machine learning",
+"url": "https://arxiv.org/pdf/1901.04592.pdf"
+},
+{
+"title": "Distilling the Knowledge in a Neural Network",
+"topic": "machine learning",
+"url": "https://arxiv.org/pdf/1503.02531.pdf"
+},
+{
+"title": "Truncation of Wavelet Matrices: Edge Effects and the Reduction of Topological Control",
+"topic": "machine learning",
+"url": "https://reader.elsevier.com/reader/sd/pii/0024379594000395?token=EB0AA78D59A9648480596F018EFB72E0A02FD5FA70326B24B9D501E1A6869FE72CC4D97FA9ACC8BAB56060D6C908EC83"
+},
+{
+"title": "D-Expressions: Lisp Power, Dylan Style",
+"topic": "macros",
+"url": "http://people.csail.mit.edu/jrb/Projects/dexprs.pdf"
+},
+{
+"title": "Fortifying Macros",
+"topic": "macros",
+"url": "http://www.ccs.neu.edu/racket/pubs/icfp10-cf.pdf"
+},
+{
+"title": "Conway's ZIP proof",
+"topic": "mathematics",
+"url": "https://www.maths.ed.ac.uk/~v1ranick/papers/francisweeks.pdf"
+},
+{
+"title": "Packing of Spheres",
+"topic": "mathematics",
+"url": "http://neilsloane.com/doc/Me109.pdf"
+},
+{
+"title": "Some Underlying Geometric Notions",
+"topic": "mathematics",
+"url": "https://pi.math.cornell.edu/~hatcher/AT/AT.pdf"
+},
+{
+"title": "What is a Young Tableaux?",
+"topic": "mathematics",
+"url": "https://www.ams.org/notices/200702/whatis-yong.pdf"
+},
+{
+"title": "Topology of Numbers",
+"topic": "mathematics",
+"url": "https://pi.math.cornell.edu/~hatcher/TN/TNbook.pdf"
+},
+{
+"title": "Applied Algebraic Topology and Sensor Networks",
+"topic": "mathematics",
+"url": "https://www.math.upenn.edu/~ghrist/preprints/ATSN.pdf"
+},
+{
+"title": "Elements of Algebraic Topology: Sheaves",
+"topic": "mathematics",
+"url": "https://www.math.upenn.edu/~ghrist/EAT/EATchapter9.pdf"
+},
+{
+"title": "A Unified Theory of Garbage Collection",
+"topic": "memory management",
+"url": "https://web.eecs.umich.edu/~weimerw/2012-4610/reading/bacon-garbage.pdf"
+},
+{
+"title": "Teaching Garbage Collection without Implementing Compilers or Interpreters",
+"topic": "memory management",
+"url": "https://cs.brown.edu/~sk/Publications/Papers/Published/cgkmf-teach-gc/paper.pdf"
+},
+{
+"title": "Message Analysis Guided Allocation and Low Pause Incremental GC in a Concurrent Language",
+"topic": "memory management",
+"url": "http://user.it.uu.se/~kostis/Papers/ismm04.pdf"
+},
+{
+"title": "And Then There Were None: A Stall-Free Real-Time Garbage Collector for Reconfigurable Hardware",
+"topic": "memory management",
+"url": "https://cacm.acm.org/magazines/2013/12/169948-and-then-there-were-none/fulltext"
+},
+{
+"title": "The Slab Allocator: An Object-Caching Kernel Memory Allocator",
+"topic": "memory management",
+"url": "https://www.usenix.org/legacy/publications/library/proceedings/bos94/bonwick.html"
+},
+{
+"title": "ASCII version",
+"topic": "memory management",
+"url": "https://www.usenix.org/legacy/publications/library/proceedings/bos94/full_papers/bonwick.a"
+},
+{
+"title": "POSTSCRIPT version",
+"topic": "memory management",
+"url": "https://www.usenix.org/legacy/publications/library/proceedings/bos94/full_papers/bonwick.ps"
+},
+{
+"title": "ScatterAlloc: Massively Parallel Dynamic Memory Allocation for the GPU",
+"topic": "memory management",
+"url": "https://markussteinberger.net/papers/ScatterAlloc.pdf"
+},
+{
+"title": "Making Lockless Synchronization Fast: Performance Implications of Memory Reclamation",
+"topic": "memory management",
+"url": "http://www.rdrop.com/users/paulmck/RCU/hart_ipdps06.pdf"
+},
+{
+"title": "End-to-End Arguments in System Design",
+"topic": "networks",
+"url": "https://web.mit.edu/Saltzer/www/publications/endtoend/endtoend.pdf"
+},
+{
+"title": "Can SPDY Really Make the Web Faster?",
+"topic": "networks",
+"url": "http://www.eecs.qmul.ac.uk/~tysong/files/IFIPNetworking14.pdf"
+},
+{
+"title": "Datacenter Traffic Control: Understanding Techniques and Trade-offs",
+"topic": "networks",
+"url": "https://osf.io/6qzxc/"
+},
+{
+"title": "B4: Experience with a Globally-Deployed Software Defined WAN",
+"topic": "networks",
+"url": "https://dl.acm.org/citation.cfm?id=2486019"
+},
+{
+"title": "A Wait-Free Stack (2015)",
+"topic": "non blocking algorithms",
+"url": "https://arxiv.org/abs/1510.00116"
+},
+{
+"title": "A Wait-free Queue as Fast as Fetch-and-Add (2016)",
+"topic": "non blocking algorithms",
+"url": "http://chaoran.me/assets/pdf/wfq-ppopp16.pdf"
+},
+{
+"title": "Efficient Lock-free B+trees (2014)",
+"topic": "non blocking algorithms",
+"url": "http://orbit.dtu.dk/files/102419168/abstract_ELB_trees.pdf"
+},
+{
+"title": "The operating system: should there be one?",
+"topic": "operating systems",
+"url": "https://www.cl.cam.ac.uk/~srk31/research/papers/kell13operating.pdf"
+},
+{
+"title": "The Scalable Commutativity Rule: Designing Scalable Software for Multicore Processors",
+"topic": "operating systems",
+"url": "https://people.csail.mit.edu/nickolai/papers/clements-sc.pdf"
+},
+{
+"title": "Jails: Confining the omnipotent root.",
+"topic": "operating systems",
+"url": "http://phk.freebsd.dk/pubs/sane2000-jail.pdf"
+},
+{
+"title": "Solaris Zones: Operating System Support for Consolidating Commercial Workloads",
+"topic": "operating systems",
+"url": "https://www.usenix.org/legacy/event/lisa04/tech/full_papers/price/price.pdf"
+},
+{
+"title": "Racket",
+"topic": "pattern matching",
+"url": "http://racket-lang.org/"
+},
+{
+"title": "Aho–Corasick entry",
+"topic": "pattern matching",
+"url": "http://xlinux.nist.gov/dads//HTML/ahoCorasick.html"
+},
+{
+"title": "On the resemblance and containment of documents",
+"topic": "pattern matching",
+"url": "https://www.cs.princeton.edu/courses/archive/spr05/cos598E/bib/broder97resemblance.pdf"
+},
+{
+"title": "A Taxonomy of Suffix Array Construction Algorithms",
+"topic": "pattern stringology",
+"url": "http://www.cas.mcmaster.ca/~bill/best/algorithms/07Taxonomy.pdf"
+},
+{
+"title": "Fast String Searching",
+"topic": "pattern stringology",
+"url": "https://web.archive.org/web/20220912024717/https://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.13.9460&rep=rep1&type=pdf"
+},
+{
+"title": "k-ANONYMITY: A model for Protecting Privacy (1998)",
+"topic": "privacy",
+"url": "https://epic.org/wp-content/uploads/privacy/reidentification/Sweeney_Article.pdf"
+},
+{
+"title": "Robust De-anonymization of Large Sparse Datasets(2008)",
+"topic": "privacy",
+"url": "https://www.cs.utexas.edu/~shmat/shmat_oak08netflix.pdf"
+},
+{
+"title": "Broken Promises of Privacy: Responding to the Surprising Failure of Anonymization(2010)",
+"topic": "privacy",
+"url": "https://www.uclalawreview.org/broken-promises-of-privacy-responding-to-the-surprising-failure-of-anonymization-2/"
+},
+{
+"title": "Timing Attacks on Web Privacy(2000)",
+"topic": "privacy",
+"url": "https://www.cs.jhu.edu/~fabian/courses/CS600.424/course_papers/webtiming.pdf"
+},
+{
+"title": "Protecting Browser State from Web Privacy Attacks(2006)",
+"topic": "privacy",
+"url": "https://crypto.stanford.edu/sameorigin/sameorigin.pdf"
+},
+{
+"title": "Privacy Papers for Visual Data",
+"topic": "privacy",
+"url": "https://github.com/brighter-ai/awesome-privacy-papers"
+},
+{
+"title": "Communicating Sequential Processes",
+"topic": "processes",
+"url": "http://www.cs.ucf.edu/courses/cop4020/sum2009/CSP-hoare.pdf"
+},
+{
+"title": "Calculus of Communicating Systems",
+"topic": "processes",
+"url": "https://moodle.risc.jku.at/pluginfile.php/3407/mod_resource/content/1/A%20Calculus%20of%20Communicating%20Systems%5B1980%5D.pdf"
+},
+{
+"title": "Google",
+"topic": "search engines",
+"url": "http://infolab.stanford.edu/pub/papers/google.pdf"
+},
+{
+"title": "Bing",
+"topic": "search engines",
+"url": "https://arxiv.org/pdf/1802.04914.pdf"
+},
+{
+"title": "Yahoo",
+"topic": "search engines",
+"url": "https://www.kdd.org/kdd2016/papers/files/adf0361-yinA.pdf"
+},
+{
+"title": "Internet Census via Insecure Routers (2012)",
+"topic": "security",
+"url": "https://www.researchgate.net/publication/279069631_The_Internet_Census_2012_Dataset_An_Ethical_Examination"
+},
+{
+"title": "Looking inside the (Drop) Box (2013)",
+"topic": "security",
+"url": "https://www.usenix.org/system/files/conference/woot13/woot13-kholia.pdf"
+},
+{
+"title": "Making Programs Forget: Enforcing Lifetime For Sensitive Data (2011)",
+"topic": "security",
+"url": "https://www.usenix.org/events/hotos11/tech/final_files/Kannan.pdf"
+},
+{
+"title": "Breach: Reviving The Crime Attack (2013)",
+"topic": "security",
+"url": "http://breachattack.com/resources/BREACH%20-%20SSL,%20gone%20in%2030%20seconds.pdf"
+},
+{
+"title": "Why Silent Updates Boost Security (2009)",
+"topic": "security",
+"url": "http://tik-old.ee.ethz.ch/file/ef72343372ca8659a9ae8a98873167c0/TIKReport302.pdf"
+},
+{
+"title": "A survey of coordinated attacks and collaborative intrusion detection (2010)",
+"topic": "security",
+"url": "https://www.sciencedirect.com/science/article/pii/S016740480900073X"
+},
+{
+"title": "Zanzibar: Google’s Consistent, Global Authorization System (2019)",
+"topic": "security",
+"url": "https://research.google/pubs/pub48190/"
+},
+{
+"title": "Meltdown (2018)",
+"topic": "security",
+"url": "https://meltdownattack.com/meltdown.pdf"
+},
+{
+"title": "Spectre Attacks: Exploiting Speculative Execution (2018)",
+"topic": "security",
+"url": "https://spectreattack.com/spectre.pdf"
+},
+{
+"title": "DRAM Row Hammer (2014)",
+"topic": "security",
+"url": "https://people.inf.ethz.ch/omutlu/pub/dram-row-hammer_isca14.pdf"
+},
+{
+"title": "Studying Attitudes and Social Norms in Agile Software Development (2019)",
+"topic": "software engineering orgs",
+"url": "https://arxiv.org/pdf/1904.09225.pdf"
+},
+{
+"title": "Happiness and the productivity of software engineers (2019)",
+"topic": "software engineering orgs",
+"url": "https://arxiv.org/ftp/arxiv/papers/1904/1904.08239.pdf"
+},
+{
+"title": "Why Software Projects need Heroes (Lessons Learned from 1100+ Projects) (2019)",
+"topic": "software engineering orgs",
+"url": "https://arxiv.org/pdf/1904.09954.pdf"
+},
+{
+"title": "Common Ground and Coordination in Joint Activity",
+"topic": "software engineering orgs",
+"url": "http://www.researchgate.net/profile/David-Woods-19/publication/227992178_Common_Ground_and_Coordination_in_Joint_Activity/links/5ba284c892851ca9ed15cdc0/Common-Ground-and-Coordination-in-Joint-Activity.pdf"
+},
+{
+"title": "Systematic Review in Software Engineering",
+"topic": "systematic review",
+"url": "http://www.elizabete.com.br/site/Outros/Entradas/2012/11/19_Revisao_Sistematica_files/ConceitosRevisaoSistematica_Biolchini.pdf"
+},
+{
+"title": "Statecharts: A Visual Formalism for Complex Systems",
+"topic": "systems modeling",
+"url": "https://www.weizmann.ac.il/math/harel/sites/math.harel/files/users/user56/Statecharts.pdf"
+},
+{
+"title": "Temporal Alignment",
+"topic": "temporal data",
+"url": "https://www.zora.uzh.ch/id/eprint/62963/"
+},
+{
+"title": "Operators on Inhomogeneous Time Series",
+"topic": "time series",
+"url": "http://papers.ssrn.com/sol3/papers.cfm?abstract_id=208278"
+},
+{
+"title": "HYDRA: the kernel of a multiprocessor operating system",
+"topic": "unikernels",
+"url": "https://kilthub.cmu.edu/articles/HYDRA_--_the_kernel_of_a_multiprocessor_operating_system/6606224/files/12096734.pdf"
+},
+{
+"title": "Two years of experience with a μ-Kernel based OS",
+"topic": "unikernels",
+"url": "https://dl.acm.org/citation.cfm?id=122124"
+},
+{
+"title": "A persistent system in real use-experiences of the first 13 years",
+"topic": "unikernels",
+"url": "https://os.itec.kit.edu/downloads/publ_1993_liedtke_persistent-system-in-real-use.pdf"
+},
+{
+"title": "SPIN: An extensible microkernel for application-specific operating system services",
+"topic": "unikernels",
+"url": "https://apps.dtic.mil/dtic/tr/fulltext/u2/a293537.pdf"
+},
+{
+"title": "Extensibility safety and performance in the SPIN operating system",
+"topic": "unikernels",
+"url": "http://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.117.6702&rep=rep1&type=pdf"
+},
+{
+"title": "Policy/mechanism separation in Hydra",
+"topic": "unikernels",
+"url": "http://www.cse.psu.edu/~trj1/cse543-f12/docs/p132-levin-hydra.pdf"
+},
+{
+"title": "Improving IPC by kernel design",
+"topic": "unikernels",
+"url": "http://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.55.9939&rep=rep1&type=pdf"
+},
+{
+"title": "Exokernel: An operating system architecture for application-level resource management",
+"topic": "unikernels",
+"url": "http://pages.cs.wisc.edu/~remzi/Classes/736/Spring2014/Papers/exo-sosp95.pdf"
+},
+{
+"title": "Exterminate all operating system abstractions",
+"topic": "unikernels",
+"url": "http://studies.ac.upc.es/doctorat/ENGRAP/hotos-jeremiad.pdf"
+},
+{
+"title": "The Clive Operating System",
+"topic": "unikernels",
+"url": "http://github.com/fjballest/docs/blob/master/clivesys.pdf"
+},
+{
+"title": "The Multikernel: A new OS architecture for scalable multicore systems",
+"topic": "unikernels",
+"url": "http://www.cse.iitd.ac.in/~sbansal/csl862-os/readings/barrelfish.pdf"
+},
+{
+"title": "IX: A Protected Dataplane Operating System for High Throughput and Low Latency",
+"topic": "unikernels",
+"url": "https://www.usenix.org/system/files/conference/osdi14/osdi14-paper-belay.pdf"
+},
+{
+"title": "The IX Operating System: Combining Low Latency, High Throughput, and Efficiency in a Protected Dataplane",
+"topic": "unikernels",
+"url": "https://infoscience.epfl.ch/record/223617/files/tocs16-ix.pdf"
+},
+{
+"title": "Contiki - a lightweight and flexible operating system for tiny networked sensors",
+"topic": "unikernels",
+"url": "http://dunkels.com/adam/dunkels04contiki.pdf"
+},
+{
+"title": "Arrakis: The Operating System Is the Control Plane",
+"topic": "unikernels",
+"url": "https://dl.acm.org/citation.cfm?id=2812806"
+},
+{
+"title": "Embracing diversity in the Barrelfish manycore operating system",
+"topic": "unikernels",
+"url": "http://www.barrelfish.org/publications/barrelfish_mmcs08.pdf"
+},
+{
+"title": "Decoupling Cores, Kernels, and Operating Systems",
+"topic": "unikernels",
+"url": "https://www.usenix.org/system/files/conference/osdi14/osdi14-paper-zellweger.pdf"
+},
+{
+"title": "Unikernels: the rise of the virtual library operating system",
+"topic": "unikernels",
+"url": "https://cacm.acm.org/magazines/2014/1/170866-unikernels/fulltext"
+},
+{
+"title": "Maximizing hypervisor scalability using minimal virtual machines",
+"topic": "unikernels",
+"url": "https://core.ac.uk/download/pdf/35074556.pdf"
+},
+{
+"title": "Breaking up is hard to do: security and functionality in a commodity hypervisor",
+"topic": "unikernels",
+"url": "https://open.library.ubc.ca/media/download/pdf/24/1.0052016/1"
+},
+{
+"title": "A case for high performance computing with virtual machines",
+"topic": "unikernels",
+"url": "http://mvapich.cse.ohio-state.edu/static/media/publications/abstract/huangwei-ics06.pdf"
+},
+{
+"title": "Comparing the robustness of POSIX operating systems",
+"topic": "unikernels",
+"url": "https://users.ece.cmu.edu/~koopman/ballista/ftcs99/ftcs99.pdf"
+},
+{
+"title": "Exploring the Design Space of Combining Linux with Lightweight Kernels for Extreme Scale Computing",
+"topic": "unikernels",
+"url": "http://www.mcs.anl.gov/events/workshops/ross/2015/slides/ross2015-gerofi.pdf"
+},
+{
+"title": "Using kernel hypervisors to secure applications",
+"topic": "unikernels",
+"url": "https://ieeexplore.ieee.org/abstract/document/646188"
+},
+{
+"title": "IncludeOS: A minimal, resource efficient unikernel for cloud services",
+"topic": "unikernels",
+"url": "http://oda.oslomet.no/oda-xmlui/bitstream/handle/10642/3189/1321835.pdf"
+},
+{
+"title": "OSv—optimizing the operating system for virtual machines",
+"topic": "unikernels",
+"url": "https://www.usenix.org/system/files/conference/atc14/atc14-paper-kivity.pdf"
+},
+{
+"title": "ClickOS and the art of network function virtualization",
+"topic": "unikernels",
+"url": "https://www.usenix.org/system/files/conference/nsdi14/nsdi14-paper-martins.pdf"
+},
+{
+"title": "Enabling fast, dynamic network processing with clickos",
+"topic": "unikernels",
+"url": "http://conferences.sigcomm.org/sigcomm/2013/papers/hotsdn/p67.pdf"
+},
+{
+"title": "The rump kernel: A tool for driver development and a toolkit for applications",
+"topic": "unikernels",
+"url": "https://www.netbsd.org/gallery/presentations/justin/2015_AsiaBSDCon/justincormack-abc2015.pdf"
+},
+{
+"title": "Flexible operating system internals: the design and implementation of the anykernel and rump kernels",
+"topic": "unikernels",
+"url": "https://aaltodoc.aalto.fi/bitstream/handle/123456789/6318/isbn9789526049175.pdf?sequence=1"
+},
+{
+"title": "Rump Kernels: No OS? No Problem!",
+"topic": "unikernels",
+"url": "https://www.usenix.org/system/files/login/articles/login_1410_03_kantee.pdf"
+},
+{
+"title": "HermitCore: A Unikernel for Extreme Scale Computing",
+"topic": "unikernels",
+"url": "https://dl.acm.org/citation.cfm?id=2931093"
+},
+{
+"title": "llamaOS: A Solution for Virtualized High-Performance Computing Clusters",
+"topic": "unikernels",
+"url": "https://ieeexplore.ieee.org/document/6969511"
+},
+{
+"title": "KylinX: A Dynamic Library Operating System for Simplified and Efficient Cloud Virtualization",
+"topic": "unikernels",
+"url": "https://www.usenix.org/conference/atc18/presentation/zhang-yiming"
+},
+{
+"title": "The impact of operating system structure on memory system performance",
+"topic": "unikernels",
+"url": "http://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.52.4651&rep=rep1&type=pdf"
+},
+{
+"title": "Hypervisors vs. Lightweight Virtualization: A Performance Comparison",
+"topic": "unikernels",
+"url": "https://www.researchgate.net/profile/Roberto_Morabito/publication/273756984_Hypervisors_vs_Lightweight_Virtualization_A_Performance_Comparison/links/550a83660cf26198a63afb10.pdf"
+},
+{
+"title": "A performance evaluation of rump kernels as a multi-server os building block on sel4",
+"topic": "unikernels",
+"url": "http://trustworthy.systems/publications/csiro_full_text/Elphinstone_ZMH_17.pdf"
+},
+{
+"title": "An updated performance comparison of virtual machines and linux containers",
+"topic": "unikernels",
+"url": "http://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.471.9242&rep=rep1&type=pdf"
+},
+{
+"title": "My VM is Lighter (and Safer) than your Container",
+"topic": "unikernels",
+"url": "https://dl.acm.org/citation.cfm?id=3132763"
+},
+{
+"title": "Security of OS-level virtualization technologies: Technical report",
+"topic": "unikernels",
+"url": "https://arxiv.org/pdf/1407.4245v1.pdf"
+},
+{
+"title": "Time Provisioning Evaluation of KVM, Docker and Unikernels in a Cloud Platform",
+"topic": "unikernels",
+"url": "http://repositorio.pucrs.br/dspace/bitstream/10923/14178/2/Time_provisioning_evaluation_of_KVM_Docker_and_Unikernels_in_a_Cloud_Platform.pdf"
+},
+{
+"title": "Tardigrade: Leveraging Lightweight Virtual Machines to Easily and Efficiently Construct Fault-Tolerant Services",
+"topic": "unikernels",
+"url": "https://www.usenix.org/node/189029"
+},
+{
+"title": "Unikernel-based approach for software-defined security in cloud infrastructures",
+"topic": "unikernels",
+"url": "https://hal.inria.fr/hal-01798793/document"
+},
+{
+"title": "FADES: Fine-Grained Edge Offloading with Unikernels",
+"topic": "unikernels",
+"url": "http://home.in.tum.de/~ding/files/fades-pre-camera.pdf"
+},
+{
+"title": "Enterprise IoT security and scalability: how unikernels can improve the status Quo",
+"topic": "unikernels",
+"url": "http://aura.abdn.ac.uk/bitstream/handle/2164/7988/PID4488667.pdf?sequence=1&isAllowed=y"
+},
+{
+"title": "Unikernels Everywhere: The Case for Elastic CDNs",
+"topic": "unikernels",
+"url": "https://dl.acm.org/citation.cfm?id=3050757"
+},
+{
+"title": "Towards minimalistic, virtualized content caches with minicache",
+"topic": "unikernels",
+"url": "http://cnp.neclab.eu/projects/minicache/minicache-workshop.pdf"
+},
+{
+"title": "Jitsu: Just-in-time summoning of unikernels",
+"topic": "unikernels",
+"url": "https://www.usenix.org/system/files/conference/nsdi15/nsdi15-paper-madhavapeddy.pdf"
+},
+{
+"title": "uniprof: A Unikernel Stack Profiler",
+"topic": "unikernels",
+"url": "https://flosch.eu/papers/2017-sigcomm-uniprof.pdf"
+},
+{
+"title": "On the Fly TCP Acceleration with Miniproxy",
+"topic": "unikernels",
+"url": "https://arxiv.org/pdf/1605.06285.pdf"
+},
+{
+"title": "Unikernel monitors: extending minimalism outside of the box",
+"topic": "unikernels",
+"url": "https://www.usenix.org/system/files/conference/hotcloud16/hotcloud16_williams.pdf"
+},
+{
+"title": "Unikernels As Processes",
+"topic": "unikernels",
+"url": "https://dl.acm.org/doi/pdf/10.1145/3267809.3267845"
+},
+{
+"title": "On the Fly Orchestration of Unikernels: Tuning and Performance Evaluation of Virtual Infrastructure Managers",
+"topic": "unikernels",
+"url": "https://arxiv.org/pdf/1809.07701.pdf"
+},
+{
+"title": "Live updating in Unikernels",
+"topic": "unikernels",
+"url": "https://www.duo.uio.no/bitstream/handle/10852/59240/45/live-updating-unikernels.pdf"
+},
+{
+"title": "Squeak: a Language for Communicating with Mice",
+"topic": "user interfaces",
+"url": "http://ordiecole.com/squeak/cardelli_squeak1985.pdf"
+},
+{
+"title": "Projecting a modular future",
+"topic": "user interfaces",
+"url": "http://www.voelter.de/data/pub/projectingModuleFuture.pdf"
+},
+{
+"title": "One VM to Rule Them All",
+"topic": "virtual machines",
+"url": "http://lafo.ssw.uni-linz.ac.at/papers/2013_Onward_OneVMToRuleThemAll.pdf"
+},
+{
+"title": "Xen and the Art of Virtualization",
+"topic": "virtual machines",
+"url": "http://www.cl.cam.ac.uk/research/srg/netos/papers/2003-xensosp.pdf"
+}
+]

@@ -1,0 +1,1082 @@
+{
+  "roles": {
+    "randoms": "1532945104984346796",
+    "cognizants": "1529667714405236776",
+    "trustedFew": "1528889293328875693",
+    "council": "1524097328187965630"
+  },
+  "channels": {
+    "declassified": "1529687079733166180",
+    "secret": "1529686139135328437",
+    "topSecret": "1523917650504454258",
+    "adminAlerts": "1529686139135328437",
+    "quotes": "1529690128434331738",
+    "orders": "1545829189343772722",
+    "tokenLog": "1529686139135328437"
+  },
+  "ccn": {
+    "checkInIntervalHours": 24,
+    "sweepCronExpression": "0 * * * *"
+  },
+  "vettingChecklist": [
+    "Background intake complete",
+    "Vouched by a Trusted Few+ member",
+    "Attended first Declassified session",
+    "Council review"
+  ],
+  "gameTags": [
+    "007 - First Light",
+    "ARC Raiders",
+    "Balatro",
+    "Cyberpunk 2077",
+    "Dead By Daylight",
+    "Dying Light",
+    "ELDEN RING: NIGHTREIGN",
+    "Fortnite",
+    "Garry's Mod",
+    "GTA V: Enhanced",
+    "HELLDIVERS 2",
+    "Minecraft",
+    "Overwatch",
+    "Phasmophobia",
+    "Ready Or Not",
+    "Red Dead Redemption 2",
+    "Ghost Recon: Wildlands",
+    "ULTRAKILL",
+    "WorldBox",
+    "PEAK",
+    "Marvel Rivals",
+    "Rainbow Six Siege",
+    "Call of Duty",
+    "Call of Duty: Modern Warfare 4",
+    "HITMAN 3"
+  ],
+  "gameTagAliases": {
+    "Red Dead Redemption 2": [
+      "Red Dead Online"
+    ],
+    "GTA V: Enhanced": [
+      "Grand Theft Auto V"
+    ],
+    "Rainbow Six Siege": [
+      "Tom Clancy's Rainbow Six Siege",
+      "Rainbow Six Siege X"
+    ],
+    "HITMAN 3": [
+      "HITMAN World of Assassination"
+    ]
+  },
+  "tokens": {
+    "emojis": {
+      "red": {
+        "name": "RedToken",
+        "id": "1565823661599101028"
+      },
+      "green": {
+        "name": "GreenToken",
+        "id": "1565823684437090374"
+      },
+      "blue": {
+        "name": "BlueToken",
+        "id": "1565823703491547146"
+      },
+      "yellow": {
+        "name": "YellowToken",
+        "id": "1565823725188816987"
+      },
+      "cyan": {
+        "name": "CyanToken",
+        "id": "1565823744532938884"
+      },
+      "magenta": {
+        "name": "MagentaToken",
+        "id": "1565823765038760067"
+      },
+      "spectrum": {
+        "name": "FullSpectrumToken",
+        "id": "1565823997768372364"
+      }
+    }
+  },
+  "customRoles": {
+    "dividerRoleId": "1533207636869255379",
+    "floorRoleId": "1533207734512648223",
+    "editCost": {
+      "spectrum": 1
+    }
+  },
+  "rewards": [
+    {
+      "id": "custom-role",
+      "name": "Custom role",
+      "cost": {
+        "spectrum": 3
+      },
+      "grants": {
+        "customRole": true
+      }
+    },
+    {
+      "id": "cyber-basic-kiroshi",
+      "name": "Basic Kiroshi Optics",
+      "cost": {
+        "yellow": 1
+      },
+      "grants": {
+        "cyberware": "basic-kiroshi"
+      }
+    },
+    {
+      "id": "cyber-sentry",
+      "name": "Kiroshi \"Sentry\" Optics",
+      "cost": {
+        "spectrum": 1
+      },
+      "grants": {
+        "cyberware": "sentry"
+      }
+    },
+    {
+      "id": "cyber-doomsayer",
+      "name": "Kiroshi \"Doomsayer\" Optics",
+      "cost": {
+        "spectrum": 1
+      },
+      "grants": {
+        "cyberware": "doomsayer"
+      }
+    },
+    {
+      "id": "cyber-stalker",
+      "name": "Kiroshi \"Stalker\" Optics",
+      "cost": {
+        "spectrum": 1
+      },
+      "grants": {
+        "cyberware": "stalker"
+      }
+    },
+    {
+      "id": "cyber-clairvoyant",
+      "name": "Kiroshi \"Clairvoyant\" Optics",
+      "cost": {
+        "spectrum": 1
+      },
+      "grants": {
+        "cyberware": "clairvoyant"
+      }
+    },
+    {
+      "id": "cyber-cockatrice",
+      "name": "Kiroshi \"Cockatrice\" Optics",
+      "cost": {
+        "spectrum": 2
+      },
+      "grants": {
+        "cyberware": "cockatrice"
+      }
+    },
+    {
+      "id": "cyber-oracle",
+      "name": "Kiroshi \"The Oracle\" Optics",
+      "cost": {
+        "spectrum": 2
+      },
+      "grants": {
+        "cyberware": "oracle"
+      }
+    },
+    {
+      "id": "cyber-gorilla",
+      "name": "Gorilla Arms",
+      "cost": {
+        "spectrum": 1
+      },
+      "grants": {
+        "cyberware": "gorilla"
+      }
+    },
+    {
+      "id": "cyber-monowire",
+      "name": "Monowire",
+      "cost": {
+        "spectrum": 1
+      },
+      "grants": {
+        "cyberware": "monowire"
+      }
+    },
+    {
+      "id": "cyber-projectile",
+      "name": "Projectile Launch System",
+      "cost": {
+        "spectrum": 1
+      },
+      "grants": {
+        "cyberware": "projectile"
+      }
+    },
+    {
+      "id": "cyber-mantis",
+      "name": "Mantis Blades",
+      "cost": {
+        "spectrum": 2
+      },
+      "grants": {
+        "cyberware": "mantis"
+      }
+    },
+    {
+      "id": "cyber-handle-wrap",
+      "name": "Handle Wrap",
+      "cost": {
+        "cyan": 1
+      },
+      "grants": {
+        "cyberware": "handle-wrap"
+      }
+    },
+    {
+      "id": "cyber-smart-link",
+      "name": "Smart Link",
+      "cost": {
+        "spectrum": 1
+      },
+      "grants": {
+        "cyberware": "smart-link"
+      }
+    },
+    {
+      "id": "cyber-ballistic-coprocessor",
+      "name": "Ballistic Coprocessor",
+      "cost": {
+        "spectrum": 1
+      },
+      "grants": {
+        "cyberware": "ballistic-coprocessor"
+      }
+    },
+    {
+      "id": "cyber-microgenerator",
+      "name": "Microgenerator",
+      "cost": {
+        "spectrum": 1
+      },
+      "grants": {
+        "cyberware": "microgenerator"
+      }
+    },
+    {
+      "id": "cyber-shock-absorber",
+      "name": "Shock Absorber",
+      "cost": {
+        "spectrum": 1
+      },
+      "grants": {
+        "cyberware": "shock-absorber"
+      }
+    },
+    {
+      "id": "cyber-immovable-force",
+      "name": "Immovable Force",
+      "cost": {
+        "spectrum": 2
+      },
+      "grants": {
+        "cyberware": "immovable-force"
+      }
+    },
+    {
+      "id": "cyber-kerenzikov",
+      "name": "Kerenzikov",
+      "cost": {
+        "spectrum": 1
+      },
+      "grants": {
+        "cyberware": "kerenzikov"
+      }
+    },
+    {
+      "id": "cyber-synaptic-accelerator",
+      "name": "Synaptic Accelerator",
+      "cost": {
+        "spectrum": 1
+      },
+      "grants": {
+        "cyberware": "synaptic-accelerator"
+      }
+    },
+    {
+      "id": "cyber-reflex-tuner",
+      "name": "Reflex Tuner",
+      "cost": {
+        "spectrum": 1
+      },
+      "grants": {
+        "cyberware": "reflex-tuner"
+      }
+    },
+    {
+      "id": "cyber-dynalar",
+      "name": "Dynalar Sandevistan",
+      "cost": {
+        "spectrum": 1
+      },
+      "grants": {
+        "cyberware": "dynalar"
+      }
+    },
+    {
+      "id": "cyber-moore-berserk",
+      "name": "Moore Tech Berserk",
+      "cost": {
+        "spectrum": 1
+      },
+      "grants": {
+        "cyberware": "moore-berserk"
+      }
+    },
+    {
+      "id": "cyber-biodyne-berserk",
+      "name": "Biodyne Berserk",
+      "cost": {
+        "spectrum": 1
+      },
+      "grants": {
+        "cyberware": "biodyne-berserk"
+      }
+    },
+    {
+      "id": "cyber-zetatech-sandevistan",
+      "name": "Zetatech Sandevistan",
+      "cost": {
+        "spectrum": 2
+      },
+      "grants": {
+        "cyberware": "zetatech-sandevistan"
+      }
+    },
+    {
+      "id": "cyber-zetatech-berserk",
+      "name": "Zetatech Berserk",
+      "cost": {
+        "spectrum": 2
+      },
+      "grants": {
+        "cyberware": "zetatech-berserk"
+      }
+    },
+    {
+      "id": "cyber-warp-dancer",
+      "name": "QianT \"Warp Dancer\" Sandevistan",
+      "cost": {
+        "spectrum": 2
+      },
+      "grants": {
+        "cyberware": "warp-dancer"
+      }
+    },
+    {
+      "id": "cyber-militech-berserk",
+      "name": "Militech Berserk",
+      "cost": {
+        "spectrum": 3
+      },
+      "grants": {
+        "cyberware": "militech-berserk"
+      }
+    },
+    {
+      "id": "cyber-falcon",
+      "name": "Militech \"Falcon\" Sandevistan",
+      "cost": {
+        "spectrum": 3
+      },
+      "grants": {
+        "cyberware": "falcon"
+      }
+    },
+    {
+      "id": "cyber-apogee",
+      "name": "Militech \"Apogee\" Sandevistan",
+      "cost": {
+        "spectrum": 4
+      },
+      "grants": {
+        "cyberware": "apogee"
+      }
+    },
+    {
+      "id": "cyber-paraline",
+      "name": "Militech Paraline",
+      "cost": {
+        "spectrum": 1
+      },
+      "grants": {
+        "cyberware": "paraline"
+      }
+    },
+    {
+      "id": "cyber-arasaka-shadow",
+      "name": "Arasaka Shadow",
+      "cost": {
+        "spectrum": 2
+      },
+      "grants": {
+        "cyberware": "arasaka-shadow"
+      }
+    },
+    {
+      "id": "cyber-biotech-sigma",
+      "name": "Biotech Σ",
+      "cost": {
+        "spectrum": 2
+      },
+      "grants": {
+        "cyberware": "biotech-sigma"
+      }
+    },
+    {
+      "id": "cyber-raven-microcyber",
+      "name": "Raven Microcyber",
+      "cost": {
+        "spectrum": 2
+      },
+      "grants": {
+        "cyberware": "raven-microcyber"
+      }
+    },
+    {
+      "id": "cyber-rippler",
+      "name": "Tetratronic Rippler",
+      "cost": {
+        "spectrum": 3
+      },
+      "grants": {
+        "cyberware": "rippler"
+      }
+    },
+    {
+      "id": "cyber-netdriver",
+      "name": "Netwatch Netdriver",
+      "cost": {
+        "spectrum": 3
+      },
+      "grants": {
+        "cyberware": "netdriver"
+      }
+    },
+    {
+      "id": "cyber-canto",
+      "name": "Militech Canto",
+      "cost": {
+        "spectrum": 4
+      },
+      "grants": {
+        "cyberware": "canto"
+      }
+    },
+    {
+      "id": "cyber-bionic-joints",
+      "name": "Bionic Joints",
+      "cost": {
+        "yellow": 1
+      },
+      "grants": {
+        "cyberware": "bionic-joints"
+      }
+    },
+    {
+      "id": "cyber-titanium-bones",
+      "name": "Titanium Bones",
+      "cost": {
+        "magenta": 1
+      },
+      "grants": {
+        "cyberware": "titanium-bones"
+      }
+    },
+    {
+      "id": "cyber-dense-marrow",
+      "name": "Dense Marrow",
+      "cost": {
+        "spectrum": 1
+      },
+      "grants": {
+        "cyberware": "dense-marrow"
+      }
+    },
+    {
+      "id": "cyber-kinetic-frame",
+      "name": "Kinetic Frame",
+      "cost": {
+        "spectrum": 1
+      },
+      "grants": {
+        "cyberware": "kinetic-frame"
+      }
+    },
+    {
+      "id": "cyber-para-bellum",
+      "name": "Para Bellum",
+      "cost": {
+        "spectrum": 1
+      },
+      "grants": {
+        "cyberware": "para-bellum"
+      }
+    },
+    {
+      "id": "cyber-epimorphic-skeleton",
+      "name": "Epimorphic Skeleton",
+      "cost": {
+        "spectrum": 1
+      },
+      "grants": {
+        "cyberware": "epimorphic-skeleton"
+      }
+    },
+    {
+      "id": "cyber-rara-avis",
+      "name": "Rara Avis",
+      "cost": {
+        "spectrum": 2
+      },
+      "grants": {
+        "cyberware": "rara-avis"
+      }
+    },
+    {
+      "id": "cyber-biomonitor",
+      "name": "Biomonitor",
+      "cost": {
+        "spectrum": 1
+      },
+      "grants": {
+        "cyberware": "biomonitor"
+      }
+    },
+    {
+      "id": "cyber-blood-pump",
+      "name": "Blood Pump",
+      "cost": {
+        "spectrum": 1
+      },
+      "grants": {
+        "cyberware": "blood-pump"
+      }
+    },
+    {
+      "id": "cyber-heal-on-kill",
+      "name": "Heal-on-Kill",
+      "cost": {
+        "spectrum": 1
+      },
+      "grants": {
+        "cyberware": "heal-on-kill"
+      }
+    },
+    {
+      "id": "cyber-microrotors",
+      "name": "Microrotors",
+      "cost": {
+        "spectrum": 1
+      },
+      "grants": {
+        "cyberware": "microrotors"
+      }
+    },
+    {
+      "id": "cyber-second-heart",
+      "name": "Second Heart",
+      "cost": {
+        "spectrum": 3
+      },
+      "grants": {
+        "cyberware": "second-heart"
+      }
+    },
+    {
+      "id": "cyber-subdermal",
+      "name": "Subdermal Armor",
+      "cost": {
+        "cyan": 1
+      },
+      "grants": {
+        "cyberware": "subdermal"
+      }
+    },
+    {
+      "id": "cyber-pain-editor",
+      "name": "Pain Editor",
+      "cost": {
+        "spectrum": 1
+      },
+      "grants": {
+        "cyberware": "pain-editor"
+      }
+    },
+    {
+      "id": "cyber-carapace",
+      "name": "Carapace",
+      "cost": {
+        "spectrum": 1
+      },
+      "grants": {
+        "cyberware": "carapace"
+      }
+    },
+    {
+      "id": "cyber-countershell",
+      "name": "Countershell",
+      "cost": {
+        "spectrum": 1
+      },
+      "grants": {
+        "cyberware": "countershell"
+      }
+    },
+    {
+      "id": "cyber-chitin",
+      "name": "Chitin",
+      "cost": {
+        "spectrum": 2
+      },
+      "grants": {
+        "cyberware": "chitin"
+      }
+    },
+    {
+      "id": "cyber-optical-camo",
+      "name": "Optical Camo",
+      "cost": {
+        "spectrum": 2
+      },
+      "grants": {
+        "cyberware": "optical-camo"
+      }
+    },
+    {
+      "id": "cyber-tendons",
+      "name": "Reinforced Tendons",
+      "cost": {
+        "spectrum": 1
+      },
+      "grants": {
+        "cyberware": "tendons"
+      }
+    },
+    {
+      "id": "cyber-fortified-ankles",
+      "name": "Fortified Ankles",
+      "cost": {
+        "spectrum": 1
+      },
+      "grants": {
+        "cyberware": "fortified-ankles"
+      }
+    },
+    {
+      "id": "cyber-lynx-paws",
+      "name": "Lynx Paws",
+      "cost": {
+        "spectrum": 1
+      },
+      "grants": {
+        "cyberware": "lynx-paws"
+      }
+    },
+    {
+      "id": "cyber-jenkins-tendons",
+      "name": "Jenkins' Tendons",
+      "cost": {
+        "spectrum": 1
+      },
+      "grants": {
+        "cyberware": "jenkins-tendons"
+      }
+    },
+    {
+      "id": "cyber-leeroy-ligament",
+      "name": "Leeroy Ligament System",
+      "cost": {
+        "spectrum": 2
+      },
+      "grants": {
+        "cyberware": "leeroy-ligament"
+      }
+    }
+  ],
+  "cyberware": {
+    "maxInstalls": 3,
+    "maxInstallsByTier": {
+      "cognizants": 4,
+      "trustedFew": 5
+    },
+    "catalog": [
+      {
+        "id": "basic-kiroshi",
+        "name": "Basic Kiroshi Optics",
+        "description": "Zoom vision that makes cameras take longer to spot you.",
+        "slot": "ocular"
+      },
+      {
+        "id": "sentry",
+        "name": "Kiroshi \"Sentry\" Optics",
+        "description": "Zoom vision that highlights nearby cameras and turrets.",
+        "slot": "ocular"
+      },
+      {
+        "id": "doomsayer",
+        "name": "Kiroshi \"Doomsayer\" Optics",
+        "description": "Zoom vision that highlights nearby explosives and traps.",
+        "slot": "ocular"
+      },
+      {
+        "id": "stalker",
+        "name": "Kiroshi \"Stalker\" Optics",
+        "description": "Spots enemies behind cover in your line of sight while aiming tech weapons.",
+        "slot": "ocular"
+      },
+      {
+        "id": "clairvoyant",
+        "name": "Kiroshi \"Clairvoyant\" Optics",
+        "description": "Scanning reveals nearby enemies through walls.",
+        "slot": "ocular"
+      },
+      {
+        "id": "cockatrice",
+        "name": "Kiroshi \"Cockatrice\" Optics",
+        "description": "Skips the scanner tricks for a big boost to critical hit chance.",
+        "slot": "ocular"
+      },
+      {
+        "id": "oracle",
+        "name": "Kiroshi \"The Oracle\" Optics",
+        "description": "Highlights enemies, cameras, turrets, explosives and traps all at once.",
+        "slot": "ocular"
+      },
+      {
+        "id": "gorilla",
+        "name": "Gorilla Arms",
+        "description": "Reinforced arms that turn your punches into heavy blunt weapons.",
+        "slot": "arms"
+      },
+      {
+        "id": "monowire",
+        "name": "Monowire",
+        "description": "A whip-like wire that strikes from beyond normal melee range.",
+        "slot": "arms"
+      },
+      {
+        "id": "projectile",
+        "name": "Projectile Launch System",
+        "description": "An arm-mounted launcher that fires missiles.",
+        "slot": "arms"
+      },
+      {
+        "id": "mantis",
+        "name": "Mantis Blades",
+        "description": "Forearm blades for fast melee slashes and long leaps.",
+        "slot": "arms"
+      },
+      {
+        "id": "handle-wrap",
+        "name": "Handle Wrap",
+        "description": "Raises critical hit chance right after you ready or use a throwing weapon.",
+        "slot": "hands"
+      },
+      {
+        "id": "smart-link",
+        "name": "Smart Link",
+        "description": "Unlocks target tracking on Smart weapons.",
+        "slot": "hands"
+      },
+      {
+        "id": "ballistic-coprocessor",
+        "name": "Ballistic Coprocessor",
+        "description": "Stronger Power weapon ricochets, with a preview of where they'll go.",
+        "slot": "hands"
+      },
+      {
+        "id": "microgenerator",
+        "name": "Microgenerator",
+        "description": "Emptying a full clip makes your next shot shock enemies around the impact.",
+        "slot": "hands"
+      },
+      {
+        "id": "shock-absorber",
+        "name": "Shock Absorber",
+        "description": "Cuts weapon recoil so follow-up shots stay accurate.",
+        "slot": "hands"
+      },
+      {
+        "id": "immovable-force",
+        "name": "Immovable Force",
+        "description": "Gives you the steady recoil and spread of firing from cover, anywhere.",
+        "slot": "hands"
+      },
+      {
+        "id": "kerenzikov",
+        "name": "Kerenzikov",
+        "description": "Slows time when you aim, attack or block during a slide or dodge.",
+        "slot": "nervous"
+      },
+      {
+        "id": "synaptic-accelerator",
+        "name": "Synaptic Accelerator",
+        "description": "Slows time when an enemy is about to notice you.",
+        "slot": "nervous"
+      },
+      {
+        "id": "reflex-tuner",
+        "name": "Reflex Tuner",
+        "description": "Slows time sharply when your health drops below 25%.",
+        "slot": "nervous"
+      },
+      {
+        "id": "dynalar",
+        "name": "Dynalar Sandevistan",
+        "description": "Strong time slow that also sharpens your critical hits.",
+        "slot": "nervous"
+      },
+      {
+        "id": "moore-berserk",
+        "name": "Moore Tech Berserk",
+        "description": "Budget Berserk: melee only, and you can't die while it runs.",
+        "slot": "nervous"
+      },
+      {
+        "id": "biodyne-berserk",
+        "name": "Biodyne Berserk",
+        "description": "Melee-only Berserk with extra combat buffs while active.",
+        "slot": "nervous"
+      },
+      {
+        "id": "zetatech-sandevistan",
+        "name": "Zetatech Sandevistan",
+        "description": "Longest-running standard Sandevistan, strongest while you're airborne.",
+        "slot": "nervous"
+      },
+      {
+        "id": "zetatech-berserk",
+        "name": "Zetatech Berserk",
+        "description": "Melee-only Berserk with a shorter cooldown and added ground-slam power.",
+        "slot": "nervous"
+      },
+      {
+        "id": "warp-dancer",
+        "name": "QianT \"Warp Dancer\" Sandevistan",
+        "description": "Defensive Sandevistan that barely slows time but boosts survivability.",
+        "slot": "nervous"
+      },
+      {
+        "id": "militech-berserk",
+        "name": "Militech Berserk",
+        "description": "Full invulnerability while active, with more damage at low health.",
+        "slot": "nervous"
+      },
+      {
+        "id": "falcon",
+        "name": "Militech \"Falcon\" Sandevistan",
+        "description": "High-end Sandevistan that's easy to use and extended by each enemy defeated.",
+        "slot": "nervous"
+      },
+      {
+        "id": "apogee",
+        "name": "Militech \"Apogee\" Sandevistan",
+        "description": "The strongest Sandevistan: harder to use, and extended by each enemy defeated.",
+        "slot": "nervous"
+      },
+      {
+        "id": "paraline",
+        "name": "Militech Paraline",
+        "description": "All-round cyberdeck for running quickhacks alongside Smart weapons or Monowire.",
+        "slot": "head"
+      },
+      {
+        "id": "arasaka-shadow",
+        "name": "Arasaka Shadow",
+        "description": "Stealth deck with harder-to-trace quickhacks and RAM back on takedowns.",
+        "slot": "head"
+      },
+      {
+        "id": "biotech-sigma",
+        "name": "Biotech Σ",
+        "description": "Deck built around damage-over-time hacks like Contagion and Overheat.",
+        "slot": "head"
+      },
+      {
+        "id": "raven-microcyber",
+        "name": "Raven Microcyber",
+        "description": "Deck that spreads quickhacks across groups all at once.",
+        "slot": "head"
+      },
+      {
+        "id": "rippler",
+        "name": "Tetratronic Rippler",
+        "description": "Combat deck that weakens enemies with hacks so your weapons finish them.",
+        "slot": "head"
+      },
+      {
+        "id": "netdriver",
+        "name": "Netwatch Netdriver",
+        "description": "Deck that hacks harder through cameras and makes device hacks cheaper.",
+        "slot": "head"
+      },
+      {
+        "id": "canto",
+        "name": "Militech Canto",
+        "description": "Elite deck tied to the Blackwall Gateway.",
+        "slot": "head"
+      },
+      {
+        "id": "bionic-joints",
+        "name": "Bionic Joints",
+        "description": "Cheap joints that add a decent chunk of armor.",
+        "slot": "skeleton"
+      },
+      {
+        "id": "titanium-bones",
+        "name": "Titanium Bones",
+        "description": "Lets you carry far more, with a small armor bonus.",
+        "slot": "skeleton"
+      },
+      {
+        "id": "dense-marrow",
+        "name": "Dense Marrow",
+        "description": "Harder melee hits and more armor, but each swing costs more stamina.",
+        "slot": "skeleton"
+      },
+      {
+        "id": "kinetic-frame",
+        "name": "Kinetic Frame",
+        "description": "Armor plus extra damage mitigation while your stamina is high.",
+        "slot": "skeleton"
+      },
+      {
+        "id": "para-bellum",
+        "name": "Para Bellum",
+        "description": "Adds armor and raises your total armor by a percentage.",
+        "slot": "skeleton"
+      },
+      {
+        "id": "epimorphic-skeleton",
+        "name": "Epimorphic Skeleton",
+        "description": "Reinforced skeleton that adds armor and max health.",
+        "slot": "skeleton"
+      },
+      {
+        "id": "rara-avis",
+        "name": "Rara Avis",
+        "description": "Stronger take on Para Bellum with a far bigger armor multiplier.",
+        "slot": "skeleton"
+      },
+      {
+        "id": "biomonitor",
+        "name": "Biomonitor",
+        "description": "Triggers your health item automatically when health drops below 35%.",
+        "slot": "circulatory"
+      },
+      {
+        "id": "blood-pump",
+        "name": "Blood Pump",
+        "description": "An instant heal that replaces your usual healing item.",
+        "slot": "circulatory"
+      },
+      {
+        "id": "heal-on-kill",
+        "name": "Heal-on-Kill",
+        "description": "Heals you a little every time you defeat an enemy.",
+        "slot": "circulatory"
+      },
+      {
+        "id": "microrotors",
+        "name": "Microrotors",
+        "description": "Speeds up your melee attacks.",
+        "slot": "circulatory"
+      },
+      {
+        "id": "second-heart",
+        "name": "Second Heart",
+        "description": "Gives you a second life every few minutes.",
+        "slot": "circulatory"
+      },
+      {
+        "id": "subdermal",
+        "name": "Subdermal Armor",
+        "description": "A thin layer of extra armor.",
+        "slot": "skin"
+      },
+      {
+        "id": "pain-editor",
+        "name": "Pain Editor",
+        "description": "Armor plus a flat cut to all incoming damage.",
+        "slot": "skin"
+      },
+      {
+        "id": "carapace",
+        "name": "Carapace",
+        "description": "Armor that protects your back and sides best.",
+        "slot": "skin"
+      },
+      {
+        "id": "countershell",
+        "name": "Countershell",
+        "description": "Extra damage protection right after you take a big hit.",
+        "slot": "skin"
+      },
+      {
+        "id": "chitin",
+        "name": "Chitin",
+        "description": "Full-body armor that massively boosts health regeneration.",
+        "slot": "skin"
+      },
+      {
+        "id": "optical-camo",
+        "name": "Optical Camo",
+        "description": "An active cloak that makes you much harder to see.",
+        "slot": "skin"
+      },
+      {
+        "id": "tendons",
+        "name": "Reinforced Tendons",
+        "description": "Adds a double jump.",
+        "slot": "legs"
+      },
+      {
+        "id": "fortified-ankles",
+        "name": "Fortified Ankles",
+        "description": "Hold to charge a powerful jump, with extra armor.",
+        "slot": "legs"
+      },
+      {
+        "id": "lynx-paws",
+        "name": "Lynx Paws",
+        "description": "Quieter movement and faster crouch-walking.",
+        "slot": "legs"
+      },
+      {
+        "id": "jenkins-tendons",
+        "name": "Jenkins' Tendons",
+        "description": "Faster sprinting in short bursts.",
+        "slot": "legs"
+      },
+      {
+        "id": "leeroy-ligament",
+        "name": "Leeroy Ligament System",
+        "description": "Always-on speed boost, at the cost of most of your leg armor.",
+        "slot": "legs"
+      }
+    ]
+  },
+  "dividerRoles": {
+    "customRoles": "1533207636869255379",
+    "specialRoles": "1533207734512648223",
+    "gameRoles": "1539699473905881238",
+    "genderIdentity": "1538958850109997056",
+    "rank": "1533207829194739752",
+    "skills": "1571942369639538848",
+    "other": "1533209459755843634"
+  }
+}

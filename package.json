@@ -1,0 +1,26 @@
+{
+  "name": "classified-ccn-bot",
+  "version": "1.0.0",
+  "description": "Discord bot for the CLASSIFIED community: Compulsion Canary Network, case files, tier/vetting management, and meetup scheduling.",
+  "main": "src/index.js",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "deploy-commands": "node src/deploy-commands.js",
+    "test": "node --test test/*.test.js",
+    "pm2:start": "pm2 start ecosystem.config.js",
+    "pm2:restart": "pm2 restart classified-ccn-bot",
+    "pm2:stop": "pm2 stop classified-ccn-bot",
+    "pm2:logs": "pm2 logs classified-ccn-bot"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.9.1",
+    "discord.js": "^14.16.3",
+    "dotenv": "^16.4.5",
+    "ffmpeg-static": "^5.3.0",
+    "node-cron": "^3.0.3"
+  }
+}

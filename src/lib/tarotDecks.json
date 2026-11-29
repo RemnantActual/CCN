@@ -1,0 +1,1432 @@
+{
+ "hexcode": [
+  {
+   "name": "THE FOOL",
+   "trad": null,
+   "num": "0",
+   "arcana": "major",
+   "suit": null,
+   "spell": "init --leap",
+   "up": "BEGINNINGS / LEAP OF FAITH",
+   "rv": "RECKLESSNESS / HESITATION"
+  },
+  {
+   "name": "THE MAGICIAN",
+   "trad": null,
+   "num": "I",
+   "arcana": "major",
+   "suit": null,
+   "spell": "sudo manifest()",
+   "up": "MANIFESTATION / SKILL",
+   "rv": "MANIPULATION / UNTAPPED POWER"
+  },
+  {
+   "name": "THE HIGH PRIESTESS",
+   "trad": null,
+   "num": "II",
+   "arcana": "major",
+   "suit": null,
+   "spell": "cat /dev/unseen",
+   "up": "INTUITION / HIDDEN KNOWLEDGE",
+   "rv": "SECRETS / DISCONNECTION"
+  },
+  {
+   "name": "THE EMPRESS",
+   "trad": null,
+   "num": "III",
+   "arcana": "major",
+   "suit": null,
+   "spell": "grow --all",
+   "up": "ABUNDANCE / NURTURE",
+   "rv": "DEPENDENCE / CREATIVE BLOCK"
+  },
+  {
+   "name": "THE EMPEROR",
+   "trad": null,
+   "num": "IV",
+   "arcana": "major",
+   "suit": null,
+   "spell": "chmod 755 /realm",
+   "up": "STRUCTURE / AUTHORITY",
+   "rv": "RIGIDITY / CONTROL"
+  },
+  {
+   "name": "THE HIEROPHANT",
+   "trad": null,
+   "num": "V",
+   "arcana": "major",
+   "suit": null,
+   "spell": "git checkout lineage",
+   "up": "TRADITION / TEACHING",
+   "rv": "REBELLION / NEW PATHS"
+  },
+  {
+   "name": "THE LOVERS",
+   "trad": null,
+   "num": "VI",
+   "arcana": "major",
+   "suit": null,
+   "spell": "merge --no-conflict",
+   "up": "UNION / CHOICE",
+   "rv": "DISHARMONY / MISALIGNMENT"
+  },
+  {
+   "name": "THE CHARIOT",
+   "trad": null,
+   "num": "VII",
+   "arcana": "major",
+   "suit": null,
+   "spell": "run --force",
+   "up": "WILLPOWER / VICTORY",
+   "rv": "NO DIRECTION / AGGRESSION"
+  },
+  {
+   "name": "STRENGTH",
+   "trad": null,
+   "num": "VIII",
+   "arcana": "major",
+   "suit": null,
+   "spell": "while(true) hold()",
+   "up": "COURAGE / COMPASSION",
+   "rv": "SELF-DOUBT / WEAKNESS"
+  },
+  {
+   "name": "THE HERMIT",
+   "trad": null,
+   "num": "IX",
+   "arcana": "major",
+   "suit": null,
+   "spell": "ssh localhost",
+   "up": "SOLITUDE / INNER GUIDANCE",
+   "rv": "ISOLATION / LONELINESS"
+  },
+  {
+   "name": "WHEEL OF FORTUNE",
+   "trad": null,
+   "num": "X",
+   "arcana": "major",
+   "suit": null,
+   "spell": "cron * * * * *",
+   "up": "CYCLES / FATE",
+   "rv": "BAD LUCK / RESISTANCE"
+  },
+  {
+   "name": "JUSTICE",
+   "trad": null,
+   "num": "XI",
+   "arcana": "major",
+   "suit": null,
+   "spell": "assert(truth)",
+   "up": "TRUTH / FAIRNESS",
+   "rv": "INJUSTICE / DISHONESTY"
+  },
+  {
+   "name": "THE HANGED MAN",
+   "trad": null,
+   "num": "XII",
+   "arcana": "major",
+   "suit": null,
+   "spell": "await surrender()",
+   "up": "SURRENDER / NEW VIEW",
+   "rv": "DELAYS / STALLING"
+  },
+  {
+   "name": "DEATH",
+   "trad": null,
+   "num": "XIII",
+   "arcana": "major",
+   "suit": null,
+   "spell": "rm -rf /old",
+   "up": "ENDINGS / TRANSFORMATION",
+   "rv": "RESISTING CHANGE / STAGNATION"
+  },
+  {
+   "name": "TEMPERANCE",
+   "trad": null,
+   "num": "XIV",
+   "arcana": "major",
+   "suit": null,
+   "spell": "throttle(0.5)",
+   "up": "BALANCE / PATIENCE",
+   "rv": "EXCESS / IMBALANCE"
+  },
+  {
+   "name": "THE DEVIL",
+   "trad": null,
+   "num": "XV",
+   "arcana": "major",
+   "suit": null,
+   "spell": "trap SIGTERM",
+   "up": "BONDAGE / TEMPTATION",
+   "rv": "RELEASE / DETACHMENT"
+  },
+  {
+   "name": "THE TOWER",
+   "trad": null,
+   "num": "XVI",
+   "arcana": "major",
+   "suit": null,
+   "spell": "kernel panic",
+   "up": "UPHEAVAL / REVELATION",
+   "rv": "FEAR OF CHANGE / AVERTED"
+  },
+  {
+   "name": "THE STAR",
+   "trad": null,
+   "num": "XVII",
+   "arcana": "major",
+   "suit": null,
+   "spell": "ping heaven",
+   "up": "HOPE / RENEWAL",
+   "rv": "DESPAIR / DOUBT"
+  },
+  {
+   "name": "THE MOON",
+   "trad": null,
+   "num": "XVIII",
+   "arcana": "major",
+   "suit": null,
+   "spell": "decrypt(dream)",
+   "up": "ILLUSION / INTUITION",
+   "rv": "CONFUSION LIFTING / FEAR"
+  },
+  {
+   "name": "THE SUN",
+   "trad": null,
+   "num": "XIX",
+   "arcana": "major",
+   "suit": null,
+   "spell": "uptime 100%",
+   "up": "JOY / SUCCESS",
+   "rv": "DIMMED / OVERCONFIDENCE"
+  },
+  {
+   "name": "JUDGEMENT",
+   "trad": null,
+   "num": "XX",
+   "arcana": "major",
+   "suit": null,
+   "spell": "reboot --awaken",
+   "up": "AWAKENING / RECKONING",
+   "rv": "SELF-DOUBT / IGNORING THE CALL"
+  },
+  {
+   "name": "THE WORLD",
+   "trad": null,
+   "num": "XXI",
+   "arcana": "major",
+   "suit": null,
+   "spell": "exit 0",
+   "up": "COMPLETION / WHOLENESS",
+   "rv": "INCOMPLETE / NO CLOSURE"
+  },
+  {
+   "name": "ACE OF WANDS",
+   "trad": null,
+   "num": null,
+   "arcana": "minor",
+   "suit": "WANDS",
+   "up": "INSPIRATION",
+   "rv": "DELAYS"
+  },
+  {
+   "name": "TWO OF WANDS",
+   "trad": null,
+   "num": null,
+   "arcana": "minor",
+   "suit": "WANDS",
+   "up": "PLANNING",
+   "rv": "FEAR OF THE UNKNOWN"
+  },
+  {
+   "name": "THREE OF WANDS",
+   "trad": null,
+   "num": null,
+   "arcana": "minor",
+   "suit": "WANDS",
+   "up": "EXPANSION",
+   "rv": "OBSTACLES"
+  },
+  {
+   "name": "FOUR OF WANDS",
+   "trad": null,
+   "num": null,
+   "arcana": "minor",
+   "suit": "WANDS",
+   "up": "CELEBRATION",
+   "rv": "INSTABILITY"
+  },
+  {
+   "name": "FIVE OF WANDS",
+   "trad": null,
+   "num": null,
+   "arcana": "minor",
+   "suit": "WANDS",
+   "up": "CONFLICT",
+   "rv": "AVOIDANCE"
+  },
+  {
+   "name": "SIX OF WANDS",
+   "trad": null,
+   "num": null,
+   "arcana": "minor",
+   "suit": "WANDS",
+   "up": "VICTORY",
+   "rv": "EGO / FALL"
+  },
+  {
+   "name": "SEVEN OF WANDS",
+   "trad": null,
+   "num": null,
+   "arcana": "minor",
+   "suit": "WANDS",
+   "up": "DEFENSE",
+   "rv": "OVERWHELMED"
+  },
+  {
+   "name": "EIGHT OF WANDS",
+   "trad": null,
+   "num": null,
+   "arcana": "minor",
+   "suit": "WANDS",
+   "up": "SWIFT ACTION",
+   "rv": "FRUSTRATION"
+  },
+  {
+   "name": "NINE OF WANDS",
+   "trad": null,
+   "num": null,
+   "arcana": "minor",
+   "suit": "WANDS",
+   "up": "RESILIENCE",
+   "rv": "PARANOIA"
+  },
+  {
+   "name": "TEN OF WANDS",
+   "trad": null,
+   "num": null,
+   "arcana": "minor",
+   "suit": "WANDS",
+   "up": "BURDEN",
+   "rv": "RELEASE"
+  },
+  {
+   "name": "PAGE OF WANDS",
+   "trad": null,
+   "num": null,
+   "arcana": "minor",
+   "suit": "WANDS",
+   "up": "ENTHUSIASM",
+   "rv": "CREATIVE BLOCK"
+  },
+  {
+   "name": "KNIGHT OF WANDS",
+   "trad": null,
+   "num": null,
+   "arcana": "minor",
+   "suit": "WANDS",
+   "up": "ADVENTURE",
+   "rv": "HASTE"
+  },
+  {
+   "name": "QUEEN OF WANDS",
+   "trad": null,
+   "num": null,
+   "arcana": "minor",
+   "suit": "WANDS",
+   "up": "CONFIDENCE",
+   "rv": "JEALOUSY"
+  },
+  {
+   "name": "KING OF WANDS",
+   "trad": null,
+   "num": null,
+   "arcana": "minor",
+   "suit": "WANDS",
+   "up": "LEADERSHIP",
+   "rv": "IMPULSIVENESS"
+  },
+  {
+   "name": "ACE OF CUPS",
+   "trad": null,
+   "num": null,
+   "arcana": "minor",
+   "suit": "CUPS",
+   "up": "NEW LOVE",
+   "rv": "BLOCKED FEELINGS"
+  },
+  {
+   "name": "TWO OF CUPS",
+   "trad": null,
+   "num": null,
+   "arcana": "minor",
+   "suit": "CUPS",
+   "up": "PARTNERSHIP",
+   "rv": "IMBALANCE"
+  },
+  {
+   "name": "THREE OF CUPS",
+   "trad": null,
+   "num": null,
+   "arcana": "minor",
+   "suit": "CUPS",
+   "up": "FRIENDSHIP",
+   "rv": "OVERINDULGENCE"
+  },
+  {
+   "name": "FOUR OF CUPS",
+   "trad": null,
+   "num": null,
+   "arcana": "minor",
+   "suit": "CUPS",
+   "up": "APATHY",
+   "rv": "NEW AWARENESS"
+  },
+  {
+   "name": "FIVE OF CUPS",
+   "trad": null,
+   "num": null,
+   "arcana": "minor",
+   "suit": "CUPS",
+   "up": "GRIEF",
+   "rv": "ACCEPTANCE"
+  },
+  {
+   "name": "SIX OF CUPS",
+   "trad": null,
+   "num": null,
+   "arcana": "minor",
+   "suit": "CUPS",
+   "up": "NOSTALGIA",
+   "rv": "STUCK IN THE PAST"
+  },
+  {
+   "name": "SEVEN OF CUPS",
+   "trad": null,
+   "num": null,
+   "arcana": "minor",
+   "suit": "CUPS",
+   "up": "CHOICES / ILLUSION",
+   "rv": "CLARITY"
+  },
+  {
+   "name": "EIGHT OF CUPS",
+   "trad": null,
+   "num": null,
+   "arcana": "minor",
+   "suit": "CUPS",
+   "up": "WALKING AWAY",
+   "rv": "AIMLESS DRIFT"
+  },
+  {
+   "name": "NINE OF CUPS",
+   "trad": null,
+   "num": null,
+   "arcana": "minor",
+   "suit": "CUPS",
+   "up": "WISH FULFILLED",
+   "rv": "SMUGNESS"
+  },
+  {
+   "name": "TEN OF CUPS",
+   "trad": null,
+   "num": null,
+   "arcana": "minor",
+   "suit": "CUPS",
+   "up": "HARMONY",
+   "rv": "BROKEN HOME"
+  },
+  {
+   "name": "PAGE OF CUPS",
+   "trad": null,
+   "num": null,
+   "arcana": "minor",
+   "suit": "CUPS",
+   "up": "INTUITIVE MESSAGE",
+   "rv": "EMOTIONAL IMMATURITY"
+  },
+  {
+   "name": "KNIGHT OF CUPS",
+   "trad": null,
+   "num": null,
+   "arcana": "minor",
+   "suit": "CUPS",
+   "up": "ROMANCE",
+   "rv": "MOODINESS"
+  },
+  {
+   "name": "QUEEN OF CUPS",
+   "trad": null,
+   "num": null,
+   "arcana": "minor",
+   "suit": "CUPS",
+   "up": "COMPASSION",
+   "rv": "CODEPENDENCE"
+  },
+  {
+   "name": "KING OF CUPS",
+   "trad": null,
+   "num": null,
+   "arcana": "minor",
+   "suit": "CUPS",
+   "up": "EMOTIONAL BALANCE",
+   "rv": "MANIPULATION"
+  },
+  {
+   "name": "ACE OF SWORDS",
+   "trad": null,
+   "num": null,
+   "arcana": "minor",
+   "suit": "SWORDS",
+   "up": "BREAKTHROUGH",
+   "rv": "CONFUSION"
+  },
+  {
+   "name": "TWO OF SWORDS",
+   "trad": null,
+   "num": null,
+   "arcana": "minor",
+   "suit": "SWORDS",
+   "up": "STALEMATE",
+   "rv": "INDECISION"
+  },
+  {
+   "name": "THREE OF SWORDS",
+   "trad": null,
+   "num": null,
+   "arcana": "minor",
+   "suit": "SWORDS",
+   "up": "HEARTBREAK",
+   "rv": "RECOVERY"
+  },
+  {
+   "name": "FOUR OF SWORDS",
+   "trad": null,
+   "num": null,
+   "arcana": "minor",
+   "suit": "SWORDS",
+   "up": "REST",
+   "rv": "RESTLESSNESS"
+  },
+  {
+   "name": "FIVE OF SWORDS",
+   "trad": null,
+   "num": null,
+   "arcana": "minor",
+   "suit": "SWORDS",
+   "up": "DEFEAT",
+   "rv": "RECONCILIATION"
+  },
+  {
+   "name": "SIX OF SWORDS",
+   "trad": null,
+   "num": null,
+   "arcana": "minor",
+   "suit": "SWORDS",
+   "up": "TRANSITION",
+   "rv": "RESISTANCE"
+  },
+  {
+   "name": "SEVEN OF SWORDS",
+   "trad": null,
+   "num": null,
+   "arcana": "minor",
+   "suit": "SWORDS",
+   "up": "DECEPTION",
+   "rv": "GETTING CAUGHT"
+  },
+  {
+   "name": "EIGHT OF SWORDS",
+   "trad": null,
+   "num": null,
+   "arcana": "minor",
+   "suit": "SWORDS",
+   "up": "RESTRICTION",
+   "rv": "SELF-RELEASE"
+  },
+  {
+   "name": "NINE OF SWORDS",
+   "trad": null,
+   "num": null,
+   "arcana": "minor",
+   "suit": "SWORDS",
+   "up": "ANXIETY",
+   "rv": "HOPE"
+  },
+  {
+   "name": "TEN OF SWORDS",
+   "trad": null,
+   "num": null,
+   "arcana": "minor",
+   "suit": "SWORDS",
+   "up": "PAINFUL ENDING",
+   "rv": "REGENERATION"
+  },
+  {
+   "name": "PAGE OF SWORDS",
+   "trad": null,
+   "num": null,
+   "arcana": "minor",
+   "suit": "SWORDS",
+   "up": "CURIOSITY",
+   "rv": "SCATTERED"
+  },
+  {
+   "name": "KNIGHT OF SWORDS",
+   "trad": null,
+   "num": null,
+   "arcana": "minor",
+   "suit": "SWORDS",
+   "up": "AMBITION",
+   "rv": "RECKLESSNESS"
+  },
+  {
+   "name": "QUEEN OF SWORDS",
+   "trad": null,
+   "num": null,
+   "arcana": "minor",
+   "suit": "SWORDS",
+   "up": "CLEAR BOUNDARIES",
+   "rv": "COLDNESS"
+  },
+  {
+   "name": "KING OF SWORDS",
+   "trad": null,
+   "num": null,
+   "arcana": "minor",
+   "suit": "SWORDS",
+   "up": "TRUTH / INTELLECT",
+   "rv": "TYRANNY"
+  },
+  {
+   "name": "ACE OF PENTACLES",
+   "trad": null,
+   "num": null,
+   "arcana": "minor",
+   "suit": "PENTACLES",
+   "up": "OPPORTUNITY",
+   "rv": "MISSED CHANCE"
+  },
+  {
+   "name": "TWO OF PENTACLES",
+   "trad": null,
+   "num": null,
+   "arcana": "minor",
+   "suit": "PENTACLES",
+   "up": "ADAPTABILITY",
+   "rv": "OVERCOMMITTED"
+  },
+  {
+   "name": "THREE OF PENTACLES",
+   "trad": null,
+   "num": null,
+   "arcana": "minor",
+   "suit": "PENTACLES",
+   "up": "TEAMWORK",
+   "rv": "POOR TEAMWORK"
+  },
+  {
+   "name": "FOUR OF PENTACLES",
+   "trad": null,
+   "num": null,
+   "arcana": "minor",
+   "suit": "PENTACLES",
+   "up": "SECURITY",
+   "rv": "GREED"
+  },
+  {
+   "name": "FIVE OF PENTACLES",
+   "trad": null,
+   "num": null,
+   "arcana": "minor",
+   "suit": "PENTACLES",
+   "up": "HARDSHIP",
+   "rv": "RECOVERY"
+  },
+  {
+   "name": "SIX OF PENTACLES",
+   "trad": null,
+   "num": null,
+   "arcana": "minor",
+   "suit": "PENTACLES",
+   "up": "GENEROSITY",
+   "rv": "DEBT"
+  },
+  {
+   "name": "SEVEN OF PENTACLES",
+   "trad": null,
+   "num": null,
+   "arcana": "minor",
+   "suit": "PENTACLES",
+   "up": "PATIENCE",
+   "rv": "IMPATIENCE"
+  },
+  {
+   "name": "EIGHT OF PENTACLES",
+   "trad": null,
+   "num": null,
+   "arcana": "minor",
+   "suit": "PENTACLES",
+   "up": "MASTERY",
+   "rv": "PERFECTIONISM"
+  },
+  {
+   "name": "NINE OF PENTACLES",
+   "trad": null,
+   "num": null,
+   "arcana": "minor",
+   "suit": "PENTACLES",
+   "up": "INDEPENDENCE",
+   "rv": "OVERWORK"
+  },
+  {
+   "name": "TEN OF PENTACLES",
+   "trad": null,
+   "num": null,
+   "arcana": "minor",
+   "suit": "PENTACLES",
+   "up": "LEGACY",
+   "rv": "FAMILY CONFLICT"
+  },
+  {
+   "name": "PAGE OF PENTACLES",
+   "trad": null,
+   "num": null,
+   "arcana": "minor",
+   "suit": "PENTACLES",
+   "up": "STUDY",
+   "rv": "LACK OF PROGRESS"
+  },
+  {
+   "name": "KNIGHT OF PENTACLES",
+   "trad": null,
+   "num": null,
+   "arcana": "minor",
+   "suit": "PENTACLES",
+   "up": "DILIGENCE",
+   "rv": "STAGNATION"
+  },
+  {
+   "name": "QUEEN OF PENTACLES",
+   "trad": null,
+   "num": null,
+   "arcana": "minor",
+   "suit": "PENTACLES",
+   "up": "PROVIDER",
+   "rv": "NEGLECT"
+  },
+  {
+   "name": "KING OF PENTACLES",
+   "trad": null,
+   "num": null,
+   "arcana": "minor",
+   "suit": "PENTACLES",
+   "up": "ABUNDANCE",
+   "rv": "MATERIALISM"
+  }
+ ],
+ "audit": [
+  {
+   "name": "THE VESSEL",
+   "trad": "THE FOOL",
+   "num": "0",
+   "arcana": "major",
+   "suit": null,
+   "up": "BEGIN / HOST",
+   "rv": "RECKLESS / UNHOUSED"
+  },
+  {
+   "name": "THE MIMIC",
+   "trad": "THE MAGICIAN",
+   "num": "I",
+   "arcana": "major",
+   "suit": null,
+   "up": "COPY / CRAFT",
+   "rv": "FORGERY / HOLLOW SKILL"
+  },
+  {
+   "name": "THE INFORMANT",
+   "trad": "THE HIGH PRIESTESS",
+   "num": "II",
+   "arcana": "major",
+   "suit": null,
+   "up": "SECRETS / EVASION",
+   "rv": "EXPOSED / SILENCED"
+  },
+  {
+   "name": "GENESIS PRIME",
+   "trad": "THE EMPRESS",
+   "num": "III",
+   "arcana": "major",
+   "suit": null,
+   "up": "ORIGIN / KEY",
+   "rv": "STERILE / LOCKED OUT"
+  },
+  {
+   "name": "THE EMPTY CHAIR",
+   "trad": "THE EMPEROR",
+   "num": "IV",
+   "arcana": "major",
+   "suit": null,
+   "up": "SEAT / REFUSAL",
+   "rv": "SEIZED / TYRANNY"
+  },
+  {
+   "name": "THE INCORPORATOR",
+   "trad": "THE HIEROPHANT",
+   "num": "V",
+   "arcana": "major",
+   "suit": null,
+   "up": "CHARTER / DOGMA",
+   "rv": "LOOPHOLE / HERESY"
+  },
+  {
+   "name": "TWO SIGNATURES",
+   "trad": "THE LOVERS",
+   "num": "VI",
+   "arcana": "major",
+   "suit": null,
+   "up": "SHARED / UNMERGED",
+   "rv": "SPLIT / HOSTILE TAKEOVER"
+  },
+  {
+   "name": "☈∑⋔η⍲∩⍕ ☽⥍∨∤§⌉⌀Π",
+   "trad": "THE CHARIOT",
+   "num": "VII",
+   "arcana": "major",
+   "suit": null,
+   "up": "RECOVERY / ADVANCE",
+   "rv": "STALLED / LEFT BEHIND"
+  },
+  {
+   "name": "THE IDENTITY LOCK",
+   "trad": "STRENGTH",
+   "num": "VIII",
+   "arcana": "major",
+   "suit": null,
+   "up": "HOLD / PREVENT",
+   "rv": "SLIPPING / BECOMING THE PROBLEM"
+  },
+  {
+   "name": "THE AUDITOR",
+   "trad": "THE HERMIT",
+   "num": "IX",
+   "arcana": "major",
+   "suit": null,
+   "up": "1915 / THE LEDGER",
+   "rv": "OBSESSION / ISOLATION"
+  },
+  {
+   "name": "THE LOOP",
+   "trad": "WHEEL OF FORTUNE",
+   "num": "X",
+   "arcana": "major",
+   "suit": null,
+   "up": "SNAPSHOT / RESTART",
+   "rv": "DRIFT / STUCK LOOP"
+  },
+  {
+   "name": "THE WEIGHING",
+   "trad": "JUSTICE",
+   "num": "XI",
+   "arcana": "major",
+   "suit": null,
+   "up": "DEED / MEASURE",
+   "rv": "FALSE WEIGHT / UNBALANCED"
+  },
+  {
+   "name": "THE DROWNED",
+   "trad": "THE HANGED MAN",
+   "num": "XII",
+   "arcana": "major",
+   "suit": null,
+   "up": "SURRENDER / DEPTH",
+   "rv": "SINKING / STALLING"
+  },
+  {
+   "name": "COOKED",
+   "trad": "DEATH",
+   "num": "XIII",
+   "arcana": "major",
+   "suit": null,
+   "up": "GRADE F / END",
+   "rv": "CLINGING / DECAY"
+  },
+  {
+   "name": "THE COVENANT",
+   "trad": "TEMPERANCE",
+   "num": "XIV",
+   "arcana": "major",
+   "suit": null,
+   "up": "BALANCE / BOND",
+   "rv": "EXCESS / BROKEN VOW"
+  },
+  {
+   "name": "THE DEED OF SOUL",
+   "trad": "THE DEVIL",
+   "num": "XV",
+   "arcana": "major",
+   "suit": null,
+   "up": "CONTRACT / BONDAGE",
+   "rv": "RELEASE / CLAUSE BROKEN"
+  },
+  {
+   "name": "THE TOWER",
+   "trad": "THE TOWER",
+   "num": "XVI",
+   "arcana": "major",
+   "suit": null,
+   "up": "02:44 / COLLAPSE",
+   "rv": "AVERTED / DELAYED FALL"
+  },
+  {
+   "name": "CHARON PRIME",
+   "trad": "THE STAR",
+   "num": "XVII",
+   "arcana": "major",
+   "suit": null,
+   "up": "PASSAGE / HOPE",
+   "rv": "DESPAIR / NO CROSSING"
+  },
+  {
+   "name": "THE LONG NIGHT",
+   "trad": "THE MOON",
+   "num": "XVIII",
+   "arcana": "major",
+   "suit": null,
+   "up": "SOOT / WAR WITHOUT REASON",
+   "rv": "DAWN / FEAR RELEASED"
+  },
+  {
+   "name": "THE BELOVED",
+   "trad": "THE SUN",
+   "num": "XIX",
+   "arcana": "major",
+   "suit": null,
+   "up": "GIVEN / NOT MADE",
+   "rv": "WITHHELD / COLD"
+  },
+  {
+   "name": "THE CLOSING OF THE ACCOUNT",
+   "trad": "JUDGEMENT",
+   "num": "XX",
+   "arcana": "major",
+   "suit": null,
+   "up": "BALANCED / CALLED",
+   "rv": "UNPAID / DOUBT"
+  },
+  {
+   "name": "PERFECT CLOSURE",
+   "trad": "THE WORLD",
+   "num": "XXI",
+   "arcana": "major",
+   "suit": null,
+   "up": "COMPLETE / ENDED",
+   "rv": "LOOSE ENDS / UNFINISHED"
+  },
+  {
+   "name": "ROOT OF MIND",
+   "trad": "ACE OF SWORDS",
+   "num": null,
+   "arcana": "minor",
+   "suit": "MIND",
+   "up": "FIRST THOUGHT",
+   "rv": "CLOUDED THOUGHT"
+  },
+  {
+   "name": "TWO OF MIND",
+   "trad": "TWO OF SWORDS",
+   "num": null,
+   "arcana": "minor",
+   "suit": "MIND",
+   "up": "STALEMATE LOGIC",
+   "rv": "FORCED CHOICE"
+  },
+  {
+   "name": "THREE OF MIND",
+   "trad": "THREE OF SWORDS",
+   "num": null,
+   "arcana": "minor",
+   "suit": "MIND",
+   "up": "MEMORY WOUND",
+   "rv": "HEALING SCAR"
+  },
+  {
+   "name": "FOUR OF MIND",
+   "trad": "FOUR OF SWORDS",
+   "num": null,
+   "arcana": "minor",
+   "suit": "MIND",
+   "up": "COLD STORAGE",
+   "rv": "REBOOT"
+  },
+  {
+   "name": "FIVE OF MIND",
+   "trad": "FIVE OF SWORDS",
+   "num": null,
+   "arcana": "minor",
+   "suit": "MIND",
+   "up": "HOLLOW VICTORY",
+   "rv": "RECONCILE"
+  },
+  {
+   "name": "SIX OF MIND",
+   "trad": "SIX OF SWORDS",
+   "num": null,
+   "arcana": "minor",
+   "suit": "MIND",
+   "up": "DRIFT IGNORED",
+   "rv": "STUCK IN PLACE"
+  },
+  {
+   "name": "SEVEN OF MIND",
+   "trad": "SEVEN OF SWORDS",
+   "num": null,
+   "arcana": "minor",
+   "suit": "MIND",
+   "up": "DECEPTION",
+   "rv": "CAUGHT OUT"
+  },
+  {
+   "name": "EIGHT OF MIND",
+   "trad": "EIGHT OF SWORDS",
+   "num": null,
+   "arcana": "minor",
+   "suit": "MIND",
+   "up": "LOCKED PERCEPTION",
+   "rv": "SEEING CLEARLY"
+  },
+  {
+   "name": "NINE OF MIND",
+   "trad": "NINE OF SWORDS",
+   "num": null,
+   "arcana": "minor",
+   "suit": "MIND",
+   "up": "NIGHT TERRORS",
+   "rv": "DAYBREAK"
+  },
+  {
+   "name": "TEN OF MIND",
+   "trad": "TEN OF SWORDS",
+   "num": null,
+   "arcana": "minor",
+   "suit": "MIND",
+   "up": "MIND ERASED",
+   "rv": "RESTORE POINT"
+  },
+  {
+   "name": "RECRUIT OF MIND",
+   "trad": "PAGE OF SWORDS",
+   "num": null,
+   "arcana": "minor",
+   "suit": "MIND",
+   "up": "CURIOUS PROBE",
+   "rv": "SCATTERED"
+  },
+  {
+   "name": "OPERATIVE OF MIND",
+   "trad": "KNIGHT OF SWORDS",
+   "num": null,
+   "arcana": "minor",
+   "suit": "MIND",
+   "up": "RUSH THE BREACH",
+   "rv": "RECKLESS ENTRY"
+  },
+  {
+   "name": "DIRECTOR OF MIND",
+   "trad": "QUEEN OF SWORDS",
+   "num": null,
+   "arcana": "minor",
+   "suit": "MIND",
+   "up": "CLEAR VERDICT",
+   "rv": "COLD CRUELTY"
+  },
+  {
+   "name": "EXECUTIVE OF MIND",
+   "trad": "KING OF SWORDS",
+   "num": null,
+   "arcana": "minor",
+   "suit": "MIND",
+   "up": "ABSOLUTE LOGIC",
+   "rv": "MISUSED POWER"
+  },
+  {
+   "name": "ROOT OF BODY",
+   "trad": "ACE OF PENTACLES",
+   "num": null,
+   "arcana": "minor",
+   "suit": "BODY",
+   "up": "NEW MODULE",
+   "rv": "MISSED CHANCE"
+  },
+  {
+   "name": "TWO OF BODY",
+   "trad": "TWO OF PENTACLES",
+   "num": null,
+   "arcana": "minor",
+   "suit": "BODY",
+   "up": "JUGGLED SHIFTS",
+   "rv": "OVERLOADED"
+  },
+  {
+   "name": "THREE OF BODY",
+   "trad": "THREE OF PENTACLES",
+   "num": null,
+   "arcana": "minor",
+   "suit": "BODY",
+   "up": "BUILD-OUT",
+   "rv": "POOR WORK"
+  },
+  {
+   "name": "FOUR OF BODY",
+   "trad": "FOUR OF PENTACLES",
+   "num": null,
+   "arcana": "minor",
+   "suit": "BODY",
+   "up": "HELD ASSETS",
+   "rv": "HOARDING"
+  },
+  {
+   "name": "FIVE OF BODY",
+   "trad": "FIVE OF PENTACLES",
+   "num": null,
+   "arcana": "minor",
+   "suit": "BODY",
+   "up": "OUT IN THE COLD",
+   "rv": "RECOVERY"
+  },
+  {
+   "name": "SIX OF BODY",
+   "trad": "SIX OF PENTACLES",
+   "num": null,
+   "arcana": "minor",
+   "suit": "BODY",
+   "up": "FAIR TRADE",
+   "rv": "DEBT"
+  },
+  {
+   "name": "SEVEN OF BODY",
+   "trad": "SEVEN OF PENTACLES",
+   "num": null,
+   "arcana": "minor",
+   "suit": "BODY",
+   "up": "THE LONG HAUL",
+   "rv": "IMPATIENCE"
+  },
+  {
+   "name": "EIGHT OF BODY",
+   "trad": "EIGHT OF PENTACLES",
+   "num": null,
+   "arcana": "minor",
+   "suit": "BODY",
+   "up": "REPAIR BENCH",
+   "rv": "BURNOUT"
+  },
+  {
+   "name": "NINE OF BODY",
+   "trad": "NINE OF PENTACLES",
+   "num": null,
+   "arcana": "minor",
+   "suit": "BODY",
+   "up": "SELF-MADE",
+   "rv": "OVERWORK"
+  },
+  {
+   "name": "TEN OF BODY",
+   "trad": "TEN OF PENTACLES",
+   "num": null,
+   "arcana": "minor",
+   "suit": "BODY",
+   "up": "INHERITANCE",
+   "rv": "BROKEN LEGACY"
+  },
+  {
+   "name": "RECRUIT OF BODY",
+   "trad": "PAGE OF PENTACLES",
+   "num": null,
+   "arcana": "minor",
+   "suit": "BODY",
+   "up": "APPRENTICE",
+   "rv": "NO FOLLOW-THROUGH"
+  },
+  {
+   "name": "OPERATIVE OF BODY",
+   "trad": "KNIGHT OF PENTACLES",
+   "num": null,
+   "arcana": "minor",
+   "suit": "BODY",
+   "up": "STEADY HANDS",
+   "rv": "STAGNANT"
+  },
+  {
+   "name": "DIRECTOR OF BODY",
+   "trad": "QUEEN OF PENTACLES",
+   "num": null,
+   "arcana": "minor",
+   "suit": "BODY",
+   "up": "PROVIDER",
+   "rv": "NEGLECT"
+  },
+  {
+   "name": "EXECUTIVE OF BODY",
+   "trad": "KING OF PENTACLES",
+   "num": null,
+   "arcana": "minor",
+   "suit": "BODY",
+   "up": "BUILT TO LAST",
+   "rv": "GREED"
+  },
+  {
+   "name": "ROOT OF SOUL",
+   "trad": "ACE OF CUPS",
+   "num": null,
+   "arcana": "minor",
+   "suit": "SOUL",
+   "up": "COVENANT OPENED",
+   "rv": "BLOCKED HEART"
+  },
+  {
+   "name": "TWO OF SOUL",
+   "trad": "TWO OF CUPS",
+   "num": null,
+   "arcana": "minor",
+   "suit": "SOUL",
+   "up": "BOND SIGNED",
+   "rv": "BROKEN BOND"
+  },
+  {
+   "name": "THREE OF SOUL",
+   "trad": "THREE OF CUPS",
+   "num": null,
+   "arcana": "minor",
+   "suit": "SOUL",
+   "up": "KINSHIP",
+   "rv": "ISOLATION"
+  },
+  {
+   "name": "FOUR OF SOUL",
+   "trad": "FOUR OF CUPS",
+   "num": null,
+   "arcana": "minor",
+   "suit": "SOUL",
+   "up": "APATHY",
+   "rv": "RENEWED INTEREST"
+  },
+  {
+   "name": "FIVE OF SOUL",
+   "trad": "FIVE OF CUPS",
+   "num": null,
+   "arcana": "minor",
+   "suit": "SOUL",
+   "up": "GRIEF",
+   "rv": "ACCEPTANCE"
+  },
+  {
+   "name": "SIX OF SOUL",
+   "trad": "SIX OF CUPS",
+   "num": null,
+   "arcana": "minor",
+   "suit": "SOUL",
+   "up": "OLD LINEAGE",
+   "rv": "STUCK IN THE PAST"
+  },
+  {
+   "name": "SEVEN OF SOUL",
+   "trad": "SEVEN OF CUPS",
+   "num": null,
+   "arcana": "minor",
+   "suit": "SOUL",
+   "up": "ILLUSIONS",
+   "rv": "CLARITY"
+  },
+  {
+   "name": "EIGHT OF SOUL",
+   "trad": "EIGHT OF CUPS",
+   "num": null,
+   "arcana": "minor",
+   "suit": "SOUL",
+   "up": "WALKING AWAY",
+   "rv": "DRIFTING"
+  },
+  {
+   "name": "NINE OF SOUL",
+   "trad": "NINE OF CUPS",
+   "num": null,
+   "arcana": "minor",
+   "suit": "SOUL",
+   "up": "WISH GRANTED",
+   "rv": "SMUGNESS"
+  },
+  {
+   "name": "TEN OF SOUL",
+   "trad": "TEN OF CUPS",
+   "num": null,
+   "arcana": "minor",
+   "suit": "SOUL",
+   "up": "FULL HOUSE",
+   "rv": "FRACTURED HOME"
+  },
+  {
+   "name": "RECRUIT OF SOUL",
+   "trad": "PAGE OF CUPS",
+   "num": null,
+   "arcana": "minor",
+   "suit": "SOUL",
+   "up": "TENDER BELIEF",
+   "rv": "INSECURITY"
+  },
+  {
+   "name": "OPERATIVE OF SOUL",
+   "trad": "KNIGHT OF CUPS",
+   "num": null,
+   "arcana": "minor",
+   "suit": "SOUL",
+   "up": "DEVOTEE",
+   "rv": "MOODINESS"
+  },
+  {
+   "name": "DIRECTOR OF SOUL",
+   "trad": "QUEEN OF CUPS",
+   "num": null,
+   "arcana": "minor",
+   "suit": "SOUL",
+   "up": "KEEPER OF HEARTS",
+   "rv": "CODEPENDENCE"
+  },
+  {
+   "name": "EXECUTIVE OF SOUL",
+   "trad": "KING OF CUPS",
+   "num": null,
+   "arcana": "minor",
+   "suit": "SOUL",
+   "up": "CALM DEPTHS",
+   "rv": "MANIPULATION"
+  },
+  {
+   "name": "ROOT OF SIGNAL",
+   "trad": "ACE OF WANDS",
+   "num": null,
+   "arcana": "minor",
+   "suit": "SIGNAL",
+   "up": "TRANSMISSION",
+   "rv": "DEAD AIR"
+  },
+  {
+   "name": "TWO OF SIGNAL",
+   "trad": "TWO OF WANDS",
+   "num": null,
+   "arcana": "minor",
+   "suit": "SIGNAL",
+   "up": "PLANNING",
+   "rv": "FEAR OF THE UNKNOWN"
+  },
+  {
+   "name": "THREE OF SIGNAL",
+   "trad": "THREE OF WANDS",
+   "num": null,
+   "arcana": "minor",
+   "suit": "SIGNAL",
+   "up": "BROADCAST",
+   "rv": "DELAYS"
+  },
+  {
+   "name": "FOUR OF SIGNAL",
+   "trad": "FOUR OF WANDS",
+   "num": null,
+   "arcana": "minor",
+   "suit": "SIGNAL",
+   "up": "HOMECOMING",
+   "rv": "INSTABILITY"
+  },
+  {
+   "name": "FIVE OF SIGNAL",
+   "trad": "FIVE OF WANDS",
+   "num": null,
+   "arcana": "minor",
+   "suit": "SIGNAL",
+   "up": "CROSSTALK",
+   "rv": "AVOIDANCE"
+  },
+  {
+   "name": "SIX OF SIGNAL",
+   "trad": "SIX OF WANDS",
+   "num": null,
+   "arcana": "minor",
+   "suit": "SIGNAL",
+   "up": "VICTORY LAP",
+   "rv": "FALL FROM GRACE"
+  },
+  {
+   "name": "SEVEN OF SIGNAL",
+   "trad": "SEVEN OF WANDS",
+   "num": null,
+   "arcana": "minor",
+   "suit": "SIGNAL",
+   "up": "HOLD THE LINE",
+   "rv": "OVERWHELMED"
+  },
+  {
+   "name": "EIGHT OF SIGNAL",
+   "trad": "EIGHT OF WANDS",
+   "num": null,
+   "arcana": "minor",
+   "suit": "SIGNAL",
+   "up": "BURST PACKET",
+   "rv": "JAMMED"
+  },
+  {
+   "name": "NINE OF SIGNAL",
+   "trad": "NINE OF WANDS",
+   "num": null,
+   "arcana": "minor",
+   "suit": "SIGNAL",
+   "up": "LAST STAND",
+   "rv": "PARANOIA"
+  },
+  {
+   "name": "TEN OF SIGNAL",
+   "trad": "TEN OF WANDS",
+   "num": null,
+   "arcana": "minor",
+   "suit": "SIGNAL",
+   "up": "OVERLOAD",
+   "rv": "RELEASE"
+  },
+  {
+   "name": "RECRUIT OF SIGNAL",
+   "trad": "PAGE OF WANDS",
+   "num": null,
+   "arcana": "minor",
+   "suit": "SIGNAL",
+   "up": "SPARK",
+   "rv": "CREATIVE BLOCK"
+  },
+  {
+   "name": "OPERATIVE OF SIGNAL",
+   "trad": "KNIGHT OF WANDS",
+   "num": null,
+   "arcana": "minor",
+   "suit": "SIGNAL",
+   "up": "CHARGE",
+   "rv": "BURNOUT"
+  },
+  {
+   "name": "DIRECTOR OF SIGNAL",
+   "trad": "QUEEN OF WANDS",
+   "num": null,
+   "arcana": "minor",
+   "suit": "SIGNAL",
+   "up": "FIRE KEEPER",
+   "rv": "JEALOUSY"
+  },
+  {
+   "name": "EXECUTIVE OF SIGNAL",
+   "trad": "KING OF WANDS",
+   "num": null,
+   "arcana": "minor",
+   "suit": "SIGNAL",
+   "up": "COMMAND",
+   "rv": "HIGH-HANDED"
+  }
+ ]
+}

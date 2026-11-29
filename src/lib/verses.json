@@ -1,0 +1,602 @@
+[
+  {
+    "ref": "Genesis 1:1",
+    "text": "In the beginning, God created the heavens and the earth."
+  },
+  {
+    "ref": "Genesis 1:27",
+    "text": "God created man in his own image. In God's image he created him; male and female he created them."
+  },
+  {
+    "ref": "Genesis 28:15",
+    "text": "Behold, I am with you, and will keep you, wherever you go, and will bring you again into this land. For I will not leave you, until I have done that which I have spoken of to you."
+  },
+  {
+    "ref": "Exodus 14:14",
+    "text": "Yahweh will fight for you, and you shall be still."
+  },
+  {
+    "ref": "Exodus 20:12",
+    "text": "Honor your father and your mother, that your days may be long in the land which Yahweh your God gives you."
+  },
+  {
+    "ref": "Numbers 6:24-26",
+    "text": "'Yahweh bless you, and keep you. Yahweh make his face to shine on you, and be gracious to you. Yahweh lift up his face toward you, and give you peace.'"
+  },
+  {
+    "ref": "Deuteronomy 6:5",
+    "text": "You shall love Yahweh your God with all your heart, with all your soul, and with all your might."
+  },
+  {
+    "ref": "Deuteronomy 31:6",
+    "text": "Be strong and courageous. Don't be afraid or scared of them; for Yahweh your God himself is who goes with you. He will not fail you nor forsake you."
+  },
+  {
+    "ref": "Deuteronomy 31:8",
+    "text": "Yahweh himself is who goes before you. He will be with you. He will not fail you nor forsake you. Don't be afraid. Don't be discouraged."
+  },
+  {
+    "ref": "Joshua 1:9",
+    "text": "Haven't I commanded you? Be strong and courageous. Don't be afraid. Don't be dismayed, for Yahweh your God is with you wherever you go."
+  },
+  {
+    "ref": "Joshua 24:15",
+    "text": "If it seems evil to you to serve Yahweh, choose today whom you will serve; whether the gods which your fathers served that were beyond the River, or the gods of the Amorites, in whose land you dwell; but as for me and my house, we will serve Yahweh."
+  },
+  {
+    "ref": "Ruth 1:16",
+    "text": "Ruth said, Don't urge me to leave you, and to return from following you, for where you go, I will go; and where you stay, I will stay. Your people will be my people, and your God my God."
+  },
+  {
+    "ref": "1 Samuel 16:7",
+    "text": "But Yahweh said to Samuel, \"Don't look on his face, or on the height of his stature, because I have rejected him; for I don't see as man sees. For man looks at the outward appearance, but Yahweh looks at the heart.\""
+  },
+  {
+    "ref": "2 Chronicles 7:14",
+    "text": "if my people, who are called by my name, will humble themselves, pray, seek my face, and turn from their wicked ways; then I will hear from heaven, will forgive their sin, and will heal their land."
+  },
+  {
+    "ref": "Nehemiah 8:10",
+    "text": "Then he said to them, \"Go your way. Eat the fat, drink the sweet, and send portions to him for whom nothing is prepared, for today is holy to our Lord. Don't be grieved, for the joy of Yahweh is your strength.\""
+  },
+  {
+    "ref": "Job 19:25",
+    "text": "But as for me, I know that my Redeemer lives. In the end, he will stand upon the earth."
+  },
+  {
+    "ref": "Psalms 1:1-2",
+    "text": "Blessed is the man who doesn't walk in the counsel of the wicked, nor stand on the path of sinners, nor sit in the seat of scoffers; but his delight is in Yahweh's law. On his law he meditates day and night."
+  },
+  {
+    "ref": "Psalms 19:1",
+    "text": "The heavens declare the glory of God. The expanse shows his handiwork."
+  },
+  {
+    "ref": "Psalms 19:14",
+    "text": "Let the words of my mouth and the meditation of my heart be acceptable in your sight, Yahweh, my rock, and my redeemer."
+  },
+  {
+    "ref": "Psalms 23:1",
+    "text": "Yahweh is my shepherd: I shall lack nothing."
+  },
+  {
+    "ref": "Psalms 23:4",
+    "text": "Even though I walk through the valley of the shadow of death, I will fear no evil, for you are with me. Your rod and your staff, they comfort me."
+  },
+  {
+    "ref": "Psalms 27:1",
+    "text": "Yahweh is my light and my salvation. Whom shall I fear? Yahweh is the strength of my life. Of whom shall I be afraid?"
+  },
+  {
+    "ref": "Psalms 30:5",
+    "text": "For his anger is but for a moment. His favor is for a lifetime. Weeping may stay for the night, but joy comes in the morning."
+  },
+  {
+    "ref": "Psalms 34:8",
+    "text": "Oh taste and see that Yahweh is good. Blessed is the man who takes refuge in him."
+  },
+  {
+    "ref": "Psalms 34:18",
+    "text": "Yahweh is near to those who have a broken heart, and saves those who have a crushed spirit."
+  },
+  {
+    "ref": "Psalms 37:4",
+    "text": "Also delight yourself in Yahweh, and he will give you the desires of your heart."
+  },
+  {
+    "ref": "Psalms 46:1",
+    "text": "God is our refuge and strength, a very present help in trouble."
+  },
+  {
+    "ref": "Psalms 46:10",
+    "text": "\"Be still, and know that I am God. I will be exalted among the nations. I will be exalted in the earth.\""
+  },
+  {
+    "ref": "Psalms 51:10",
+    "text": "Create in me a clean heart, O God. Renew a right spirit within me."
+  },
+  {
+    "ref": "Psalms 55:22",
+    "text": "Cast your burden on Yahweh, and he will sustain you. He will never allow the righteous to be moved."
+  },
+  {
+    "ref": "Psalms 56:3",
+    "text": "When I am afraid, I will put my trust in you."
+  },
+  {
+    "ref": "Psalms 91:1",
+    "text": "He who dwells in the secret place of the Most High will rest in the shadow of the Almighty."
+  },
+  {
+    "ref": "Psalms 91:11",
+    "text": "For he will put his angels in charge of you, to guard you in all your ways."
+  },
+  {
+    "ref": "Psalms 103:12",
+    "text": "As far as the east is from the west, so far has he removed our transgressions from us."
+  },
+  {
+    "ref": "Psalms 118:24",
+    "text": "This is the day that Yahweh has made. We will rejoice and be glad in it!"
+  },
+  {
+    "ref": "Psalms 119:105",
+    "text": "Your word is a lamp to my feet, and a light for my path."
+  },
+  {
+    "ref": "Psalms 121:1-2",
+    "text": "I will lift up my eyes to the hills. Where does my help come from? My help comes from Yahweh, who made heaven and earth."
+  },
+  {
+    "ref": "Psalms 133:1",
+    "text": "See how good and how pleasant it is for brothers to live together in unity!"
+  },
+  {
+    "ref": "Psalms 139:14",
+    "text": "I will give thanks to you, for I am fearfully and wonderfully made. Your works are wonderful. My soul knows that very well."
+  },
+  {
+    "ref": "Psalms 147:3",
+    "text": "He heals the broken in heart, and binds up their wounds."
+  },
+  {
+    "ref": "Proverbs 3:5-6",
+    "text": "Trust in Yahweh with all your heart, and don't lean on your own understanding. In all your ways acknowledge him, and he will make your paths straight."
+  },
+  {
+    "ref": "Proverbs 4:23",
+    "text": "Keep your heart with all diligence, for out of it is the wellspring of life."
+  },
+  {
+    "ref": "Proverbs 15:1",
+    "text": "A gentle answer turns away wrath, but a harsh word stirs up anger."
+  },
+  {
+    "ref": "Proverbs 16:3",
+    "text": "Commit your deeds to Yahweh, and your plans shall succeed."
+  },
+  {
+    "ref": "Proverbs 16:9",
+    "text": "A man's heart plans his course, but Yahweh directs his steps."
+  },
+  {
+    "ref": "Proverbs 16:18",
+    "text": "Pride goes before destruction, and a haughty spirit before a fall."
+  },
+  {
+    "ref": "Proverbs 17:17",
+    "text": "A friend loves at all times; and a brother is born for adversity."
+  },
+  {
+    "ref": "Proverbs 18:10",
+    "text": "Yahweh's name is a strong tower: the righteous run to him, and are safe."
+  },
+  {
+    "ref": "Proverbs 22:6",
+    "text": "Train up a child in the way he should go, and when he is old he will not depart from it."
+  },
+  {
+    "ref": "Proverbs 27:17",
+    "text": "Iron sharpens iron; so a man sharpens his friend's countenance."
+  },
+  {
+    "ref": "Ecclesiastes 3:1",
+    "text": "For everything there is a season, and a time for every purpose under heaven:"
+  },
+  {
+    "ref": "Ecclesiastes 4:9-10",
+    "text": "Two are better than one, because they have a good reward for their labor. For if they fall, the one will lift up his fellow; but woe to him who is alone when he falls, and doesn't have another to lift him up."
+  },
+  {
+    "ref": "Isaiah 6:8",
+    "text": "I heard the Lord's voice, saying, \"Whom shall I send, and who will go for us?\" Then I said, \"Here I am. Send me!\""
+  },
+  {
+    "ref": "Isaiah 9:6",
+    "text": "For to us a child is born. To us a son is given; and the government will be on his shoulders. His name will be called Wonderful, Counselor, Mighty God, Everlasting Father, Prince of Peace."
+  },
+  {
+    "ref": "Isaiah 26:3",
+    "text": "You will keep whoever's mind is steadfast in perfect peace, because he trusts in you."
+  },
+  {
+    "ref": "Isaiah 40:8",
+    "text": "The grass withers, the flower fades; but the word of our God stands forever."
+  },
+  {
+    "ref": "Isaiah 40:31",
+    "text": "But those who wait for Yahweh will renew their strength. They will mount up with wings like eagles. They will run, and not be weary. They will walk, and not faint."
+  },
+  {
+    "ref": "Isaiah 41:10",
+    "text": "Don't you be afraid, for I am with you. Don't be dismayed, for I am your God. I will strengthen you. Yes, I will help you. Yes, I will uphold you with the right hand of my righteousness."
+  },
+  {
+    "ref": "Isaiah 43:2",
+    "text": "When you pass through the waters, I will be with you; and through the rivers, they will not overflow you. When you walk through the fire, you will not be burned, and flame will not scorch you."
+  },
+  {
+    "ref": "Isaiah 53:5",
+    "text": "But he was pierced for our transgressions. He was crushed for our iniquities. The punishment that brought our peace was on him; and by his wounds we are healed."
+  },
+  {
+    "ref": "Isaiah 55:8-9",
+    "text": "For my thoughts are not your thoughts, and your ways are not my ways, says Yahweh. For as the heavens are higher than the earth, so are my ways higher than your ways, and my thoughts than your thoughts."
+  },
+  {
+    "ref": "Jeremiah 29:11",
+    "text": "For I know the thoughts that I think toward you, says Yahweh, thoughts of peace, and not of evil, to give you hope and a future."
+  },
+  {
+    "ref": "Jeremiah 33:3",
+    "text": "'Call to me, and I will answer you, and will show you great and difficult things, which you don't know.'"
+  },
+  {
+    "ref": "Lamentations 3:22-23",
+    "text": "It is because of Yahweh's loving kindnesses that we are not consumed, because his compassion doesn't fail. They are new every morning. Great is your faithfulness."
+  },
+  {
+    "ref": "Micah 6:8",
+    "text": "He has shown you, O man, what is good. What does Yahweh require of you, but to act justly, to love mercy, and to walk humbly with your God?"
+  },
+  {
+    "ref": "Nahum 1:7",
+    "text": "Yahweh is good, a stronghold in the day of trouble; and he knows those who take refuge in him."
+  },
+  {
+    "ref": "Zephaniah 3:17",
+    "text": "Yahweh, your God, is among you, a mighty one who will save. He will rejoice over you with joy. He will calm you in his love. He will rejoice over you with singing."
+  },
+  {
+    "ref": "Matthew 5:9",
+    "text": "Blessed are the peacemakers, for they shall be called children of God."
+  },
+  {
+    "ref": "Matthew 5:14",
+    "text": "You are the light of the world. A city located on a hill can't be hidden."
+  },
+  {
+    "ref": "Matthew 5:16",
+    "text": "Even so, let your light shine before men; that they may see your good works, and glorify your Father who is in heaven."
+  },
+  {
+    "ref": "Matthew 6:33",
+    "text": "But seek first God's Kingdom, and his righteousness; and all these things will be given to you as well."
+  },
+  {
+    "ref": "Matthew 6:34",
+    "text": "Therefore don't be anxious for tomorrow, for tomorrow will be anxious for itself. Each day's own evil is sufficient."
+  },
+  {
+    "ref": "Matthew 7:7",
+    "text": "Ask, and it will be given you. Seek, and you will find. Knock, and it will be opened for you."
+  },
+  {
+    "ref": "Matthew 7:12",
+    "text": "Therefore whatever you desire for men to do to you, you shall also do to them; for this is the law and the prophets."
+  },
+  {
+    "ref": "Matthew 11:28",
+    "text": "Come to me, all you who labor and are heavily burdened, and I will give you rest."
+  },
+  {
+    "ref": "Matthew 19:26",
+    "text": "Looking at them, Jesus said, \"With men this is impossible, but with God all things are possible.\""
+  },
+  {
+    "ref": "Matthew 22:37",
+    "text": "Jesus said to him, 'You shall love the Lord your God with all your heart, with all your soul, and with all your mind.'"
+  },
+  {
+    "ref": "Matthew 28:19-20",
+    "text": "Go and make disciples of all nations, baptizing them in the name of the Father and of the Son and of the Holy Spirit, teaching them to observe all things that I commanded you. Behold, I am with you always, even to the end of the age. Amen."
+  },
+  {
+    "ref": "Mark 9:23",
+    "text": "Jesus said to him, \"If you can believe, all things are possible to him who believes.\""
+  },
+  {
+    "ref": "Mark 10:27",
+    "text": "Jesus, looking at them, said, \"With men it is impossible, but not with God, for all things are possible with God.\""
+  },
+  {
+    "ref": "Mark 12:31",
+    "text": "The second is like this, 'You shall love your neighbor as yourself.' There is no other commandment greater than these."
+  },
+  {
+    "ref": "Luke 1:37",
+    "text": "For nothing spoken by God is impossible."
+  },
+  {
+    "ref": "Luke 6:31",
+    "text": "As you would like people to do to you, do exactly so to them."
+  },
+  {
+    "ref": "Luke 6:37",
+    "text": "Don't judge, and you won't be judged. Don't condemn, and you won't be condemned. Set free, and you will be set free."
+  },
+  {
+    "ref": "John 1:1",
+    "text": "In the beginning was the Word, and the Word was with God, and the Word was God."
+  },
+  {
+    "ref": "John 1:5",
+    "text": "The light shines in the darkness, and the darkness hasn't overcome it."
+  },
+  {
+    "ref": "John 3:16",
+    "text": "For God so loved the world, that he gave his one and only Son, that whoever believes in him should not perish, but have eternal life."
+  },
+  {
+    "ref": "John 8:12",
+    "text": "Again, therefore, Jesus spoke to them, saying, \"I am the light of the world. He who follows me will not walk in the darkness, but will have the light of life.\""
+  },
+  {
+    "ref": "John 8:32",
+    "text": "You will know the truth, and the truth will make you free."
+  },
+  {
+    "ref": "John 10:10",
+    "text": "The thief only comes to steal, kill, and destroy. I came that they may have life, and may have it abundantly."
+  },
+  {
+    "ref": "John 11:25",
+    "text": "Jesus said to her, I am the resurrection and the life. He who believes in me will still live, even if he dies."
+  },
+  {
+    "ref": "John 13:34",
+    "text": "A new commandment I give to you, that you love one another. Just as I have loved you, you also love one another."
+  },
+  {
+    "ref": "John 14:1",
+    "text": "Don't let your heart be troubled. Believe in God. Believe also in me."
+  },
+  {
+    "ref": "John 14:6",
+    "text": "Jesus said to him, I am the way, the truth, and the life. No one comes to the Father, except through me."
+  },
+  {
+    "ref": "John 14:27",
+    "text": "Peace I leave with you. My peace I give to you; not as the world gives, give I to you. Don't let your heart be troubled, neither let it be fearful."
+  },
+  {
+    "ref": "John 15:13",
+    "text": "Greater love has no one than this, that someone lay down his life for his friends."
+  },
+  {
+    "ref": "John 16:33",
+    "text": "I have told you these things, that in me you may have peace. In the world you have oppression; but cheer up! I have overcome the world."
+  },
+  {
+    "ref": "Acts 1:8",
+    "text": "But you will receive power when the Holy Spirit has come upon you. You will be witnesses to me in Jerusalem, in all Judea and Samaria, and to the uttermost parts of the earth."
+  },
+  {
+    "ref": "Acts 20:35",
+    "text": "In all things I gave you an example, that so laboring you ought to help the weak, and to remember the words of the Lord Jesus, that he himself said, 'It is more blessed to give than to receive.'"
+  },
+  {
+    "ref": "Romans 3:23",
+    "text": "for all have sinned, and fall short of the glory of God;"
+  },
+  {
+    "ref": "Romans 5:8",
+    "text": "But God commends his own love toward us, in that while we were yet sinners, Christ died for us."
+  },
+  {
+    "ref": "Romans 6:23",
+    "text": "For the wages of sin is death, but the free gift of God is eternal life in Christ Jesus our Lord."
+  },
+  {
+    "ref": "Romans 8:28",
+    "text": "We know that all things work together for good for those who love God, to those who are called according to his purpose."
+  },
+  {
+    "ref": "Romans 8:31",
+    "text": "What then shall we say about these things? If God is for us, who can be against us?"
+  },
+  {
+    "ref": "Romans 8:38-39",
+    "text": "For I am persuaded that neither death, nor life, nor angels, nor principalities, nor things present, nor things to come, nor powers, nor height, nor depth, nor any other created thing, will be able to separate us from God's love, which is in Christ Jesus our Lord."
+  },
+  {
+    "ref": "Romans 10:9",
+    "text": "that if you will confess with your mouth that Jesus is Lord, and believe in your heart that God raised him from the dead, you will be saved."
+  },
+  {
+    "ref": "Romans 12:2",
+    "text": "Don't be conformed to this world, but be transformed by the renewing of your mind, so that you may prove what is the good, well-pleasing, and perfect will of God."
+  },
+  {
+    "ref": "Romans 12:12",
+    "text": "rejoicing in hope; enduring in troubles; continuing steadfastly in prayer;"
+  },
+  {
+    "ref": "Romans 12:21",
+    "text": "Don't be overcome by evil, but overcome evil with good."
+  },
+  {
+    "ref": "Romans 15:13",
+    "text": "Now may the God of hope fill you with all joy and peace in believing, that you may abound in hope, in the power of the Holy Spirit."
+  },
+  {
+    "ref": "1 Corinthians 10:13",
+    "text": "No temptation has taken you except what is common to man. God is faithful, who will not allow you to be tempted above what you are able, but will with the temptation also make the way of escape, that you may be able to endure it."
+  },
+  {
+    "ref": "1 Corinthians 13:4-7",
+    "text": "Love is patient and is kind; love doesn't envy. Love doesn't brag, is not proud, doesn't behave itself inappropriately, doesn't seek its own way, is not provoked, takes no account of evil; doesn't rejoice in unrighteousness, but rejoices with the truth; bears all things, believes all things, hopes all things, endures all things."
+  },
+  {
+    "ref": "1 Corinthians 13:13",
+    "text": "But now faith, hope, and love remain—these three. The greatest of these is love."
+  },
+  {
+    "ref": "1 Corinthians 16:14",
+    "text": "Let all that you do be done in love."
+  },
+  {
+    "ref": "2 Corinthians 4:18",
+    "text": "while we don't look at the things which are seen, but at the things which are not seen. For the things which are seen are temporal, but the things which are not seen are eternal."
+  },
+  {
+    "ref": "2 Corinthians 5:7",
+    "text": "for we walk by faith, not by sight."
+  },
+  {
+    "ref": "2 Corinthians 5:17",
+    "text": "Therefore if anyone is in Christ, he is a new creation. The old things have passed away. Behold, all things have become new."
+  },
+  {
+    "ref": "2 Corinthians 12:9",
+    "text": "He has said to me, \"My grace is sufficient for you, for my power is made perfect in weakness.\" Most gladly therefore I will rather glory in my weaknesses, that the power of Christ may rest on me."
+  },
+  {
+    "ref": "Galatians 2:20",
+    "text": "I have been crucified with Christ, and it is no longer I that live, but Christ lives in me. That life which I now live in the flesh, I live by faith in the Son of God, who loved me, and gave himself up for me."
+  },
+  {
+    "ref": "Galatians 5:22-23",
+    "text": "But the fruit of the Spirit is love, joy, peace, patience, kindness, goodness, faith, gentleness, and self-control. Against such things there is no law."
+  },
+  {
+    "ref": "Galatians 6:9",
+    "text": "Let us not be weary in doing good, for we will reap in due season, if we don't give up."
+  },
+  {
+    "ref": "Ephesians 2:8-9",
+    "text": "for by grace you have been saved through faith, and that not of yourselves; it is the gift of God, not of works, that no one would boast."
+  },
+  {
+    "ref": "Ephesians 4:32",
+    "text": "And be kind to one another, tender hearted, forgiving each other, just as God also in Christ forgave you."
+  },
+  {
+    "ref": "Ephesians 6:10",
+    "text": "Finally, be strong in the Lord, and in the strength of his might."
+  },
+  {
+    "ref": "Philippians 1:6",
+    "text": "being confident of this very thing, that he who began a good work in you will complete it until the day of Jesus Christ."
+  },
+  {
+    "ref": "Philippians 4:6-7",
+    "text": "In nothing be anxious, but in everything, by prayer and petition with thanksgiving, let your requests be made known to God. And the peace of God, which surpasses all understanding, will guard your hearts and your thoughts in Christ Jesus."
+  },
+  {
+    "ref": "Philippians 4:8",
+    "text": "Finally, brothers, whatever things are true, whatever things are honorable, whatever things are just, whatever things are pure, whatever things are lovely, whatever things are of good report; if there is any virtue, and if there is any praise, think about these things."
+  },
+  {
+    "ref": "Philippians 4:13",
+    "text": "I can do all things through Christ, who strengthens me."
+  },
+  {
+    "ref": "Philippians 4:19",
+    "text": "My God will supply every need of yours according to his riches in glory in Christ Jesus."
+  },
+  {
+    "ref": "Colossians 3:23",
+    "text": "And whatever you do, work heartily, as for the Lord, and not for men,"
+  },
+  {
+    "ref": "1 Thessalonians 5:16-18",
+    "text": "Rejoice always. Pray without ceasing. In everything give thanks, for this is the will of God in Christ Jesus toward you."
+  },
+  {
+    "ref": "2 Timothy 1:7",
+    "text": "For God didn't give us a spirit of fear, but of power, love, and self-control."
+  },
+  {
+    "ref": "2 Timothy 3:16",
+    "text": "Every Scripture is God-breathed and profitable for teaching, for reproof, for correction, and for instruction in righteousness,"
+  },
+  {
+    "ref": "Hebrews 4:12",
+    "text": "For the word of God is living and active, and sharper than any two-edged sword, piercing even to the dividing of soul and spirit, of both joints and marrow, and is able to discern the thoughts and intentions of the heart."
+  },
+  {
+    "ref": "Hebrews 11:1",
+    "text": "Now faith is assurance of things hoped for, proof of things not seen."
+  },
+  {
+    "ref": "Hebrews 12:1",
+    "text": "Therefore let us also, seeing we are surrounded by so great a cloud of witnesses, lay aside every weight and the sin which so easily entangles us, and let us run with perseverance the race that is set before us,"
+  },
+  {
+    "ref": "Hebrews 13:5",
+    "text": "Be free from the love of money, content with such things as you have, for he has said, \"I will in no way leave you, neither will I in any way forsake you.\""
+  },
+  {
+    "ref": "Hebrews 13:8",
+    "text": "Jesus Christ is the same yesterday, today, and forever."
+  },
+  {
+    "ref": "James 1:5",
+    "text": "But if any of you lacks wisdom, let him ask of God, who gives to all liberally and without reproach; and it will be given to him."
+  },
+  {
+    "ref": "James 1:17",
+    "text": "Every good gift and every perfect gift is from above, coming down from the Father of lights, with whom can be no variation, nor turning shadow."
+  },
+  {
+    "ref": "James 1:19",
+    "text": "So, then, my beloved brothers, let every man be swift to hear, slow to speak, and slow to anger;"
+  },
+  {
+    "ref": "James 4:7",
+    "text": "Be subject therefore to God. Resist the devil, and he will flee from you."
+  },
+  {
+    "ref": "James 4:8",
+    "text": "Draw near to God, and he will draw near to you. Cleanse your hands, you sinners; and purify your hearts, you double-minded."
+  },
+  {
+    "ref": "1 Peter 5:7",
+    "text": "casting all your worries on him, because he cares for you."
+  },
+  {
+    "ref": "1 John 1:9",
+    "text": "If we confess our sins, he is faithful and righteous to forgive us the sins, and to cleanse us from all unrighteousness."
+  },
+  {
+    "ref": "1 John 4:8",
+    "text": "He who doesn't love doesn't know God, for God is love."
+  },
+  {
+    "ref": "1 John 4:18",
+    "text": "There is no fear in love; but perfect love casts out fear, because fear has punishment. He who fears is not made perfect in love."
+  },
+  {
+    "ref": "1 John 4:19",
+    "text": "We love him, because he first loved us."
+  },
+  {
+    "ref": "Revelation 3:20",
+    "text": "Behold, I stand at the door and knock. If anyone hears my voice and opens the door, then I will come in to him, and will dine with him, and he with me."
+  },
+  {
+    "ref": "Revelation 21:4",
+    "text": "He will wipe away every tear from their eyes. Death will be no more; neither will there be mourning, nor crying, nor pain, any more. The first things have passed away."
+  }
+]
