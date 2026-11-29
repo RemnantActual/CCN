@@ -1,0 +1,21 @@
+<!-- title: Verse index -->
+<!-- description: The Bible verses CCN's Bible Verse and Revelation tools draw from, World English Bible. -->
+<p class="eyebrow">Library · Oracle</p>
+<h1>Verse index</h1>
+<p class="lede">Every verse <b>/m → Bible Verse</b> and <b>Revelation</b> can draw, from the World English Bible (public domain).</p>
+
+<div class="panel bracket" style="margin-top:28px">
+  <p class="featured" id="featured" aria-live="polite"></p>
+  <button class="btn" id="another" type="button">Another verse</button>
+</div>
+
+<div class="toolbar">
+  <select id="book" aria-label="Book"><option value="">All books</option></select>
+  <input type="search" id="q" placeholder="Search text or reference" aria-label="Search verses">
+  <span class="count" id="count"></span>
+</div>
+<ul class="list" id="list"></ul>
+
+<script>window.VERSES = {{VERSES_JSON}};</script>
+<script src="{{ROOT}}assets/library.js"></script>
+<script>Library.verses();</script>

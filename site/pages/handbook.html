@@ -1,0 +1,161 @@
+<!-- title: Handbook -->
+<!-- description: How to use CCN, the Outer Heaven [Remnant Division] Discord bot: /m, tokens, quests, bounties, cyberware, /lfg and more. -->
+<p class="eyebrow">Field manual</p>
+<h1>CCN Handbook</h1>
+<p class="lede">Everything CCN (Compulsion Canary Network) can do for you in Outer Heaven [Remnant Division], in plain terms. Most of it lives behind one command: <code>/m</code>.</p>
+
+<div class="doc">
+  <nav class="toc" aria-label="Contents">
+    <p>Contents</p>
+    <ol>
+      <li><a href="#start">Getting started</a></li>
+      <li><a href="#ranks">Ranks &amp; check-ins</a></li>
+      <li><a href="#m">The /m menu</a></li>
+      <li><a href="#tokens">Tokens</a></li>
+      <li><a href="#rewards">Rewards &amp; custom roles</a></li>
+      <li><a href="#quests">Quests &amp; bounties</a></li>
+      <li><a href="#orders">Orders</a></li>
+      <li><a href="#referrals">Referrals</a></li>
+      <li><a href="#cyberware">Cyberware</a></li>
+      <li><a href="#lfg">/lfg</a></li>
+      <li><a href="#ron">/ron</a></li>
+      <li><a href="#apps">Right-click apps</a></li>
+      <li><a href="#staff">Reaching staff</a></li>
+    </ol>
+  </nav>
+
+  <article>
+    <h2 id="start">Getting started</h2>
+    <p>Type <code>/m</code> in any channel. CCN replies with a menu of buttons that only you can see. Click one, and anything else it needs (who, what, how many) is asked for on that same message with dropdowns and pop-up forms. Every screen has a <b>Back to menu</b> button.</p>
+    <p><code>/m</code> also works in DMs and other servers if you add CCN to your account. Outside Outer Heaven, the tools that need the server (Task, Tokens, Cyberware, Quests) are hidden.</p>
+    <p>Most results are private to you. Add <code>public:True</code> when you run it (<code>/m public:True</code>) and tools like Tarot, Bible Verse, Revelation, Tokens and Cyberware post for the channel instead.</p>
+    <p>Lost? <code>/help</code> lists the commands you can use.</p>
+
+    <h2 id="ranks">Ranks &amp; check-ins</h2>
+    <p>Members are sorted into four ranks, lowest to highest:</p>
+    {{RANKS}}
+    <p>New arrivals start in Vetting. Filling in the Remnant Division intake form (the "paperwork") is the first step out of it. <b>/m → Status</b> shows your rank and your vetting checklist:</p>
+    {{VETTING}}
+    <h3>Check-ins</h3>
+    <p>Cognizants and above are expected to check in about every {{CHECKIN_HOURS}} hours. Press <b>/m → Checkin</b> to confirm you're fine. If your window runs out, staff get an alert and may send you a nudge by DM. Staff can give someone a different window.</p>
+
+    <h2 id="m">The /m menu</h2>
+    <p>The buttons come in colour-coded rows.</p>
+    <div class="panel">
+      <div class="hub-row">
+        <div class="cat">🟩 User</div>
+        <dl>
+          <dt>Checkin</dt><dd>Tell CCN you're fine. Resets your check-in window.</dd>
+          <dt>Status</dt><dd>Your rank and vetting checklist.</dd>
+          <dt>Tokens</dt><dd>Your balance, token fusions, the Rewards list, your referral stats and your custom roles. See <a href="#tokens">Tokens</a>.</dd>
+          <dt>Cyberware</dt><dd>Your installed chrome, the catalog, and the server roster. See <a href="#cyberware">Cyberware</a>.</dd>
+          <dt>Task</dt><dd>Make a to-do: pick who's in on it (or just you), give it a title, and CCN opens a private thread for it. The creator can raise its priority (up to CRITICAL, which pings everyone on it), set a one-off reminder from 15 minutes to 7 days, and mark it complete. Completing a task deletes its thread.</dd>
+        </dl>
+      </div>
+      <div class="hub-row">
+        <div class="cat">🟦 Tools</div>
+        <dl>
+          <dt>Convert</dt><dd>Convert audio or video. Attach the file as <code>/m</code>'s <code>file</code> option <i>before</i> pressing Convert, then pick a format: mp3, wav, ogg, flac, m4a, aac, mp4, webm, mov, mkv or gif. Up to 200 MB in, 25 MB out.</dd>
+          <dt>Random</dt><dd>Posts a random phrase or meme.</dd>
+          <dt>Dice</dt><dd>Roll 1 to 20 dice of d4, d6, d8, d10, d12, d20 or d100. Posted publicly with every die shown, so nobody has to take the total on faith.</dd>
+        </dl>
+      </div>
+      <div class="hub-row">
+        <div class="cat">⬛ Ciphers</div>
+        <dl>
+          <dt>Pigpen</dt><dd>Encrypt or decrypt Pigpen cipher. It's the same cipher used when staff encrypt a channel's transcript, so this is how you read those.</dd>
+          <dt>Binary</dt><dd>Text to binary and back. Emoji survive the trip.</dd>
+          <dt>Cursed Text</dt><dd>Zalgo text in three strengths: Mild, Cursed or Unhinged.</dd>
+        </dl>
+      </div>
+      <div class="hub-row">
+        <div class="cat">🟥 Oracle</div>
+        <dl>
+          <dt>Tarot: HEXCODE / Tarot: AUDIT</dt><dd>A three-card reading from one of two decks. Pick a spread (Past / Present / Future, Situation / Obstacle / Advice, or Mind / Body / Soul) and an optional question. You get each card's meaning in plain English. Browse every card in the <a href="{{ROOT}}library/tarot.html">tarot library</a>.</dd>
+          <dt>Bible Verse</dt><dd>A random well-known verse from the World English Bible. All of them are in the <a href="{{ROOT}}library/verses.html">verse index</a>.</dd>
+          <dt>Revelation</dt><dd>Tarot and scripture together: one card (Hint) or three (Full), each from a random deck, plus a verse.</dd>
+        </dl>
+      </div>
+      <div class="hub-row">
+        <div class="cat">⬛ Extras</div>
+        <dl>
+          <dt>Quests</dt><dd>The quest board, privately. See <a href="#quests">Quests &amp; bounties</a>.</dd>
+          <dt>SCP Lookup</dt><dd>Type an SCP number (<code>173</code>, <code>SCP-049</code>, <code>3000-EX</code>…) to get its object class, nickname and link from the SCP Wiki.</dd>
+          <dt>Random Paper</dt><dd>A random research paper, from any topic or from the Mind &amp; Body pool. Browse them all in the <a href="{{ROOT}}library/papers.html">paper archive</a>.</dd>
+          <dt>Report a Bug/Issue</dt><dd>Something broken? Describe it and it goes straight to staff.</dd>
+        </dl>
+      </div>
+    </div>
+
+    <h2 id="tokens">Tokens</h2>
+    <p>Tokens are the server's currency. You earn them from <a href="#orders">orders</a>, <a href="#quests">quests</a>, <a href="#quests">bounties</a> and <a href="#referrals">referrals</a>, and spend them on <a href="#rewards">rewards</a>. There are seven kinds in three tiers:</p>
+    {{TOKENS}}
+    <h3>Fusion</h3>
+    <p>Combine lower tokens into higher ones from <b>/m → Tokens</b>. A fusion button lights up when you can afford it.</p>
+    {{FUSIONS}}
+    <p class="small muted">Every Full Spectrum route costs one of each primary in the end, whichever way you build it. Tokens can't be traded between members yet.</p>
+
+    <h2 id="rewards">Rewards &amp; custom roles</h2>
+    <p><b>/m → Tokens → Rewards</b> lists everything you can buy. Pressing one shows its cost first. Nothing is spent until you press <b>Buy</b>.</p>
+    <h3>Custom roles</h3>
+    <p>Buy a role with your own name and colour (pick a swatch or type a hex code). It's shown separately in the member list and you can own more than one. Each extra role costs more than the last: {{CUSTOM_ROLE_COST}}. You can rename or recolour one later from <b>My role(s)</b> on the Tokens panel for {{EDIT_COST}}.</p>
+    <p>The rest of the rewards list is cyberware. See the <a href="#cyberware">catalog</a> for every piece and its price.</p>
+
+    <h2 id="quests">Quests &amp; bounties</h2>
+    <p>The <b>Quest Board</b> is a pinned message in its own channel, and <b>/m → Quests</b> shows the same board privately. It lists open quests grouped by rank, and open bounties.</p>
+    <h3>Taking a quest</h3>
+    <ul>
+      <li>Pick a quest to see its details, then press <b>➕ Add to quest list</b> to accept it. The board's own <b>Add to quest list</b> lets you take several at once.</li>
+      <li>Some quests are <b>tracked automatically</b>: vote in a poll, react to a message, post in a channel, spend time in voice, play a game, check in, or recruit someone. Just do it and you're paid.</li>
+      <li>Others need <b>proof</b>: press <b>Complete: submit proof</b> and staff review it. If it's denied you can submit again.</li>
+      <li>You can drop a quest any time before you've sent proof. <b>📜 My quest list</b> shows everything you've taken on.</li>
+      <li>Quests have ranks, and you need the matching member rank to take one:</li>
+    </ul>
+    {{QUEST_RANKS}}
+    <h3>Bounties</h3>
+    <p>Any member can post a bounty for someone else to do: set the reward, a title and description, and a deadline. The reward is taken from your balance and held until the bounty ends, so every bounty is guaranteed to pay. A hunter accepts it and sends proof, and you approve or deny it by DM. The first approved hunter is paid. If you cancel it or it expires, you get the reward back. You can have up to {{MAX_BOUNTIES}} open at once.</p>
+
+    <h2 id="orders">Orders</h2>
+    <p>Staff post <b>orders</b>: one server-wide task at a time, with a token reward and sometimes a deadline. They appear in the orders channel. Most complete themselves when you do the thing: vote in a poll, react to a message, reply or post an image in a channel, spend time in voice, play a game, check in, or recruit someone. Orders done outside Discord have an <b>I did it</b> button, and staff approve the claim. You're paid once per order and CCN DMs you when you are.</p>
+
+    <h2 id="referrals">Referrals</h2>
+    <p>Bring people in with your own invite link and CCN pays you as they settle in:</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Your recruit…</th><th>You earn</th></tr></thead>
+      <tbody>
+        <tr><td>Joins (account at least 7 days old)</td><td>2 random Tier I tokens</td></tr>
+        <tr><td>Reaches Cognizant</td><td>2 random Tier II tokens</td></tr>
+        <tr><td>Reaches Trusted Few</td><td>1 Tier III token</td></tr>
+      </tbody>
+    </table></div>
+    <p class="small muted">Each step pays once per recruit, and someone leaving and rejoining doesn't pay again. Your referral stats are on the Tokens panel. A live "recruit someone" order or quest pays on top.</p>
+
+    <h2 id="cyberware">Cyberware</h2>
+    <p>Roleplay chrome: no stats, no game effects, just your character's loadout. Buy pieces from <b>Tokens → Rewards</b> and see them in <b>/m → Cyberware</b>, along with the server roster of who's running what. Each body slot holds one piece, and how many you can install depends on your rank: {{CYBER_LIMITS}}.</p>
+    {{CYBERWARE}}
+
+    <h2 id="lfg">/lfg: looking for group</h2>
+    <ul>
+      <li><b>My Games</b>: tick the games you play.</li>
+      <li><b>Find Players</b>: pick a game to see everyone tagged with it.</li>
+      <li><b>Surprise Me</b>: picks one of your games at random when you can't decide.</li>
+    </ul>
+    <p>CCN also tags you automatically when Discord shows you playing a game it knows. Tags only get added this way, never removed. Games it currently recognises:</p>
+    {{GAMES}}
+    <p class="small muted">Playing something that isn't listed? Staff get a note the first time CCN sees it, so it may be added.</p>
+
+    <h2 id="ron">/ron: Ready or Not mission log</h2>
+    <p><b>📝 Log a Run</b>: pick the mission and your grade (A–F), then enter squad, time, roster and difficulty. <b>📊 View Runs</b> shows recent history, a leaderboard of the best grade and time per mission, or your own stats.</p>
+
+    <h2 id="apps">Right-click apps</h2>
+    <p>Right-click a message (long-press on mobile) → <b>Apps</b>:</p>
+    <ul>
+      <li><b>Quote</b>: posts the message to the quotes channel with its author, a link back, and its first image.</li>
+      <li><b>Steal Emojis/Stickers/GIFs</b>: sends you every custom emoji, sticker and GIF in the message (and its reactions) as files you can save. <code>/steal-emoji</code> does the same from pasted emoji or a message link.</li>
+    </ul>
+
+    <h2 id="staff">Reaching staff</h2>
+    <p><b>DM CCN.</b> Anything you send the bot in DMs goes to staff, and their replies come back to you as DMs from CCN. Images and reactions come through in both directions.</p>
+    <p>For bugs, use <b>/m → Report a Bug/Issue</b>. Trusted Few and Council run things through a separate staff menu, <code>/a</code>: check-ins, ranks, orders, quests and moderation.</p>
+  </article>
+</div>

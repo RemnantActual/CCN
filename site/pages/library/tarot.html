@@ -1,0 +1,42 @@
+<!-- title: Tarot decks -->
+<!-- description: Every card in CCN's two tarot decks, HEXCODE and THE AUDIT, with upright and reversed meanings. -->
+<p class="eyebrow">Library · Oracle</p>
+<h1>Tarot decks</h1>
+<p class="lede">The two decks behind <b>/m → Tarot</b> and <b>Revelation</b>. <b>HEXCODE</b> uses the traditional Rider-Waite-Smith names and meanings. <b>THE AUDIT</b> renames every card and its suits (Signal, Soul, Mind, Body), with the traditional name shown underneath.</p>
+
+<div class="panel bracket" style="margin-top:28px">
+  <p class="eyebrow" style="margin-bottom:6px">Draw three</p>
+  <p class="small muted" style="margin:0">Same as the bot: three different cards from the deck selected below, each upright or reversed 50/50.</p>
+  <div class="toolbar" style="margin-bottom:0">
+    <select id="spread" aria-label="Spread">
+      <option value="PAST|PRESENT|FUTURE">Past / Present / Future</option>
+      <option value="SITUATION|OBSTACLE|ADVICE">Situation / Obstacle / Advice</option>
+      <option value="MIND|BODY|SOUL">Mind / Body / Soul</option>
+    </select>
+    <button class="btn solid" id="draw" type="button">Draw</button>
+  </div>
+  <div class="spread" id="spread-out" aria-live="polite"></div>
+</div>
+
+<div class="toolbar">
+  <div class="seg" role="group" aria-label="Deck">
+    <button type="button" data-deck="hexcode" aria-pressed="true">HEXCODE</button>
+    <button type="button" data-deck="audit" aria-pressed="false">THE AUDIT</button>
+  </div>
+  <select id="arcana" aria-label="Filter">
+    <option value="">All cards</option>
+    <option value="major">Major arcana</option>
+  </select>
+  <input type="search" id="q" placeholder="Search names and meanings" aria-label="Search cards">
+  <span class="count" id="count"></span>
+</div>
+<div class="cards" id="grid"></div>
+
+<dialog id="dlg">
+  <button class="dlg-close" type="button" aria-label="Close" data-close>×</button>
+  <div class="dlg" id="dlg-body"></div>
+</dialog>
+
+<script>window.TAROT = {{TAROT_JSON}};</script>
+<script src="{{ROOT}}assets/library.js"></script>
+<script>Library.tarot("{{ROOT}}");</script>

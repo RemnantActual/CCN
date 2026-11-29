@@ -1,0 +1,22 @@
+<!-- title: Paper archive -->
+<!-- description: The research papers CCN's Random Paper tool draws from, collected by Papers We Love. -->
+<p class="eyebrow">Library · Extras</p>
+<h1>Paper archive</h1>
+<p class="lede">The papers behind <b>/m → Random Paper</b>, collected by <a href="https://github.com/papers-we-love/papers-we-love">Papers We Love</a>. Computer science mostly, with some brain, body and mind.</p>
+
+<div class="panel bracket" style="margin-top:28px">
+  <p class="eyebrow" style="margin-bottom:8px">Random pick</p>
+  <p class="featured" id="featured" aria-live="polite"></p>
+  <button class="btn" id="another" type="button">Another paper</button>
+</div>
+
+<div class="toolbar">
+  <select id="topic" aria-label="Topic"><option value="">All topics</option></select>
+  <input type="search" id="q" placeholder="Search titles" aria-label="Search papers">
+  <span class="count" id="count"></span>
+</div>
+<ul class="list" id="list"></ul>
+
+<script>window.PAPERS = {{PAPERS_JSON}};</script>
+<script src="{{ROOT}}assets/library.js"></script>
+<script>Library.papers();</script>
