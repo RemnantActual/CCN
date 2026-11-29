@@ -1,7 +1,8 @@
 # CCN
 
-Discord bot for the CLASSIFIED community: Compulsion Canary Network (CCN) check-ins,
-tier/vetting management, and real-world meetup scheduling.
+Compulsion Canary Network: the Discord bot for **Outer Heaven [Remnant Division]**. Check-ins,
+tier/vetting management, meetups, a token economy with orders, quests and bounties,
+referrals, custom roles, cyberware, and a pile of everyday tools.
 
 ## Setup
 
@@ -9,25 +10,27 @@ tier/vetting management, and real-world meetup scheduling.
    - Go to the [Discord Developer Portal](https://discord.com/developers/applications), create an application, add a Bot user, and copy the **bot token**.
    - Copy the application's **Client ID** and your server's **Guild ID** (enable Developer Mode in Discord to right-click-copy the server ID).
    - Under the bot's settings, enable the **Server Members Intent** (required to read roles for tier checks), the **Message Content Intent** (required for the DM-relay/modmail feature below), and the **Presence Intent** (required for `/lfg`'s auto-tagging — see below).
-   - Invite the bot to your server with the `bot` and `applications.commands` scopes and at least: Send Messages, Embed Links, Manage Roles (for the Rank action in `/a`), Read Message History, Create Private Threads, Create Public Threads (Private for Task in `/m`, Public for `/games`), Send Messages in Threads, Manage Messages (for the Purge Channel action in `/a`).
-   - Make sure the bot's role is positioned **above** all four tier roles in your server's role list, or Rank won't be able to assign/remove them.
+   - The bot also uses the non-privileged Guild Voice States (voice-time orders/quests), Guild Message Polls (poll-vote orders/quests) and Guild Invites (referrals) intents; nothing to toggle for those.
+   - Invite the bot to your server with the `bot` and `applications.commands` scopes and at least: Send Messages, Embed Links, Attach Files, Read Message History, Create Private Threads (Task in `/m`, the DM-relay threads), Send Messages in Threads, Manage Roles (Rank, reward roles, custom roles, divider roles), Manage Messages (Purge Channel and Encryption in `/a`), and Manage Server (referrals need it to read invite use counts).
+   - Make sure the bot's role is positioned **above** all four tier roles, every reward role, and every divider role in your server's role list, or it won't be able to assign/remove them.
+   - In the Developer Portal's Installation settings, enable **User Install** as well as Guild Install if you want `/m` usable in DMs and other servers (see below).
 
 2. **Install dependencies** (already done if you ran this from the project setup):
    ```bash
    npm install
    ```
 
-3. **Configure environment** — copy `.env.example` to `.env` and fill in your values:
-   ```bash
-   cp .env.example .env
-   ```
+3. **Configure environment** — create a `.env` file in the project root (it's gitignored) with your values:
    ```
    DISCORD_TOKEN=your-bot-token
    CLIENT_ID=your-application-client-id
    GUILD_ID=your-server-id
    DB_PATH=./data/ccn.sqlite
    PURGE_ALL_CHANNELS_PHRASE=some-random-string-only-council-knows
+   # Optional: the Python that has maigret installed, if it isn't the `python` on pm2's PATH
+   MAIGRET_PYTHON=
    ```
+   `GUILD_ID` is the home server: guild-scoped commands register there, and home-only tools (Task, Tokens, Cyberware, Quests) only appear in `/m` when it's run there.
    `PURGE_ALL_CHANNELS_PHRASE` gates the "all channels" scope of Purge Channel (see below) — anyone who knows it and holds Council can wipe every text channel in the server, so treat it like a secret and hand it out sparingly. It's optional in the sense that the bot runs fine without it, but leaving it unset **disables** the all-channels purge outright (fails closed) rather than leaving it reachable with no gate.
 
 4. **Configure roles/channels** — edit `config.json` and replace every `REPLACE_WITH_*` placeholder with the real Discord role/channel IDs:
@@ -39,9 +42,15 @@ tier/vetting management, and real-world meetup scheduling.
    - `channels.checkins` — a private channel (as private as `adminAlerts`: check-ins carry members' mental/spiritual/physical notes) where submitted check-ins are posted; falls back to `adminAlerts` if unset
    - `channels.questBoard` — where the live Quest Board message lives (best as a read-only channel so the board stays on top)
    - `channels.announcements` — where new YouTube uploads from `/a` → YouTube Uploads are announced
+   - `channels.gameAlerts` — where unrecognized "Playing X" games are reported (falls back to `adminAlerts`)
    - `quests.ranks` — the minimum tier for each quest rank (S/A/B/C/D), and `quests.maxOpenBountiesPerMember`
    - `tokens.emojis` — the seven token emojis (`name` + `id`), already filled in for the server's `:RedToken:` … `:FullSpectrumToken:`
-   - `rewards` — the rewards list for `/m` → Tokens → Rewards (empty by default; see **Tokens & Orders** below for the shape)
+   - `rewards` — the rewards list for `/m` → Tokens → Rewards (see **Tokens & Orders** below for the shape)
+   - `customRoles` — `dividerRoleId` / `floorRoleId` (the "Custom Roles" and "Special Roles" divider roles that custom roles are kept between) and `editCost` (default 1 Full Spectrum); see **Custom Roles** below
+   - `dividerRoles` — divider roles every new member is given on join (category separators in the member list)
+   - `cyberware` — `maxInstalls`, `maxInstallsByTier` and the `catalog`; see **Cyberware** below
+   - `vettingChecklist` — the checklist items `/a` → Vetting and `/m` → Status show
+   - `gameTags` / `gameTagAliases` — the games `/lfg` knows, and alternate names Discord's presence may report for them
    - `channels.declassified` / `secret` / `topSecret` are no longer read by any command (they were case-file routing channels; case files have been removed) — leave them or delete them from `config.json`, either is fine
    - `ccn.checkInIntervalHours` — server-wide default for how often agents are expected to check in (default 24h). Trusted Few+ can override this per agent at runtime with Checkins → Set interval (in `/a`), no restart required — see below.
    - `ccn.sweepCronExpression` — how often the bot checks for missed check-ins (default hourly: `0 * * * *`)
@@ -50,11 +59,12 @@ tier/vetting management, and real-world meetup scheduling.
    ```bash
    npm run deploy-commands
    ```
-   Registers guild-scoped commands (instant) plus any command exporting `global: true` (currently **Quote**, **Steal Emojis/Stickers/GIFs** and `/steal-emoji`) via Discord's global endpoint, which can take up to an hour to propagate to every client after a deploy.
-
+   Registers guild-scoped commands (instant) plus any command exporting `global: true` (currently `/m`, **Quote**, **Steal Emojis/Stickers/GIFs** and `/steal-emoji`) via Discord's global endpoint, which can take up to an hour to propagate to every client after a deploy.
 6. **Run the bot**
    - For local testing: `npm start`
    - For a persistent process that survives crashes: `npm run pm2:start`
+
+7. **Run the tests** (optional): `npm test` runs the `node:test` suites in `test/`.
 
 ## Moving to another machine (USB transfer)
 
@@ -101,32 +111,42 @@ Most commands are grouped into two button-driven hubs rather than being separate
 slash commands — pick a hub, click a button for the action you want, and any
 further input (who, what, etc.) is collected via Discord's own select menus and
 modals on that same message. Both hub launcher messages are ephemeral, so the
-buttons are only visible/clickable to whoever ran the command.
+buttons are only visible/clickable to whoever ran the command. Each hub lays its
+buttons out one colour-coded row per category, with a **Back to menu** button on
+every flow.
 
-**`/m`** — everyday commands, open to all agents:
+**`/m`** — everyday commands, open to all agents. Registered globally and
+user-installable, so it also works in DMs, group DMs and other servers; outside the
+home server the home-only tools (Task, Tokens, Cyberware, Quests) are hidden.
+- 🟩 **User:** Checkin, Status, Tokens, Cyberware, Task
+- 🟦 **Tools:** Convert, Random, Dice
+- ⬛ **Ciphers:** Pigpen, Binary, Cursed Text
+- 🟥 **Oracle:** Tarot: HEXCODE, Tarot: AUDIT, Bible Verse, Revelation
+- ⬛ **Extras:** Quests, SCP Lookup, Random Paper, Report a Bug/Issue
+
+In detail:
 - **Checkin** — confirm you're fine (CCN)
 - **Convert** — convert an uploaded audio/video file to a different format via `ffmpeg` (bundled through `ffmpeg-static`, no system install needed — see `src/lib/convert.js`). Attach the file as `/m`'s optional `file` option *before* picking Convert (Discord modals can't take file uploads, so it has to come in at the top level); then pick the target format from a dropdown. Supported: `mp3`, `wav`, `ogg`, `flac`, `m4a`, `aac`, `mp4`, `webm`, `mov`, `mkv`, `gif`. Input capped at 200MB, output at 25MB (Discord's default upload limit). Posted publicly, same as the original standalone command.
-- **Timestamp** — pick month/hour/minute/timezone from dropdowns, then a modal for day (and optionally year, defaults to this year); get back all 7 Discord timestamp styles, copy-pasteable.
 - **Random** — posts a random entry from a premade pool (`src/lib/phrases.js`) — text phrases or meme images (from `assets/memes/`). Posted publicly, same as the original.
 - **Random Paper** (see `src/lib/hubs/menu/paper.js`) — pick a pool, then posts a random paper (title link + topic) publicly, same as Random. **Any Topic** draws from all of [Papers We Love](https://github.com/papers-we-love/papers-we-love); **Mind & Body** draws from its affective computing, brain-computer interface, biocomputing and computational creativity papers plus Turing's "Computing Machinery and Intelligence", plus 15 hand-picked free-to-read papers it doesn't carry (philosophy of mind, consciousness science, meditation research, body & emotion) hardcoded in `paper.js`. The list is a static snapshot in `src/lib/papers.json` (336 papers across 72 topics), not a live fetch.
 - **Status** — your current tier + vetting checklist. Trusted Few+ additionally get a user-select to view another agent's status instead.
 - **Task** — set up a to-do open to any agent (see `src/lib/hubs/menu/task.js`): pick other participants (multi-select, or an explicit "Just me" button for a solo task), then a modal for a title and optional description. Creates a **private** thread under whichever channel the command was run in, adds the creator plus every selected participant, and posts a summary embed with buttons for **Notice / Alert / High-Priority Alert / CRITICAL / Mark Complete / Set Reminder**. Only the task's creator or a Council member can change its priority, mark it complete, or set/cancel its reminder — everyone else gets an ephemeral rejection. Escalating to High-Priority Alert or CRITICAL also posts an `@mention`-everyone line in the thread; Notice/Alert just update the embed quietly. **Set Reminder** is entirely optional: pick a duration from a dropdown (15 minutes up to 7 days) and, once it fires, everyone on the task gets pinged in-thread — it's a one-shot (picking a new duration replaces the old one, and there's a Cancel option once one's set), delivered by a per-minute cron sweep (`runTaskReminderSweep` in `src/lib/scheduler.js`) reading a DB-persisted `reminder_at` column, so it survives a bot restart between being set and firing. **Marking complete deletes the thread** (after an explicit confirm/cancel step, since that's irreversible) and removes the task's database row; a `threadDelete` listener also cleans up the row if the thread is ever deleted manually instead. The buttons on the summary message work for as long as the task exists — they encode the task's own id rather than relying on the short-lived state used during creation, so they're still fully functional whether clicked a minute or a month after the task was made.
-- **Reminder** (see `src/lib/hubs/menu/reminder.js`) — a personal self-reminder DM, distinct from Task's shared-thread one. Same duration dropdown as Task's Set Reminder (15 minutes up to 7 days), then a modal for an optional note. Delivered by a per-minute cron sweep (`runPersonalReminderSweep` in `src/lib/scheduler.js`) reading a DB-persisted `personal_reminders` table, same DB-persisted-deadline reasoning as Task's reminder — survives a bot restart between being set and firing. One-shot: unlike Task's reminder (which clears a column but keeps the task), the row is fully deleted the moment it fires — there's no entity left behind and no history kept. No view/cancel-your-reminders screen — you can have as many pending reminders as you want at once.
 - **Report a Bug/Issue** (see `src/lib/hubs/menu/bugReport.js`) — a modal for a short summary and optional details, posted as an attributed embed to the admin alerts channel. No database record and no status tracking — a fire-and-forget notification, same shape as Poke's "later"/"never" responses.
 - **Dice** (see `src/lib/hubs/menu/dice.js`; formerly the standalone `/dice` command) — pick how many dice (1–20) from a dropdown, then a die type (d4/d6/d8/d10/d12/d20/d100). Posted **publicly**: each individual roll is shown alongside the total (e.g. `rolled 3d6: [4, 1, 6] **11**`), not just the total, so a roll can't be taken on faith.
+- **Pigpen** (see `src/lib/hubs/menu/pigpen.js`, cipher in `src/lib/pigpen.js`) — **Encrypt** or **Decrypt** via a modal: turns text into Pigpen cipher glyphs and back. The same cipher `/a` → Encryption uses for its transcripts. Ephemeral.
 - **Binary** (see `src/lib/hubs/menu/binary.js`) — **Text → Binary** or **Binary → Text** via a modal. Text is encoded as UTF-8, one space-separated 8-bit group per byte, so emoji round-trip too; decoding accepts groups with or without spaces and rejects anything that isn't whole bytes of 0s and 1s. Results too long for one message come back as a `.txt` file. Ephemeral.
 - **Cursed Text** (see `src/lib/hubs/menu/cursedText.js`) — Zalgo text like lingojam.com/CursedText: pick **Mild**, **Cursed** or **Unhinged**, type up to 300 characters, and get it back covered in random Unicode combining marks. Returned as plain text (not a code block) so it copies cleanly. If the result would pass Discord's 2000-character cap, the intensity is scaled down until it fits. Ephemeral.
 - **Tarot: HEXCODE** / **Tarot: AUDIT** (see `src/lib/hubs/menu/tarot.js`, draw logic in `src/lib/tarot.js`, deck data in `src/lib/tarotDecks.json`) — two buttons, one per deck: **HEXCODE** is a traditional tarot (Rider-Waite-Smith names and meanings); **THE AUDIT** is the World's Record deck, shown with the traditional name in brackets. Pick a spread (Past / Present / Future, Situation / Obstacle / Advice, or Mind / Body / Soul), then a modal takes an optional question (leave blank for an open reading). Draws three distinct cards from the full 78, each independently upright or reversed 50/50, via `crypto.randomInt` rather than `Math.random`. **Ephemeral** by default (only you see your reading; run `/m public:True` to post it): an embed written for people who don't know tarot: each card gets a plain sentence for its position (e.g. "Right now: this card landed upside down, which points to **instability**."), the footer explains ▲ right side up / ▼ upside down, and a short plain-English "Reading" line covers patterns (multiple Majors, a repeated suit and what it's about, how many landed upside down), and the three card images attached. Images live in `assets/tarot/<deck>/NN.jpg` with a pre-rotated `NN_r.jpg` for reversed draws, so no image library is needed.
 - **Bible Verse** (see `src/lib/hubs/menu/verse.js`) — a random well-known verse, World English Bible (public domain). The 150 references are hand-picked; their text in `src/lib/verses.json` was pulled verbatim from [bible-api.com](https://bible-api.com) once, not typed by hand, so no live fetch at click time. **Ephemeral** by default (replaces the `/m` launcher, only you see it); `/m public:True` posts it to the channel.
 - **Revelation** (see `src/lib/hubs/menu/revelation.js`) — mixes Tarot and Bible Verse. Pick a depth: **Hint** (1 card) or **Full** (3 cards, Past / Present / Future, with the same plain-English "Reading" notes as Tarot). Each card comes from its own randomly chosen deck (HEXCODE or THE AUDIT, labelled per card; never the same traditional card twice in one reading; upright/reversed 50/50, images attached), plus a random verse from `src/lib/verses.json`. **Ephemeral** by default; `/m public:True` posts it.
+- **SCP Lookup** (see `src/lib/hubs/menu/scp.js`) — a modal for an SCP number (`173`, `SCP-049`, `3000-EX`, `173-J`…), then a live lookup on the SCP Wiki: object class, nickname, a link and whatever else the page yields. Scraped at click time (Wikidot has no content API), so it's best-effort: missing pieces are left off the embed rather than failing the lookup. Posted publicly, same as Random.
 - `/help` — list commands available to you
 
-- **Tokens** (home server only, see `src/lib/hubs/menu/tokens.js`) — your token balance by tier, plus a button for each fusion (lit up only when you can afford it) and a **Rewards** list to redeem from. Respects `/m public:True` (posts the panel for everyone to see); either way only you can press its buttons — anyone else gets a short ephemeral refusal. See **Tokens & Orders** below.
+- **Tokens** (home server only, see `src/lib/hubs/menu/tokens.js`) — your token balance by tier and your referral stats (see **Referrals** below), plus a button for each fusion (lit up only when you can afford it), a **Rewards** list to redeem from, and **My role(s)** once you own a custom role. Respects `/m public:True` (posts the panel for everyone to see); either way only you can press its buttons — anyone else gets a short ephemeral refusal. See **Tokens & Orders** below.
 
-**`/games`** (see `src/commands/games.js` and `src/lib/hubs/games/`) — an ephemeral menu of currently-playable games, open to everyone, structurally a peer to `/m`/`/a` rather than an action inside either. v1 ships one game:
-  - **Fill in the Blank** — a Cards Against Humanity-style prompt game. Picking it from `/games` makes you the host and creates a **public** thread (unlike Task's private ones — this one's meant to be watched) with Join/Leave/Cancel buttons; once 3+ players have joined, the host gets a Start button (no auto-timeout). Each round the bot posts a random prompt with a blank (`src/lib/blackCards.js`, expand that list freely); every player privately submits an answer — either typing their own (a modal) or, once the permanent card bank has entries, picking one of 5 randomly-offered classics instead as a one-click alternative. Once everyone's submitted (or the 90s timer runs out), answers are revealed anonymously and everyone votes for their favorite (can't vote for your own); once everyone's voted (or the 60s timer runs out), the most-voted answer(s) score a point — ties share it, no runoff — and the next round starts immediately. First to 7 points wins (co-champions on a tie). Each phase transition deletes the message it's leaving behind before posting the next one — the live "N/total submitted" and anonymized voting-list messages don't stick around — so by the end the thread only shows what's actually worth reading back: each round's reveal (winner, vote counts) and the final scoreboard. A round decided without a real vote (nobody submitted, or exactly one player did) gets a short result note instead of a reveal, which is kept the same way. Ending a game (host/Council Cancel, or reaching the target score) clears out whatever live message was still up too, so nothing half-finished is left dangling. **⭐ Save a submission** on any reveal (Trusted Few+) archives that answer into the permanent card bank for future rounds to offer — this is the one durable, ever-growing piece of content the game produces. The host (or Council) can End Game at any point via a confirm step. When a game ends — normally or cancelled — its thread is **archived and locked, not deleted**, and its database rows are kept, since the whole point is the spectator record; a `threadDelete` listener marks the row cancelled (not deleted) if the thread is ever removed manually instead. Both the submit-phase and vote-phase timers are enforced by a 15-second cron sweep (`runGameRoundSweep` in `src/lib/scheduler.js`) reading a DB-persisted `phase_deadline_at` column, same reasoning as Task's reminder sweep — survives a bot restart mid-round without losing track, and every round-advance path (a live click completing the round early, or the sweep timing it out) is guarded by an atomic status-flip so the two can never double-advance the same round.
+**`/ron`** (see `src/commands/ron.js`) — a Ready or Not mission log, open to everyone, ephemeral. **📝 Log a Run**: pick the mission (the 18 base-game missions plus Custom/Other), then the grade (A–F), then a modal for squad, time (`M:SS`), roster and difficulty/modifiers; the logged run comes back as an embed. **📊 View Runs**: **🕒 Recent History** (last 10 runs), **🏆 Leaderboard** (best grade, then best time, per mission), or **👤 My Stats**. Runs are stored in `ron_runs`.
 
-**`/lfg`** (see `src/commands/lfg.js` and `src/lib/hubs/lfg/gameTags.js`) — an ephemeral "looking for group" menu, open to everyone, unrelated to `/games`' card game despite the similar name. Two buttons:
+**`/lfg`** (see `src/commands/lfg.js` and `src/lib/hubs/lfg/gameTags.js`) — an ephemeral "looking for group" menu, open to everyone. Three buttons:
   - **My Games** — a multi-select of every game in `config.json`'s `gameTags` list, pre-checked with whatever you're currently tagged with; submitting replaces your tag list wholesale with the new selection (`users.game_tags`, a JSON array of the tag strings themselves — unlike `vetting_checklist`, which stores indices, this stores strings so a future edit to `gameTags` can never silently corrupt someone's existing tags).
   - **Find Players** — a single-select of the same list; picking one replies with every agent currently tagged with that game, or a note that nobody's tagged it yet.
   - **Surprise Me** — picks one of your own tagged games at random ("can't decide what to play" button). A note to pick My Games first if you have none tagged.
@@ -136,7 +156,13 @@ buttons are only visible/clickable to whoever ran the command.
 
 **Steal Emojis/Stickers/GIFs** (see `src/commands/stealMessage.js`, logic in `src/lib/steal.js`) — right-click any message → Apps → **Steal Emojis/Stickers/GIFs**. Open to everyone. Replies ephemerally with downloadable files for every custom emoji in the text *and* its reactions, every sticker (PNG/APNG → `.png`, GIF → `.gif`, Lottie → `.json`), every uploaded `.gif`, and every GIF embed (Tenor/Giphy links are rewritten to the real `.gif`; anything else falls back to the embed's `.mp4`). Capped at 10 files (Discord's attachment limit); if the upload fails, it replies with plain links instead. `/steal-emoji` does the same from pasted emoji and/or a `message_link` (the link only works for channels the invoker can read). Both registered **globally**.
 
-**`/a`** — admin actions, Trusted Few+ (button list is filtered to what the invoker's tier actually allows; every action also re-checks the invoker's live tier server-side at the point of use, not just when building the button list):
+**`/a`** — admin actions, Trusted Few+ (button list is filtered to what the invoker's tier actually allows, and a category left empty is dropped; every action also re-checks the invoker's live tier server-side at the point of use, not just when building the button list):
+- 🟦 **Users:** Checkins, Rank, Vetting, Meetup, Game Tags
+- 🟩 **Economy:** Tokens, Cyberware, Order, Quests (see the sections below)
+- ⬛ **Comms** (Council only): Council Contact, Echo, Announcement, OSINT: Username, YouTube Uploads
+- 🟥 **Moderation:** Warn, Purge DMs (Council), Purge Channel (Council), Enable/Disable Encryption
+
+In detail:
 - **Checkins** — one button for everything check-in related. Pick an agent to see their check-in history and window, with **Set interval** and **👉 Poke** buttons under it, or press the button for the full overview. The overview lists every check-in-eligible agent (overdue first) and adds a **👉 Poke** button for each overdue agent (capped at 20, Discord's row/button limit — a note says so if there were more), reusing the same DM-sending logic as the missed-checkin alert's poke button: one click sends the reminder, then that button alone turns into a disabled green **✅ Poked** (or a disabled red failure note if their DMs are closed) — every other agent's button is untouched. A **Done** button at the bottom closes the overview out.
   - **Set interval** — a modal with one field (blank = view current, `clear` = reset to server default, a number 1–8760 = set a custom window in hours).
   - **👉 Poke** — a modal for an optional custom note. DMs them a reminder to run `/m` → Checkin.
@@ -161,7 +187,7 @@ Every admin-only command re-checks the invoker's live Discord roles in code (`sr
 
 ## Cyberware
 
-RP-only: no stats, tokens or game effects. **`/m` → Cyberware** (home server only, `src/lib/hubs/menu/cyberware.js`) shows your chrome and the catalog. Chrome is bought through **Tokens → Rewards**, which applies it immediately and posts a note to `adminAlerts`, or applied by an admin. **Server roster** lists everyone's chrome. `/m public:True` posts your loadout. One piece per slot (primary key on `cyberware_installs`) and `cyberware.maxInstalls` pieces total.
+RP-only: no stats, tokens or game effects. **`/m` → Cyberware** (home server only, `src/lib/hubs/menu/cyberware.js`) shows your chrome and the catalog. Chrome is bought through **Tokens → Rewards**, which applies it immediately and posts a note to `adminAlerts`, or applied by an admin. **Server roster** lists everyone's chrome. `/m public:True` posts your loadout. One piece per slot (primary key on `cyberware_installs`), and a total cap that scales with tier: `cyberware.maxInstalls` is the base, `cyberware.maxInstallsByTier` raises it (currently 3, Cognizants 4, Trusted Few 5).
 
 **`/a` → Cyberware** (Trusted Few+, `src/lib/hubs/admin/cyberware.js`) — pick a member, view their chrome, apply a catalog piece for free, or remove a piece (confirms first). Applied chrome still follows the slot and install limits.
 
@@ -173,9 +199,24 @@ Seven token types per member (`src/lib/tokens.js`): Tier I **Red / Green / Blue*
 
 **`/a` → Tokens** (Trusted Few+, `src/lib/hubs/admin/tokens.js`) — buttons only: pick a member → pick a token → set an amount with `−5 −1 [n] +1 +5` → **Grant** or **Remove** (both disabled at 0). Remove is capped at the member's balance and says so. After each change you're back on the token menu for the same member. Every change is posted to `channels.tokenLog` (admin, member, token, amount, new balance).
 
-**`/a` → Order** (Trusted Few+, `src/lib/hubs/admin/order.js`, engine in `src/lib/orders/`) — one active order at a time (enforced by a unique index, not just the UI). With none active: pick a type (**Vote on a poll**, **React to a message** — paste a message link; **Reply in a thread/channel**, **Join voice for X minutes** — pick the channel, then 5–60 minutes), build the reward (any mix of tokens), pick a deadline (none, 1h, 6h, 24h, 3d, 7d), preview, and post to `channels.orders`. While one is active the button reads **Order (active)** and opens a panel to view completers, **End** it, or **Cancel** it (both confirm first). Completion is detected automatically (poll vote, any reaction on the message, any message in the channel, cumulative voice minutes counted by a per-minute sweep); any non-bot member can complete it, is paid at most once per order, and gets a best-effort DM. When an order ends, is cancelled, or passes its deadline, a summary of who completed it is posted and the announcement is marked closed. Cancelling doesn't take back tokens already paid. New order types are one file in `src/lib/orders/types/` plus a line in its `index.js`.
+**`/a` → Order** (Trusted Few+, `src/lib/hubs/admin/order.js`, engine in `src/lib/orders/`) — one active order at a time (enforced by a unique index, not just the UI). With none active: pick a type — **Vote on a poll** or **React to a message** (paste a message link); **Reply in a thread/channel** or **Post an image** (pick the channel; the bot joins a thread so every message counts); **Join voice for X minutes** (pick the channel, then 5–60 minutes); **Play a game** (pick from `gameTags`, detected from presence); **Check in**; **Recruit someone** (a referral join, paid on top of the referral tokens); or **Manual (done outside Discord)** — then build the reward (any mix of tokens), pick a deadline (none, 1h, 6h, 24h, 3d, 7d), preview, and post to `channels.orders`. While one is active the button reads **Order (active)** and opens a panel to view completers, **End** it, or **Cancel** it (both confirm first). Completion is detected automatically (poll vote, any reaction on the message, any message or image in the channel, cumulative voice minutes counted by a per-minute sweep, presence, check-in, referral). **Manual** orders instead get an **I did it** button on the announcement: the member adds an optional note and the claim lands in `adminAlerts` with Approve/Deny (`src/lib/orders/claims.js`); a claim made while the order was live can still be approved after it closes. Either way, any non-bot member can complete it, is paid at most once per order, and gets a best-effort DM. When an order ends, is cancelled, or passes its deadline, a summary of who completed it is posted and the announcement is marked closed. Cancelling doesn't take back tokens already paid. New order types are one file in `src/lib/orders/types/` plus a line in its `index.js`.
 
-**Rewards** — pressing one opens a preview with its details and cost, and nothing is spent until **Buy** (**Cancel** returns to the list). `rewards` in `config.json`, each `{ "id": "vip", "name": "VIP role", "cost": { "spectrum": 1 }, "grants": { "role": "<role id>" } }` (or `"grants": { "manual": "what an admin hands over" }`, which posts the redemption to `adminAlerts` for someone to fulfil, or `"grants": { "cyberware": "oracle" }`, which installs that catalog piece). `id` must not contain `:`. Redeeming spends the tokens first, then grants; if the role can't be given (e.g. the bot's role is below it), the tokens are refunded. The list ships with one reward per cyberware piece, shown 15 to a page. A chrome reward checks the slot and install limit before spending anything.
+**Rewards** — pressing one opens a preview with its details and cost, and nothing is spent until **Buy** (**Cancel** returns to the list). `rewards` in `config.json`, each `{ "id": "vip", "name": "VIP role", "cost": { "spectrum": 1 }, "grants": { "role": "<role id>" } }` (or `"grants": { "manual": "what an admin hands over" }`, which posts the redemption to `adminAlerts` for someone to fulfil, or `"grants": { "cyberware": "oracle" }`, which installs that catalog piece, or `"grants": { "customRole": true }`, see **Custom Roles**). `id` must not contain `:`. Redeeming spends the tokens first, then grants; if the role can't be given (e.g. the bot's role is below it), the tokens are refunded. The list ships with a Custom role reward plus one reward per cyberware piece, shown 15 to a page. A chrome reward checks the slot and install limit before spending anything.
+
+## Custom Roles
+
+Bought from **`/m` → Tokens → Rewards → Custom role** (`src/lib/customRoles.js`): a modal for the role's name and colour (a swatch or an exact hex), then the bot creates a hoisted role, gives it to you, and keeps it between the `customRoles.dividerRoleId` ("Custom Roles") and `customRoles.floorRoleId` ("Special Roles") dividers. A member can own any number; each one costs +1 of every token in the base cost per role already owned (3, 4, 5… Full Spectrum with the shipped config). **My role(s)** on the Tokens panel edits a role's name/colour for `customRoles.editCost` (1 Full Spectrum by default). If a role was deleted from the server, editing recreates it. Rows live in `custom_roles`.
+
+## Referrals & Divider Roles
+
+`src/lib/referrals.js`. Discord doesn't say which invite a member used, so the bot keeps a snapshot of every invite's use count and, on each join, re-fetches and sees which one went up (joins are processed one at a time). Anything ambiguous is recorded with an unknown inviter and never pays. The inviter earns, as random tokens of that tier:
+- **Join:** 2 Tier I tokens (only if the recruit's account is at least 7 days old)
+- **Recruit reaches Cognizant:** 2 Tier II tokens
+- **Recruit reaches Trusted Few:** 1 Tier III token
+
+Each milestone pays at most once per recruit, a rejoin never pays again, and promotions that happened while the bot was down are paid on startup. The inviter gets a DM and each payout is logged to `channels.tokenLog`. A live **Recruit someone** order or quest pays on top. Stats show on the `/m` Tokens panel. Needs the Guild Invites intent and **Manage Server**.
+
+Every new member is also given each role in `dividerRoles` on join, before the invite lookup, so the member-list category separators are always there.
 
 ## Quest Board & Bounties
 
@@ -196,22 +237,19 @@ Engine in `src/lib/quests/quests.js` (sync DB only), board and long-lived `qst:`
 ## Data
 
 All state lives in a single SQLite file (`data/ccn.sqlite` by default, gitignored).
-Tables: `users`, `checkins`, `meetups`, `missed_checkin_alerts`, `dm_threads`, `dm_relay_messages`, `tasks`, `games`, `game_submissions`, `game_cards`, `warnings`, `personal_reminders`, `unmatched_game_activities`, `token_balances`, `token_ledger`, `orders`, `order_completions`, `order_voice_progress`, `reward_redemptions`, `cyberware_installs`, `quests`, `quest_claims`, `quest_voice_progress`, `quest_board`, `youtube_channels`, `youtube_seen`.
+Tables: `users`, `checkins`, `meetups`, `missed_checkin_alerts`, `poke_dms`, `dm_threads`, `dm_relay_messages`, `tasks`, `warnings`, `personal_reminders`, `unmatched_game_activities`, `encryption_sessions`, `token_balances`, `token_ledger`, `orders`, `order_completions`, `order_claims`, `order_voice_progress`, `reward_redemptions`, `custom_roles`, `referrals`, `cyberware_installs`, `quests`, `quest_claims`, `quest_voice_progress`, `quest_board`, `youtube_channels`, `youtube_seen`, `ron_runs`, and `games` / `game_submissions` / `game_cards` (from the retired Fill in the Blank game).
 
 A task's row is deleted the moment it's marked complete (or its thread is deleted
 some other way) — there's no completed-task archive, matching "the thread is
-deleted" being the feature's whole model of what "done" means. Games are the
-opposite on purpose: `games`/`game_submissions` rows are never deleted, win or
-cancel, and `game_cards` (the permanent card bank) only ever grows — the
-feature's whole model of "done" is a kept transcript, not a cleaned-up slate.
-`warnings` follows the games model — append-only, never deleted, since it's a
-moderation record. `personal_reminders` follows the tasks model in spirit but
-goes further: the row is deleted outright (not just a column cleared) the
-moment the sweep fires it, since a private reminder has no entity or
-transcript value to keep around afterward. `unmatched_game_activities` is
-also append-only (see `/lfg` above) — it exists purely so an unrecognized
-"Playing X" is only ever reported to `gameAlerts` once, so nothing drops
-those rows either.
+deleted" being the feature's whole model of what "done" means. `warnings`,
+`token_ledger` and `unmatched_game_activities` are append-only and never
+deleted: a moderation record, the audit trail for every token change, and the
+"report each unrecognized game once" memory for `gameAlerts`.
+
+`games`, `game_submissions` and `game_cards` are left over from the retired Fill in
+the Blank card game, and `personal_reminders` from the retired `/m` Reminder tool
+(its sweep still delivers any reminder already pending). Nothing creates new rows in
+them, and nothing drops them.
 
 `casefiles`, `casefile_addenda`, `self_reports`, and `grace_states` still exist in
 any database file that already has them, but no command reads or writes any of
