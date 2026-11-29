@@ -19,7 +19,8 @@ const { setState, getState, clearState } = require("../pendingState");
 // deletes real message history authored by anyone, and the "all channels"
 // scope can wipe every standard text channel in the server in one run. Scope
 // (one channel / all channels) is picked first, then which content types
-// (text / photos / videos / stickers / voice messages) count as purge targets, then a confirm
+// (text / photos / videos / stickers / voice messages, or narrower: only CCN's own
+// messages / only CCN's check-in posts) count as purge targets, then a confirm
 // step — Confirm/Cancel buttons for a single channel, but "all channels"
 // additionally requires typing an out-of-band secret phrase (PURGE_ALL_CHANNELS_PHRASE
 // in .env) into a modal that doesn't reveal what the phrase is, so a stray
@@ -35,7 +36,15 @@ const CANCEL_BUTTON_ID = "ab:purge-channel:cancel";
 const CONFIRM_ALL_BUTTON_ID = "ab:purge-channel:confirm-all";
 const CONFIRM_ALL_MODAL_ID = "ab:purge-channel:modal";
 
-const TYPE_LABELS = { text: "Text messages", photos: "Photos", videos: "Videos", stickers: "Stickers", voice: "Voice messages" };
+const TYPE_LABELS = {
+  text: "Text messages",
+  photos: "Photos",
+  videos: "Videos",
+  stickers: "Stickers",
+  voice: "Voice messages",
+  bot: "CCN's own messages",
+  checkins: "CCN check-in posts"
+};
 const TWO_WEEKS_MS = 14 * 24 * 60 * 60 * 1000;
 
 function components() {
@@ -62,13 +71,15 @@ function typeSelectComponents() {
         .setCustomId(TYPES_SELECT_ID)
         .setPlaceholder("Content types to delete...")
         .setMinValues(1)
-        .setMaxValues(5)
+        .setMaxValues(Object.keys(TYPE_LABELS).length)
         .addOptions(
           { label: "Text messages", value: "text", description: "Any message with written content", default: true },
           { label: "Photos / images", value: "photos", description: "Messages with an image attachment" },
           { label: "Videos", value: "videos", description: "Messages with a video attachment" },
           { label: "Stickers", value: "stickers", description: "Messages that are or include a sticker" },
-          { label: "Voice messages", value: "voice", description: "Discord voice-memo messages" }
+          { label: "Voice messages", value: "voice", description: "Discord voice-memo messages" },
+          { label: "CCN's own messages", value: "bot", description: "Anything CCN posted (embeds, alerts, announcements)" },
+          { label: "CCN check-in posts only", value: "checkins", description: "Check-in embeds, missed-check-in alerts, poke replies" }
         )
     )
   ];
@@ -100,7 +111,7 @@ function handleScopeOne(interaction) {
 function handleScopeAll(interaction) {
   setState(interaction.message.id, { scope: "all" });
   return interaction.update({
-    content: `⚠️ This targets **every standard text channel** in the server (except <#${config.channels.adminAlerts}>, where the results get posted). Pick which content types to remove:`,
+    content: `⚠️ This targets **every standard text channel** in the server (except <#${config.channels.adminAlerts}>, where the results get posted — unless you pick *only* check-in posts). Pick which content types to remove:`,
     components: typeSelectComponents()
   });
 }
@@ -150,7 +161,26 @@ function isVoiceMessage(msg) {
   return msg.flags?.has(MessageFlags.IsVoiceMessage) ?? false;
 }
 
+function isOwnMessage(msg) {
+  return msg.author?.id === msg.client.user.id;
+}
+
+// CCN's check-in traffic: the green "✅ @user checked in." embed (menu/checkin.js
+// via embeds.checkinEmbed), the scheduler's "Missed check-in:" alert, and the
+// "responded to a poke" embeds (embeds.pokeResponseEmbed). Matched by the text
+// those builders produce, so keep this in sync if their wording changes.
+function isCheckinMessage(msg) {
+  if (!isOwnMessage(msg)) return false;
+  if (msg.content?.startsWith("Missed check-in:")) return true;
+  return msg.embeds.some((e) => {
+    const d = e.description || "";
+    return /^✅ .+ checked in./.test(d) || / responded to a poke: /.test(d);
+  });
+}
+
 function messageMatchesTypes(msg, types) {
+  if (types.includes("bot") && isOwnMessage(msg)) return true;
+  if (types.includes("checkins") && isCheckinMessage(msg)) return true;
   if (types.includes("text") && hasTextContent(msg)) return true;
   if (types.includes("photos") && hasImageAttachment(msg)) return true;
   if (types.includes("videos") && hasVideoAttachment(msg)) return true;
@@ -208,9 +238,15 @@ async function purgeChannelMessages(channel, types) {
   return deleted;
 }
 
+// The admin alerts channel is normally spared so purge results/audit trail
+// survive — but missed-check-in alerts (and check-ins, if no dedicated
+// channel is configured) live there, so a check-ins-only sweep includes it.
 async function purgeAllChannels(guild, types) {
   const channels = await guild.channels.fetch();
-  const textChannels = [...channels.values()].filter((c) => c && c.type === ChannelType.GuildText && c.id !== config.channels.adminAlerts);
+  const includeAdminAlerts = types.every((t) => t === "checkins");
+  const textChannels = [...channels.values()].filter(
+    (c) => c && c.type === ChannelType.GuildText && (includeAdminAlerts || c.id !== config.channels.adminAlerts)
+  );
 
   let totalDeleted = 0;
   let channelsSwept = 0;
