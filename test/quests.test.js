@@ -70,6 +70,19 @@ test("a quest pays each member once, and only on approval", () => {
   assert.equal(quests.completerCount(q.id), 1);
 });
 
+test("enrollees lists everyone who accepted, with their claim status", () => {
+  const q = newQuest();
+  const [a, b, c] = [member(), member(), member()];
+  assert.deepEqual(quests.enrollees(q.id), []);
+  quests.accept(q.id, a, asTier("randoms"));
+  takeAndClaim(q.id, b);
+  takeAndClaim(q.id, c);
+  quests.reviewClaim(q.id, c, true, "admin");
+  const byId = Object.fromEntries(quests.enrollees(q.id).map((r) => [r.discord_id, r.status]));
+  assert.deepEqual(byId, { [a]: "accepted", [b]: "pending", [c]: "approved" });
+  quests.cancel(q.id, "admin"); // keep later board tests under the 25-option select cap
+});
+
 test("a bounty takes escrow, and an unaffordable one is rejected with nothing taken", () => {
   const poster = member();
   give(poster, { red: 3 });

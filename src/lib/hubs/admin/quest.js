@@ -67,12 +67,41 @@ const TYPE_HINTS = {
   recruit: "Bring someone new into the server"
 };
 
+const MAX_NAMES = 15;
+const STATUS_MARK = { pending: " ⏳", denied: " ✖️" };
+
+function nameList(rows) {
+  const names = rows.slice(0, MAX_NAMES).map((r) => `<@${r.discord_id}>${STATUS_MARK[r.status] ?? ""}`);
+  if (rows.length > MAX_NAMES) names.push(`+${rows.length - MAX_NAMES} more`);
+  return names.join(", ");
+}
+
+// One block per open quest: summary line, then who's enrolled and who's done.
+function questBlock(q) {
+  const tag = q.kind === "quest" ? `[${q.rank}${quests.isAuto(q) ? " · auto" : ""}]` : `[Bounty by <@${q.poster_id}>]`;
+  const rows = quests.enrollees(q.id);
+  const onIt = rows.filter((r) => r.status !== "approved");
+  const done = rows.filter((r) => r.status === "approved");
+  const lines = [`**#${q.id}** ${tag} ${q.title} · ${tokens.formatAmounts(q.reward)} · ${onIt.length} on it · ${quests.pendingClaimCount(q.id)} pending`];
+  lines.push(onIt.length ? `↳ Enrolled: ${nameList(onIt)}` : "↳ Nobody enrolled yet");
+  if (done.length) lines.push(`↳ Done: ${nameList(done)}`);
+  return lines.join("\n");
+}
+
+// Fits whole quest blocks into an embed description (4096 cap).
+function boardList(open) {
+  const blocks = open.map(questBlock);
+  let body = "";
+  for (let i = 0; i < blocks.length; i++) {
+    const next = (body ? body + "\n\n" : "") + blocks[i];
+    if (next.length > 3900) return `${body}\n\n…and ${blocks.length - i} more.`;
+    body = next;
+  }
+  return body;
+}
+
 function panel(note = "") {
   const open = quests.listOpen();
-  const lines = open.map(
-    (q) =>
-      `**#${q.id}** ${q.kind === "quest" ? `[${q.rank}${quests.isAuto(q) ? " · auto" : ""}]` : `[Bounty by <@${q.poster_id}>]`} ${q.title} · ${tokens.formatAmounts(q.reward)} · ${quests.takerCount(q.id)} on it · ${quests.pendingClaimCount(q.id)} pending`
-  );
   const components = [new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId(NEW_ID).setLabel("New quest").setStyle(ButtonStyle.Success))];
   if (open.length) {
     components.unshift(
@@ -84,10 +113,13 @@ function panel(note = "") {
       )
     );
   }
-  const body = open.length ? lines.join("\n").slice(0, 1700) : "Nothing open right now.";
+  const list = new EmbedBuilder()
+    .setColor(0xc9a227)
+    .setDescription(open.length ? boardList(open) : "Nothing open right now.")
+    .setFooter({ text: "⏳ proof pending review · ✖️ proof denied (can resubmit)" });
   return {
-    content: `${note ? note + "\n\n" : ""}**Quest board** (<#${config.channels.questBoard}>)\n${body}\n\nProof for manual quests lands in <#${config.channels.adminAlerts}> for Trusted Few+ to review.`,
-    embeds: [],
+    content: `${note ? note + "\n\n" : ""}**Quest board** (<#${config.channels.questBoard}>)\nProof for manual quests lands in <#${config.channels.adminAlerts}> for Trusted Few+ to review.`,
+    embeds: [list],
     components,
     allowedMentions: { parse: [] }
   };

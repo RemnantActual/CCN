@@ -275,6 +275,9 @@ const pendingClaimCount = (questId) => db.prepare("SELECT COUNT(*) AS n FROM que
 const memberStatus = (questId, userId) => claimRow(questId, userId)?.status ?? null;
 const takerCount = (questId) => db.prepare("SELECT COUNT(*) AS n FROM quest_claims WHERE quest_id = ? AND status IN ('accepted', 'pending', 'denied')").get(questId).n;
 const completerCount = (questId) => db.prepare("SELECT COUNT(*) AS n FROM quest_claims WHERE quest_id = ? AND status = 'approved'").get(questId).n;
+// Everyone who has accepted a quest, oldest first, with their claim status.
+const enrollees = (questId) =>
+  db.prepare("SELECT discord_id, status FROM quest_claims WHERE quest_id = ? ORDER BY created_at, rowid").all(questId);
 
 module.exports = {
   RANKS,
@@ -310,5 +313,6 @@ module.exports = {
   closeQuest,
   expireDue,
   pendingClaimCount,
-  completerCount
+  completerCount,
+  enrollees
 };
