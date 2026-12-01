@@ -158,10 +158,13 @@ function gameFinalEmbed(game) {
     .setFooter({ text: `Game #${game.id} — ${game.round_number} round${game.round_number === 1 ? "" : "s"} played` });
 }
 
-// RoN awards a letter grade per mission (A best, F worst) -- reuses the same
-// color intent as PRIORITY_META (green=good ... red=bad) rather than
-// inventing a new palette.
+// RoN awards a letter grade per mission (S best, then A+, A ... F worst) --
+// reuses the same color intent as PRIORITY_META (green=good ... red=bad)
+// rather than inventing a new palette. Key order here is best-to-worst and
+// drives the /ron My Stats breakdown order.
 const GRADE_META = {
+  S: { color: 0xf5c518, emoji: "⭐" },
+  "A+": { color: 0x1abc9c, emoji: "💎" },
   A: { color: 0x2ecc71, emoji: "🟢" },
   B: { color: 0x3498db, emoji: "🔵" },
   C: { color: 0xf1c40f, emoji: "🟡" },

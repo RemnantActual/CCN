@@ -30,7 +30,7 @@ const HISTORY_LIMIT = 10;
 
 // Lower rank = better grade, so the leaderboard's "best run" comparison is a
 // plain numeric min rather than a string comparison that happens to work.
-const GRADE_RANK = { A: 0, B: 1, C: 2, D: 3, F: 4 };
+const GRADE_RANK = { S: 0, "A+": 1, A: 2, B: 3, C: 4, D: 5, F: 6 };
 
 // The 18 canonical Ready or Not (1.0 base game) missions, plus a
 // Custom/Other fallback for anything outside that list (community maps,
@@ -56,7 +56,7 @@ const MISSIONS = [
   "Hide And Seek (Port Hokan)"
 ];
 
-const GRADES = ["A", "B", "C", "D", "F"];
+const GRADES = ["S", "A+", "A", "B", "C", "D", "F"];
 
 function mainComponents() {
   return [
@@ -120,11 +120,13 @@ function missionComponents() {
 
 function gradeComponents() {
   // Plain Secondary for every grade -- Discord's 5 button styles don't map
-  // cleanly onto 5 letter grades, and GRADE_META in embeds.js already
-  // carries the color/emoji semantics for the final result.
-  return [
-    new ActionRowBuilder().addComponents(GRADES.map((g) => new ButtonBuilder().setCustomId(GRADE_PREFIX + g).setLabel(g).setStyle(ButtonStyle.Secondary)))
-  ];
+  // cleanly onto 7 letter grades, and GRADE_META in embeds.js already
+  // carries the color/emoji semantics for the final result. 7 grades exceed
+  // the 5-buttons-per-row cap, so they're chunked across rows.
+  const buttons = GRADES.map((g) => new ButtonBuilder().setCustomId(GRADE_PREFIX + g).setLabel(g).setStyle(ButtonStyle.Secondary));
+  const rows = [];
+  for (let i = 0; i < buttons.length; i += 5) rows.push(new ActionRowBuilder().addComponents(buttons.slice(i, i + 5)));
+  return rows;
 }
 
 module.exports = {
