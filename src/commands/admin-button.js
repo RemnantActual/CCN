@@ -1,4 +1,12 @@
-const { SlashCommandBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags } = require("discord.js");
+const {
+  SlashCommandBuilder,
+  ActionRowBuilder,
+  ButtonBuilder,
+  ButtonStyle,
+  MessageFlags,
+  ApplicationIntegrationType,
+  InteractionContextType
+} = require("discord.js");
 const { requireTier, isCouncil } = require("../lib/permissions");
 const { setState, getState, clearState } = require("../lib/hubs/pendingState");
 const { isBack } = require("../lib/hubs/backButton");
@@ -89,22 +97,32 @@ const CATEGORIES = [
 
 const ACTIONS = CATEGORIES.flatMap((c) => c.actions);
 
-const allowedFor = (invokerIsCouncil) => ([, , , minTier]) => minTier === "trustedFew" || invokerIsCouncil;
+// /a is registered globally, so it also runs in other servers the bot is in.
+// Only these actions work outside Remnant Division: they act on the current
+// server, channel or DM alone. Everything else relies on Remnant Division's
+// roles, channels or members and is hidden (and refused) elsewhere.
+const PORTABLE = new Set(["echo", "announce", "osint-username", "warn", "purge-dms", "purge-channel", "encryption"]);
+const REMNANT_ONLY_MESSAGE = "This only works in Remnant Division.";
+
+const inRemnant = (interaction) => interaction.guildId === process.env.GUILD_ID;
+
+const allowedFor = (invokerIsCouncil, inRemnantDivision) => ([key, , , minTier]) =>
+  (minTier === "trustedFew" || invokerIsCouncil) && (inRemnantDivision || PORTABLE.has(key));
 
 // Legend lists only the categories this invoker actually sees.
-function menuContent(invokerIsCouncil) {
-  const visible = CATEGORIES.filter((c) => c.actions.some(allowedFor(invokerIsCouncil)));
+function menuContent(invokerIsCouncil, inRemnantDivision = true) {
+  const visible = CATEGORIES.filter((c) => c.actions.some(allowedFor(invokerIsCouncil, inRemnantDivision)));
   return `Pick an action:\n${visible.map((c) => `${c.emoji} ${c.name}`).join(" · ")}`;
 }
 
-function mainMenuComponents(invokerIsCouncil, channelId) {
+function mainMenuComponents(invokerIsCouncil, channelId, inRemnantDivision = true) {
   const labels = {
     encryption: encryption.isActive(channelId) ? "Disable Encryption" : "Enable Encryption",
     order: getActiveOrder() ? "Order (active)" : "Order"
   };
   return CATEGORIES.map(({ style, actions }) =>
     actions
-      .filter(allowedFor(invokerIsCouncil))
+      .filter(allowedFor(invokerIsCouncil, inRemnantDivision))
       .map(([key, label]) => new ButtonBuilder().setCustomId(MAIN_PREFIX + key).setLabel(labels[key] ?? label).setStyle(style))
   )
     .filter((buttons) => buttons.length)
@@ -120,17 +138,22 @@ async function backToMain(interaction) {
   clearState(interaction.message.id);
   if (image) setState(interaction.message.id, { image });
   return interaction.update({
-    content: menuContent(isCouncil(interaction.member)),
+    content: menuContent(isCouncil(interaction.member), inRemnant(interaction)),
     embeds: [],
     attachments: [],
-    components: mainMenuComponents(isCouncil(interaction.member), interaction.channelId)
+    components: mainMenuComponents(isCouncil(interaction.member), interaction.channelId, inRemnant(interaction))
   });
 }
 
 module.exports = {
+  // Registered globally (see deploy-commands.js) so it works in other servers
+  // the bot is in; servers only, never DMs.
+  global: true,
   data: new SlashCommandBuilder()
     .setName("a")
     .setDescription("[Trusted Few+] Admin actions, via buttons instead of separate commands")
+    .setIntegrationTypes(ApplicationIntegrationType.GuildInstall)
+    .setContexts(InteractionContextType.Guild)
     .addAttachmentOption((opt) =>
       opt.setName("image").setDescription("Optional image (only used if you pick Council Contact)").setRequired(false)
     ),
@@ -142,8 +165,8 @@ module.exports = {
     const image = interaction.options.getAttachment("image");
 
     await interaction.reply({
-      content: menuContent(isCouncil(interaction.member)),
-      components: mainMenuComponents(isCouncil(interaction.member), interaction.channelId),
+      content: menuContent(isCouncil(interaction.member), inRemnant(interaction)),
+      components: mainMenuComponents(isCouncil(interaction.member), interaction.channelId, inRemnant(interaction)),
       flags: MessageFlags.Ephemeral
     });
 
@@ -154,6 +177,7 @@ module.exports = {
   },
 
   MAIN_PREFIX,
+  mainMenuComponents,
 
   // Every action re-checks the invoker's live tier here too, not just at the
   // top-level command — the button list is a UI convenience, not the
@@ -167,6 +191,9 @@ module.exports = {
     const [, , , minTier, open] = action;
     const tier = await requireTier(interaction, minTier);
     if (!tier) return;
+    if (!inRemnant(interaction) && !PORTABLE.has(key)) {
+      return interaction.reply({ content: REMNANT_ONLY_MESSAGE, flags: MessageFlags.Ephemeral });
+    }
 
     return open(interaction);
   },
