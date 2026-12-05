@@ -30,13 +30,22 @@ function memberHasRole(member, roleId) {
   return false;
 }
 
+// Explicit per-user grants from config.json "tierOverrides" ({ userId: tier }),
+// for people who need a tier without holding its role. An override only ever
+// raises a member's tier, never lowers it.
+function overrideIndex(member) {
+  const id = member.user?.id ?? member.id;
+  const tier = id ? config.tierOverrides?.[id] : undefined;
+  return tier ? TIER_ORDER.indexOf(tier) : -1;
+}
+
 function getMemberTier(member) {
   if (!member) return null;
-  let highestIndex = -1;
+  let highestIndex = overrideIndex(member);
   for (let i = 0; i < TIER_ORDER.length; i++) {
     const roleId = config.roles[TIER_ORDER[i]];
     if (memberHasRole(member, roleId)) {
-      highestIndex = i;
+      highestIndex = Math.max(highestIndex, i);
     }
   }
   return highestIndex === -1 ? null : TIER_ORDER[highestIndex];
