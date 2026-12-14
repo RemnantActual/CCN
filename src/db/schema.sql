@@ -336,6 +336,9 @@ CREATE TABLE IF NOT EXISTS cyberware_installs (
   slot TEXT NOT NULL,
   item_name TEXT NOT NULL,
   installed_at TEXT NOT NULL DEFAULT (datetime('now')),
+  -- 1: the organic part is in Cryo Storage, so the chrome can be sold and the
+  -- slot emptied. 0: it was discarded, and the slot must stay chrome.
+  cryo INTEGER NOT NULL DEFAULT 1,
   PRIMARY KEY (discord_id, slot)
 );
 

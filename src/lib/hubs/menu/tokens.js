@@ -129,13 +129,40 @@ function buyProblem(user, reward, member) {
   if (!chrome) return "This piece isn't in the catalog anymore.";
   const cap = cyberware.maxInstallsFor(member);
   const reason = cyberware.checkInstall(user.id, chrome, cap);
+  if (reason === "slot") return `${cyberware.installProblem(reason, cap)} Trade it in from /m → Cyberware → Swap instead.`;
   return reason ? cyberware.installProblem(reason, cap) : null;
+}
+
+// Chrome into an empty slot: the organic part goes to Cryo (one Tier I token,
+// the buyer's pick) or is discarded. "discard" or a Tier I key, else null.
+const ORGANIC_CHOICES = [...cyberware.CRYO_FEE_TOKENS, "discard"];
+const organicChoice = (value) => (ORGANIC_CHOICES.includes(value) ? value : null);
+const cryoFee = (choice) => (choice && choice !== "discard" ? { [choice]: 1 } : {});
+
+// Buy buttons for a chrome piece: Cryo with each Tier I colour, or Discard.
+function chromeBuyButtons(user, reward, problem) {
+  const balances = tokens.getBalances(user.id);
+  const withFee = (choice) => {
+    const total = { ...reward.cost };
+    for (const [t, n] of Object.entries(cryoFee(choice))) total[t] = (total[t] ?? 0) + n;
+    return total;
+  };
+  return ORGANIC_CHOICES.map((choice) => {
+    const button = new ButtonBuilder()
+      .setCustomId(`${REDEEM_PREFIX}${user.id}:${reward.id}:${choice}`)
+      .setLabel(choice === "discard" ? "Buy · Discard" : "Buy · Cryo")
+      .setStyle(choice === "discard" ? ButtonStyle.Danger : ButtonStyle.Success)
+      .setDisabled(Boolean(problem) || !tokens.canAfford(balances, withFee(choice)));
+    if (choice !== "discard") button.setEmoji(tokens.buttonEmoji(choice) ?? "🧊");
+    return button;
+  });
 }
 
 function previewPanel(user, reward, member) {
   const chrome = reward.grants?.cyberware && cyberware.getItem(reward.grants.cyberware);
+  const slotLabel = chrome && (cyberware.slotInfo(chrome.slot)?.label ?? chrome.slot);
   const details = chrome
-    ? `**Slot:** ${cyberware.slotInfo(chrome.slot)?.label ?? chrome.slot}\n${chrome.description}`
+    ? `**Slot:** ${slotLabel}\n${chrome.description}\n\n**Your organic ${slotLabel.toLowerCase()}:**\n🧊 **Cryo:** +1 Tier I token of your choice. You can sell this chrome later for its full price and get your ${slotLabel.toLowerCase()} back.\n🗑️ **Discard:** free, but this slot has to stay chrome forever. You can still swap pieces.`
     : reward.grants?.customRole
       ? `**You get:** ${grantText(reward)}, listed under the Custom Roles divider. You'll pick the name and color next.\nChanging it later costs ${tokens.formatAmounts(customRoles.EDIT_COST)}.\nEach custom role you own adds +1 to the price of the next.`
       : `**You get:** ${grantText(reward)}`;
@@ -148,12 +175,17 @@ function previewPanel(user, reward, member) {
   return {
     content: "",
     embeds: [embed],
-    components: [
-      new ActionRowBuilder().addComponents(
-        new ButtonBuilder().setCustomId(`${reward.grants?.customRole ? CR_BUY_PREFIX : REDEEM_PREFIX}${user.id}:${reward.id}`).setLabel("Buy").setStyle(ButtonStyle.Success).setDisabled(Boolean(problem)),
-        new ButtonBuilder().setCustomId(`${REWARDS_PREFIX}${user.id}:${pageOf(reward)}`).setLabel("Cancel").setStyle(ButtonStyle.Secondary)
-      )
-    ]
+    components: chrome
+      ? [
+          new ActionRowBuilder().addComponents(chromeBuyButtons(user, reward, problem)),
+          new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId(`${REWARDS_PREFIX}${user.id}:${pageOf(reward)}`).setLabel("Cancel").setStyle(ButtonStyle.Secondary))
+        ]
+      : [
+          new ActionRowBuilder().addComponents(
+            new ButtonBuilder().setCustomId(`${reward.grants?.customRole ? CR_BUY_PREFIX : REDEEM_PREFIX}${user.id}:${reward.id}`).setLabel("Buy").setStyle(ButtonStyle.Success).setDisabled(Boolean(problem)),
+            new ButtonBuilder().setCustomId(`${REWARDS_PREFIX}${user.id}:${pageOf(reward)}`).setLabel("Cancel").setStyle(ButtonStyle.Secondary)
+          )
+        ]
   };
 }
 
@@ -205,7 +237,8 @@ async function handleButton(interaction) {
   if (id.startsWith(REDEEM_PREFIX)) {
     const claimed = await claim(interaction, REDEEM_PREFIX);
     if (!claimed) return;
-    return redeem(interaction, REWARDS.find((r) => r.id === claimed.arg));
+    const choice = interaction.customId.slice(REDEEM_PREFIX.length).split(":")[2];
+    return redeem(interaction, REWARDS.find((r) => r.id === claimed.arg), organicChoice(choice));
   }
   if (id.startsWith(CR_BUY_PREFIX)) {
     const claimed = await claim(interaction, CR_BUY_PREFIX);
@@ -230,7 +263,7 @@ async function handleSelectMenu(interaction) {
   return interaction.update(myRolePanel(interaction.user, interaction.guild, "", interaction.values[0]));
 }
 
-async function redeem(interaction, reward) {
+async function redeem(interaction, reward, organic = null) {
   const user = interaction.user;
   const panel = (note) => rewardsPanel(user, note, reward ? pageOf(reward) : 0);
   if (!reward) return interaction.update(panel("That reward no longer exists."));
@@ -248,12 +281,17 @@ async function redeem(interaction, reward) {
     if (!chrome) return interaction.update(panel("That piece isn't in the catalog anymore. No tokens were spent."));
     const reason = cyberware.checkInstall(user.id, chrome, cap);
     if (reason) return interaction.update(panel(`${cyberware.installProblem(reason, cap)} No tokens were spent.`));
+    // An old Buy button from before Cryo existed: make them choose.
+    if (!organic) return interaction.update(previewPanel(user, reward, interaction.member));
   }
+  const fee = chrome ? cryoFee(organic) : {};
 
   // Spend first (atomic, synchronous), then grant; refund if granting fails.
-  if (!tokens.spend(user.id, reward.cost, { reason: "redeem", actorId: user.id, ref: reward.id })) {
-    return interaction.update(panel("You can't afford that reward."));
-  }
+  const spent = tokens.spendMany(user.id, [
+    [reward.cost, { reason: "redeem", actorId: user.id, ref: reward.id }],
+    [fee, { reason: "cryo_fee", actorId: user.id, ref: reward.id }]
+  ]);
+  if (!spent) return interaction.update(panel("You can't afford that reward."));
   const { lastInsertRowid } = db
     .prepare("INSERT INTO reward_redemptions (discord_id, reward_id, cost) VALUES (?, ?, ?)")
     .run(user.id, reward.id, JSON.stringify(reward.cost));
@@ -261,22 +299,24 @@ async function redeem(interaction, reward) {
 
   let granted = true;
   if (roleId) granted = await interaction.member.roles.add(roleId).then(() => true, () => false);
-  if (chrome) granted = cyberware.install(user.id, chrome, cap).ok;
+  if (chrome) granted = cyberware.install(user.id, chrome, cap, organic !== "discard").ok;
   if (!granted) {
     tokens.grantMany(user.id, reward.cost, { reason: "redeem_refund", actorId: null, ref: reward.id });
+    tokens.grantMany(user.id, fee, { reason: "redeem_refund", actorId: null, ref: reward.id });
     db.prepare("DELETE FROM reward_redemptions WHERE id = ?").run(lastInsertRowid);
     const failure = chrome ? "I couldn't install that piece." : "I couldn't give you that role (check my role position/permissions).";
     return interaction.editReply(panel(`${failure} Your tokens were refunded.`));
   }
 
+  const organicNote = chrome ? (organic === "discard" ? " Organic part discarded." : ` Organic part in Cryo (${tokens.formatAmounts(fee)}).`) : "";
   if (reward.grants?.manual || chrome) {
-    const handover = reward.grants?.manual ? ` To hand over: ${reward.grants.manual}` : "";
+    const handover = reward.grants?.manual ? ` To hand over: ${reward.grants.manual}` : organicNote;
     const alerts = await interaction.client.channels.fetch(config.channels.adminAlerts).catch(() => null);
     await alerts
       ?.send({ content: `🎁 <@${user.id}> redeemed **${reward.name}** (${tokens.formatAmounts(reward.cost)}).${handover}`, allowedMentions: { parse: [] } })
       .catch(() => {});
   }
-  return interaction.editReply(panel(`🎁 Redeemed **${reward.name}**: you got ${grantText(reward)}.`));
+  return interaction.editReply(panel(`🎁 Redeemed **${reward.name}**: you got ${grantText(reward)}.${organicNote}`));
 }
 
 // ---- Custom roles ----

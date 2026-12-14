@@ -126,6 +126,96 @@ function spend(discordId, cost, meta) {
   }
 }
 
+// Spends several costs, each with its own ledger reason, all or nothing.
+// parts: [[cost, meta], ...]. Returns false if short.
+function spendMany(discordId, parts) {
+  try {
+    db.transaction(() => {
+      for (const [cost, meta] of parts) {
+        for (const [token, amount] of Object.entries(cost)) {
+          assertToken(token);
+          if (amount > 0) debit(discordId, token, amount, meta);
+        }
+      }
+    })();
+    return true;
+  } catch (err) {
+    if (err instanceof InsufficientTokens) return false;
+    throw err;
+  }
+}
+
+// What each token is made of, in primaries. Fusion is exact (a secondary is
+// two primaries, Full Spectrum is all three), so any two prices can be
+// compared by counting primaries.
+const PRIMARY_PARTS = {
+  red: ["red"],
+  green: ["green"],
+  blue: ["blue"],
+  yellow: ["red", "green"],
+  cyan: ["green", "blue"],
+  magenta: ["red", "blue"],
+  spectrum: ["red", "green", "blue"]
+};
+
+function toPrimaries(cost) {
+  const p = { red: 0, green: 0, blue: 0 };
+  for (const [token, amount] of Object.entries(cost)) for (const part of PRIMARY_PARTS[token] ?? []) p[part] += amount;
+  return p;
+}
+
+// Primaries back to the fewest tokens: Full Spectrum first, then
+// secondaries, then whatever primaries are left.
+function fromPrimaries({ red, green, blue }) {
+  const out = {};
+  const add = (token, n) => n > 0 && (out[token] = (out[token] ?? 0) + n);
+  const spectrum = Math.min(red, green, blue);
+  add("spectrum", spectrum);
+  let [r, g, b] = [red - spectrum, green - spectrum, blue - spectrum];
+  const yellow = Math.min(r, g);
+  add("yellow", yellow);
+  r -= yellow;
+  g -= yellow;
+  const cyan = Math.min(g, b);
+  add("cyan", cyan);
+  g -= cyan;
+  b -= cyan;
+  const magenta = Math.min(r, b);
+  add("magenta", magenta);
+  r -= magenta;
+  b -= magenta;
+  add("red", r);
+  add("green", g);
+  add("blue", b);
+  return out;
+}
+
+// Trading oldCost for newCost: { pay, refund }, either or both empty.
+// Basic Kiroshi (Yellow) -> Sentry (Full Spectrum) pays one Blue, because
+// Yellow + Blue fuses to Full Spectrum.
+function costDifference(oldCost, newCost) {
+  const [o, n] = [toPrimaries(oldCost), toPrimaries(newCost)];
+  const pay = {};
+  const refund = {};
+  for (const k of ["red", "green", "blue"]) {
+    pay[k] = Math.max(0, n[k] - o[k]);
+    refund[k] = Math.max(0, o[k] - n[k]);
+  }
+  return { pay: fromPrimaries(pay), refund: fromPrimaries(refund) };
+}
+
+const isEmpty = (amounts) => !Object.values(amounts).some((n) => n > 0);
+
+// "1 Full Spectrum, 1 Blue" for places custom emoji don't render (select menus).
+function formatPlain(amounts) {
+  return (
+    Object.entries(amounts)
+      .filter(([, n]) => n > 0)
+      .map(([token, n]) => `${n} ${label(token)}`)
+      .join(", ") || "nothing"
+  );
+}
+
 const canAfford = (balances, cost) => Object.entries(cost).every(([token, amount]) => (balances[token] ?? 0) >= amount);
 
 // Fuses one recipe atomically. Returns false if the member can't afford it.
@@ -232,6 +322,10 @@ module.exports = {
   remove,
   grantMany,
   spend,
+  spendMany,
+  costDifference,
+  isEmpty,
+  formatPlain,
   canAfford,
   fuse,
   formatAmounts,

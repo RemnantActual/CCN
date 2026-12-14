@@ -191,6 +191,7 @@ module.exports = {
     if (id === task.USER_SELECT_ID) return task.handleUserSelect(interaction);
     if (id === dice.COUNT_SELECT_ID) return dice.handleCountSelect(interaction);
     if (id === dice.TYPE_SELECT_ID) return dice.handleTypeSelect(interaction);
+    if (cyberware.isCyberwareSelect(id)) return cyberware.handleSelectMenu(interaction);
   },
 
   async handleOtherButton(interaction) {

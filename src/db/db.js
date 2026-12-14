@@ -59,6 +59,9 @@ const cyberwareColumns = db.prepare("PRAGMA table_info(cyberware_installs)").all
 for (const col of ["downside", "post_url"]) {
   if (cyberwareColumns.includes(col)) db.exec(`ALTER TABLE cyberware_installs DROP COLUMN ${col}`);
 }
+// Cryo Storage arrived after chrome did. Everyone already chromed gets free
+// Cryo for those slots, which is what DEFAULT 1 gives the existing rows.
+if (!cyberwareColumns.includes("cryo")) db.exec("ALTER TABLE cyberware_installs ADD COLUMN cryo INTEGER NOT NULL DEFAULT 1");
 
 // custom_roles used discord_id as its primary key (one role per member).
 // Rebuild an old table into the multi-role shape, keeping every row.
