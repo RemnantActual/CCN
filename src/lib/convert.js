@@ -6,6 +6,7 @@ const path = require("path");
 const { pipeline } = require("stream/promises");
 const { Readable } = require("stream");
 const ffmpegPath = require("ffmpeg-static");
+const { lowerChild } = require("./priority");
 
 // Formats we accept as a conversion target, mapped to the ffmpeg args needed
 // to produce them. "-vn" strips any video stream for audio-only outputs,
@@ -44,7 +45,7 @@ async function downloadToFile(url, destPath) {
 function runFfmpeg(inputPath, outputPath, toFormat) {
   return new Promise((resolve, reject) => {
     const args = ["-y", "-i", inputPath, ...OUTPUT_FORMATS[toFormat].args, outputPath];
-    execFile(ffmpegPath, args, { timeout: FFMPEG_TIMEOUT_MS, maxBuffer: 10 * 1024 * 1024 }, (err, stdout, stderr) => {
+    const child = execFile(ffmpegPath, args, { timeout: FFMPEG_TIMEOUT_MS, maxBuffer: 10 * 1024 * 1024 }, (err, stdout, stderr) => {
       if (err) {
         if (err.killed) return reject(new Error("Conversion took too long and was stopped."));
         // ffmpeg's stderr is verbose; the actual reason is almost always in
@@ -59,6 +60,7 @@ function runFfmpeg(inputPath, outputPath, toFormat) {
       }
       resolve();
     });
+    lowerChild(child);
   });
 }
 

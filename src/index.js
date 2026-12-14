@@ -1,3 +1,4 @@
+require("./lib/priority").raiseSelf();
 require("dotenv").config();
 const fs = require("fs");
 const path = require("path");

@@ -14,6 +14,7 @@ process.stdin.on("end", () => {
   if (!p) return console.log("null");
   const env = p.pm2_env || {};
   console.log(JSON.stringify({
+    pid: p.pid,
     status: env.status,
     restarts: env.restart_time,
     uptime: env.pm_uptime,

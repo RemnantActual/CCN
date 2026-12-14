@@ -190,6 +190,8 @@ function Show-DnsAdvice($hits) {
 
 # Task Scheduler entry that runs scheduled-start.bat (pm2 resurrect) at login.
 # Unlike schtasks' defaults it still fires on battery, and waits 30s for Wi-Fi.
+# Priority 4 = Normal. The default (7) is Below Normal, which pm2 and the bot
+# inherit, so a running game starves them.
 # Throws if it can't: a task first made from an admin window is read-only to
 # the normal account, so replacing it needs admin (bot.bat option 6).
 function Register-BotAutostart {
@@ -198,7 +200,7 @@ function Register-BotAutostart {
   $trigger = New-ScheduledTaskTrigger -AtLogOn -User $user
   $trigger.Delay = 'PT30S'
   $principal = New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Limited
-  $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable -ExecutionTimeLimit ([TimeSpan]::Zero)
+  $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable -ExecutionTimeLimit ([TimeSpan]::Zero) -Priority 4
   Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger $trigger -Principal $principal -Settings $settings -Force -ErrorAction Stop | Out-Null
 }
 

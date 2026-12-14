@@ -4,6 +4,7 @@ const fs = require("fs");
 const os = require("os");
 const path = require("path");
 const config = require("../../../config");
+const { lowerChild } = require("../../priority");
 
 const MODAL_ID = "ab:osint-username:modal";
 
@@ -50,6 +51,7 @@ function runMaigret(username, outDir) {
     ];
     // No shell — args go straight to the process, so the username is never shell-parsed.
     const child = spawn(PYTHON, args, { windowsHide: true });
+    lowerChild(child);
     let stderr = "";
     child.stderr.on("data", (d) => { stderr = (stderr + d).slice(-2000); });
     child.stdout.on("data", () => {}); // drain so the pipe never fills and stalls the child

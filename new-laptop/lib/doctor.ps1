@@ -51,6 +51,10 @@ else {
   $up = (Get-Date) - ([DateTimeOffset]::FromUnixTimeMilliseconds([long]$p.uptime).LocalDateTime)
   Write-Ok ("online for {0:%d}d {0:hh}h {0:mm}m, {1} restart(s)" -f $up, $p.restarts)
   Add-Result $(if ($p.restarts -gt 20) { 'warn' } else { 'ok' }) 'Bot process' "$($p.restarts) restarts"
+  # The bot raises itself to High at startup (src/lib/priority.js).
+  $prio = (Get-Process -Id $p.pid -ErrorAction SilentlyContinue).PriorityClass
+  if ("$prio" -in 'BelowNormal', 'Idle') { Write-Warn "running at $prio priority - games will starve it; run bot.bat, option 1"; Add-Result warn 'Bot priority' "$prio" }
+  elseif ($prio) { Write-Ok "priority: $prio"; Add-Result ok 'Bot priority' }
 }
 if ($p -and $p.err -and (Test-Path -LiteralPath $p.err)) {
   $tail = Get-Content -LiteralPath $p.err -Tail 3000
@@ -72,7 +76,9 @@ if ($task) {
   $onBattery = -not $task.Settings.DisallowStartIfOnBatteries
   Write-Ok "'$TaskName' registered ($($task.State))"
   if (-not $onBattery) { Write-Warn 'it will NOT start on battery - run bot.bat, option 6' }
-  Add-Result $(if ($onBattery) { 'ok' } else { 'warn' }) 'Autostart'
+  $lowPriority = $task.Settings.Priority -gt 6
+  if ($lowPriority) { Write-Warn "starts pm2 at low priority ($($task.Settings.Priority)) - run bot.bat, option 6" }
+  Add-Result $(if ($onBattery -and -not $lowPriority) { 'ok' } else { 'warn' }) 'Autostart'
 } else { Write-Warn "no '$TaskName' task - the bot won't come back after a reboot"; Add-Result warn 'Autostart' 'not registered' }
 
 Write-Step 'Optional: maigret'
