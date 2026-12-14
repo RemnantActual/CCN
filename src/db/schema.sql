@@ -442,3 +442,24 @@ CREATE TABLE IF NOT EXISTS youtube_seen (
   channel_id TEXT NOT NULL,
   seen_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+-- Intake form answers (see src/lib/intake.js and intake.json). One 'draft'
+-- row per member while they fill it in, so progress survives a dismissed
+-- menu; submitting flips it to 'submitted'. The latest submitted row is the
+-- current intake, older ones stay as history. source 'google_form' marks rows
+-- copied from the old Google Form by scripts/import-intake.js. dob and
+-- legal_name are copied out of answers on submit: Council-only fields.
+CREATE TABLE IF NOT EXISTS intake_responses (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  discord_id TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'draft',
+  source TEXT NOT NULL DEFAULT 'bot',
+  answers TEXT NOT NULL DEFAULT '{}',
+  legal_name TEXT,
+  dob TEXT,
+  submitted_at TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_intake_responses_discord ON intake_responses(discord_id);

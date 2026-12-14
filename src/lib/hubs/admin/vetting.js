@@ -5,12 +5,14 @@ const { setState, getState, clearState } = require("../pendingState");
 
 const { getMemberTier, tierRank, TIER_LABELS } = require("../../permissions");
 const { fetchAllMembers } = require("../../members");
+const intake = require("../../intake");
 
 const USER_SELECT_ID = "ab:vetting:user";
 const ROSTER_SELECT_PREFIX = "ab:vetting:roster:"; // + page index (custom ids must be unique per message)
 const ITEM_SELECT_ID = "ab:vetting:item";
 const COMPLETE_BUTTON_ID = "ab:vetting:complete";
 const INCOMPLETE_BUTTON_ID = "ab:vetting:incomplete";
+const VIEW_INTAKE_BUTTON_ID = "ab:vetting:intake";
 
 // Discord caps a message at 5 rows and a select at 25 options. One row is the
 // "Agent to update..." user picker (covers anyone past the roster cap), and
@@ -182,8 +184,21 @@ function itemSelectComponents(agent) {
             emoji: { name: completed.has(i) ? "✅" : "⬜" }
           }))
         )
+    ),
+    new ActionRowBuilder().addComponents(
+      new ButtonBuilder().setCustomId(VIEW_INTAKE_BUTTON_ID).setLabel("View intake").setEmoji("📋").setStyle(ButtonStyle.Secondary)
     )
   ];
+}
+
+// Opens the agent's intake answers in a separate ephemeral message, so the
+// checklist screen stays put. DOB and legal name only for Council.
+function handleViewIntake(interaction) {
+  const { agent } = getState(interaction.message.id);
+  if (!agent) {
+    return interaction.update({ content: "Something went wrong — the selected agent was lost. Start over with `/a`.", components: [] });
+  }
+  return intake.replyWithIntake(interaction, agent);
 }
 
 function checkedButtonComponents() {
@@ -254,12 +269,14 @@ module.exports = {
   ITEM_SELECT_ID,
   COMPLETE_BUTTON_ID,
   INCOMPLETE_BUTTON_ID,
+  VIEW_INTAKE_BUTTON_ID,
   components,
   start,
   startFor,
   handleUserSelect,
   handleRosterSelect,
   handleItemSelect,
+  handleViewIntake,
   handleComplete: (interaction) => setChecked(interaction, true),
   handleIncomplete: (interaction) => setChecked(interaction, false)
 };

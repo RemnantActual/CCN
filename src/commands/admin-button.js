@@ -247,6 +247,7 @@ module.exports = {
     if (id === purgeChannel.CANCEL_BUTTON_ID) return purgeChannel.handleCancel(interaction);
     if (id === vetting.COMPLETE_BUTTON_ID) return vetting.handleComplete(interaction);
     if (id === vetting.INCOMPLETE_BUTTON_ID) return vetting.handleIncomplete(interaction);
+    if (id === vetting.VIEW_INTAKE_BUTTON_ID) return vetting.handleViewIntake(interaction);
     if (tokensAdmin.isTokensButton(id)) return tokensAdmin.handleButton(interaction);
     if (cyberwareAdmin.isCyberwareButton(id)) return cyberwareAdmin.handleButton(interaction);
     if (gameTagsAdmin.isPageButton(id)) return gameTagsAdmin.handlePageButton(interaction);

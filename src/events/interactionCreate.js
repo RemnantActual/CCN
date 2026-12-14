@@ -12,6 +12,7 @@ const tokensPanel = require("../lib/hubs/menu/tokens");
 const orderClaims = require("../lib/orders/claims");
 const questBoard = require("../lib/quests/board");
 const bountyFlow = require("../lib/quests/bountyFlow");
+const intakeHub = require("../lib/hubs/menu/intake");
 const { MessageFlags } = require("discord.js");
 const { withBackButton } = require("../lib/hubs/backButton");
 const { getState } = require("../lib/hubs/pendingState");
@@ -165,6 +166,8 @@ module.exports = {
           if (interaction.message?.flags.has(MessageFlags.Ephemeral)) withBackButton(interaction, menu.MAIN_PREFIX);
           return await tokensPanel.handleModalSubmit(interaction);
         }
+        // One modal per intake step, so a prefix rather than a fixed id.
+        if (interaction.customId.startsWith(intakeHub.MODAL_PREFIX)) return await intakeHub.handleModalSubmit(withBackButton(interaction, menu.MAIN_PREFIX));
         if (adminButton.MODAL_IDS.includes(interaction.customId)) return await adminButton.handleModalSubmit(withBackButton(interaction, adminButton.MAIN_PREFIX));
         if (menu.MODAL_IDS.includes(interaction.customId)) return await menu.handleModalSubmit(withBackButton(interaction, menu.MAIN_PREFIX));
         return;

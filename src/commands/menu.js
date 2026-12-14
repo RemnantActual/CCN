@@ -20,6 +20,7 @@ const revelation = require("../lib/hubs/menu/revelation");
 const tokens = require("../lib/hubs/menu/tokens");
 const cyberware = require("../lib/hubs/menu/cyberware");
 const quests = require("../lib/hubs/menu/quests");
+const intake = require("../lib/hubs/menu/intake");
 
 const MAIN_PREFIX = "mn:main:";
 
@@ -78,6 +79,7 @@ const CATEGORIES = [
     emoji: "⬛",
     style: ButtonStyle.Secondary,
     actions: [
+      ["intake", "Intake"],
       ["quests", "Quests", true],
       ["scp", "SCP Lookup"],
       ["paper", "Random Paper"],
@@ -170,6 +172,7 @@ module.exports = {
     if (key === "tokens") return tokens.start(interaction);
     if (key === "cyberware") return cyberware.start(interaction);
     if (key === "quests") return quests.start(interaction);
+    if (key === "intake") return intake.start(interaction);
 
     if (key === "status") return status.start(interaction);
   },
@@ -197,6 +200,7 @@ module.exports = {
     if (id.startsWith(tarot.SPREAD_PREFIX)) return tarot.handleSpreadButton(interaction);
     if (id.startsWith(revelation.DEPTH_PREFIX)) return revelation.handleDepthButton(interaction);
     if (cyberware.isCyberwareButton(id)) return cyberware.handleButton(interaction);
+    if (intake.isIntakeComponent(id)) return intake.handleButton(interaction);
   },
 
   MODAL_IDS: [task.MODAL_ID, bugReport.MODAL_ID, pigpen.MODAL_ID, binary.MODAL_ID, cursedText.MODAL_ID, tarot.MODAL_ID, scp.MODAL_ID],

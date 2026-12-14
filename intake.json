@@ -1,0 +1,128 @@
+{
+  "steps": [
+    {
+      "id": "about",
+      "label": "About you",
+      "fields": [
+        { "id": "call_me", "label": "What should we call you?", "header": "What should we call you", "type": "text", "required": true, "max": 100 },
+        { "id": "pronouns", "label": "Pronouns", "header": "Pronouns", "type": "text", "required": true, "max": 50 },
+        {
+          "id": "time_zone",
+          "label": "Time zone",
+          "header": "Time zone",
+          "type": "select",
+          "required": true,
+          "options": ["Eastern (ET)", "Central (CT)", "Mountain (MT)", "Pacific (PT)", "Alaska (AKT)", "Hawaii (HT)", "Outside the US"]
+        },
+        { "id": "dob", "label": "Date of birth", "header": "Date of Birth", "type": "date", "required": true, "max": 10, "placeholder": "MM/DD/YYYY" },
+        { "id": "referred_by", "label": "Who referred you?", "header": "Who referred you", "type": "text", "required": true, "max": 100 }
+      ]
+    },
+    {
+      "id": "joining",
+      "label": "Joining",
+      "fields": [
+        { "id": "callsign", "label": "Requested callsign (optional)", "header": "Requested callsign", "type": "text", "required": false, "max": 100 },
+        { "id": "how_know", "label": "How do you know the crew?", "header": "How do you know the crew", "type": "paragraph", "required": true, "max": 500 },
+        {
+          "id": "bring",
+          "label": "What you bring",
+          "header": "What you bring",
+          "type": "multiselect",
+          "required": true,
+          "options": ["Writing / lore", "Art / design", "Music", "Video editing", "Coding / bots", "Voice acting", "Roleplay", "Moderation", "Strategy / tactics", "Just here to play"]
+        },
+        { "id": "games", "label": "Games you play right now", "header": "Games you play right now", "type": "paragraph", "required": true, "max": 500 },
+        { "id": "why", "label": "Why do you want in?", "header": "Why do you want in", "type": "paragraph", "required": true, "max": 1000 }
+      ]
+    },
+    {
+      "id": "boundaries",
+      "label": "Boundaries & RP",
+      "fields": [
+        { "id": "off_limits", "label": "Topics off limits for jokes (optional)", "header": "Topics that are off limits for jokes", "type": "paragraph", "required": false, "max": 1000 },
+        {
+          "id": "rp",
+          "label": "RP operative in the Larry universe now?",
+          "header": "Do you want to bring an RP operative into the Larry universe now?",
+          "type": "select",
+          "required": true,
+          "options": ["Yes", "No"]
+        }
+      ]
+    },
+    {
+      "id": "operative",
+      "label": "RP operative",
+      "showIf": { "field": "rp", "equals": "Yes" },
+      "fields": [
+        { "id": "op_name", "label": "Operative name", "header": "Operative name", "type": "text", "required": true, "max": 100 },
+        { "id": "op_affiliation", "label": "Affiliation", "header": "Affiliation", "type": "text", "required": true, "max": 100 },
+        { "id": "op_role", "label": "Role / position", "header": "Role / position", "type": "text", "required": true, "max": 100 },
+        { "id": "op_backstory", "label": "Short backstory", "header": "Short backstory", "type": "paragraph", "required": true, "max": 1500 },
+        { "id": "op_ability", "label": "Ability, if any (optional)", "header": "Ability, if any", "type": "paragraph", "required": false, "max": 500 }
+      ]
+    },
+    {
+      "id": "section1",
+      "label": "Section I",
+      "title": "Section I — Trust & Privacy",
+      "agreeHeader": "I have read and agree to Section I",
+      "articles": [
+        ["Article I. The Vault Clause", "What's shared in the group stays in the group. No repeating someone's business outside the crew."],
+        ["Article II. The Evidence Clause", "If you find out a friend's partner is being shady or disloyal, you tell them. No sitting on it."],
+        ["Article III. The Consent Clause", "Don't do something on someone's behalf — a favor, a callout, a decision — unless they actually asked for it."]
+      ],
+      "fields": [{ "id": "initials_1", "label": "Your initials", "header": "Initials — Section I", "type": "initials", "required": true, "max": 6 }]
+    },
+    {
+      "id": "section2",
+      "label": "Section II",
+      "title": "Section II — Boundaries",
+      "agreeHeader": "I have read and agree to Section II",
+      "articles": [
+        ["Article IV. The Turf Clause", "Don't step into someone else's thing (project, plan, relationship, lane) without checking first. Ask before assuming it's fair game."],
+        ["Article V. The Claim Clause", "What someone called first — an idea, a spot, a plan — is theirs. Ask before you take it."],
+        ["Article VI. The Debt Clause", "A favor owed gets repaid eventually. Doesn't matter how much time passes."]
+      ],
+      "fields": [{ "id": "initials_2", "label": "Your initials", "header": "Initials — Section II", "type": "initials", "required": true, "max": 6 }]
+    },
+    {
+      "id": "section3",
+      "label": "Section III",
+      "title": "Section III — Conduct",
+      "agreeHeader": "I have read and agree to Section III",
+      "articles": [
+        ["Article VII. The No-Moves Clause", "Nobody shoots their shot at a friend's partner or ex without a green light. Ever."],
+        ["Article VIII. The Spiral Clause", "Someone visibly struggling gets checked on, not left to spiral alone."],
+        ["Article IX. The Roast Limit", "Jokes are fair game until they touch family, insecurities shared in confidence, or anything someone's asked to leave alone."]
+      ],
+      "fields": [{ "id": "initials_3", "label": "Your initials", "header": "Initials — Section III", "type": "initials", "required": true, "max": 6 }]
+    },
+    {
+      "id": "section4",
+      "label": "Section IV",
+      "title": "Section IV — The Long Haul",
+      "agreeHeader": "I have read and agree to Section IV",
+      "articles": [
+        ["Article X. The No-One-Left-Behind Clause", "Nobody gets abandoned — at an event, mid-crisis, or mid-conversation. If you came together, you leave together, or with a heads up."],
+        ["Article XI. The New Person Clause", "Someone new gets properly introduced and looped in within a reasonable window. Freezing them out is its own violation."],
+        ["Article XII. The Show-Up Clause", "When someone's going through it — breakup, loss, bad week — the group shows up. Doesn't matter whose turn it is."]
+      ],
+      "fields": [{ "id": "initials_4", "label": "Your initials", "header": "Initials — Section IV", "type": "initials", "required": true, "max": 6 }]
+    },
+    {
+      "id": "sign",
+      "label": "Sign",
+      "fields": [{ "id": "legal_name", "label": "Signature (type your full legal name)", "header": "Signature (type your full name)", "type": "text", "required": true, "max": 100 }]
+    }
+  ],
+  "finalAgreement": "Everything above is true, and I understand acceptance into Vetting is at the Council's discretion.",
+  "councilOnlyFields": ["dob", "legal_name"],
+  "import": {
+    "timestamp": "Timestamp",
+    "discordUsername": "Discord username",
+    "formDate": "Date",
+    "finalAgreement": "Final agreement"
+  }
+}

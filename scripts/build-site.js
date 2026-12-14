@@ -120,9 +120,8 @@ const gamesHtml = `<ul class="tag-list">${games.map((g) => `<li>${esc(g)}</li>`)
 const joinButton = siteCfg.inviteUrl
   ? `<a class="btn solid" href="${esc(siteCfg.inviteUrl)}" rel="noopener">Join the server</a>`
   : "";
-const intakeLink = siteCfg.intakeUrl
-  ? `<p><a class="btn" href="${esc(siteCfg.intakeUrl)}" rel="noopener">Fill in the intake form</a></p>`
-  : "";
+// The intake lives in the bot now (/m → Intake), not a web form.
+const intakeLink = `<p>In the server, run <b>/m</b> → <b>Intake</b>.</p>`;
 
 const VARS = {
   RANKS: ranks,

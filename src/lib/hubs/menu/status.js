@@ -9,6 +9,7 @@ const { setState, getState } = require("../pendingState");
 const vetting = require("../admin/vetting");
 const rank = require("../admin/rank");
 const tokensAdmin = require("../admin/tokens");
+const intake = require("../../intake");
 
 const SELF_BUTTON_ID = "mn:status:self";
 const USER_SELECT_ID = "mn:status:user";
@@ -20,7 +21,9 @@ const ADMIN_PREFIX = "mn:status:admin:";
 const ADMIN_ACTIONS = [
   ["vetting", "Vetting", ButtonStyle.Primary, vetting],
   ["rank", "Rank", ButtonStyle.Primary, rank],
-  ["tokens", "Grant/Remove Tokens", ButtonStyle.Success, tokensAdmin]
+  ["tokens", "Grant/Remove Tokens", ButtonStyle.Success, tokensAdmin],
+  // Not a flow: opens the intake in its own ephemeral message.
+  ["intake", "View intake", ButtonStyle.Secondary, { startFor: intake.replyWithIntake }]
 ];
 
 function adminComponents() {
@@ -64,9 +67,14 @@ function statusContent(targetUser, targetMember, viewingSelf) {
     checkinLine = `\n\n**CCN check-in:** every ${intervalHours}h${isCustom ? " (custom)" : ""} — last check-in: ${lastCheckin}`;
   }
 
+  const intakeRow = intake.getLatest(targetUser.id);
+  const intakeLine = intakeRow
+    ? `\n\n**Intake:** submitted ${discordTimestamp(intakeRow.submitted_at, "D")}`
+    : `\n\n**Intake:** not yet${viewingSelf ? " — `/m` → Intake" : ""}`;
+
   const tokenLines = `\n\n**Tokens:**\n${tokens.formatBalances(tokens.getBalances(targetUser.id))}`;
 
-  return `${heading} ${tierLabel}\n\n**Vetting checklist:**\n${checklistLines.join("\n")}${checkinLine}${tokenLines}`;
+  return `${heading} ${tierLabel}\n\n**Vetting checklist:**\n${checklistLines.join("\n")}${intakeLine}${checkinLine}${tokenLines}`;
 }
 
 async function handleSelf(interaction) {
@@ -134,6 +142,7 @@ async function handleAdminButton(interaction) {
   if (!action) return;
   // The flow's later screens are "ab:" components; fromMenu makes their
   // "Back to menu" return to /m instead of /a (see interactionCreate.js).
+  if (action[0] === "intake") return intake.replyWithIntake(interaction, statusTarget);
   setState(interaction.message.id, { fromMenu: true });
   return action[3].startFor(interaction, statusTarget);
 }
