@@ -10,6 +10,7 @@ const vetting = require("../admin/vetting");
 const rank = require("../admin/rank");
 const tokensAdmin = require("../admin/tokens");
 const intake = require("../../intake");
+const { VIEW_ID: VIEW_OWN_INTAKE_ID } = require("./intake");
 
 const SELF_BUTTON_ID = "mn:status:self";
 const USER_SELECT_ID = "mn:status:user";
@@ -30,6 +31,17 @@ function adminComponents() {
   return [
     new ActionRowBuilder().addComponents(
       ADMIN_ACTIONS.map(([key, label, style]) => new ButtonBuilder().setCustomId(ADMIN_PREFIX + key).setLabel(label).setStyle(style))
+    )
+  ];
+}
+
+// On your own status: "View my intake" once you've submitted one. Handled by
+// the intake hub, which only ever shows the clicker their own intake.
+function selfComponents(userId) {
+  if (!intake.getLatest(userId)) return [];
+  return [
+    new ActionRowBuilder().addComponents(
+      new ButtonBuilder().setCustomId(VIEW_OWN_INTAKE_ID).setLabel("View my intake").setEmoji("📋").setStyle(ButtonStyle.Secondary)
     )
   ];
 }
@@ -79,7 +91,7 @@ function statusContent(targetUser, targetMember, viewingSelf) {
 
 async function handleSelf(interaction) {
   const content = statusContent(interaction.user, interaction.member, true);
-  return interaction.update({ content, components: [] });
+  return interaction.update({ content, components: selfComponents(interaction.user.id) });
 }
 
 // Entry point for a main-menu "Status" click: shows the picker (view another
@@ -94,7 +106,7 @@ async function start(interaction) {
     await interaction.update({ content: "Loading status...", components: [] });
     const home = await interaction.client.guilds.fetch(process.env.GUILD_ID).catch(() => null);
     const member = home ? await home.members.fetch(interaction.user.id).catch(() => null) : null;
-    return interaction.editReply({ content: statusContent(interaction.user, member, true) });
+    return interaction.editReply({ content: statusContent(interaction.user, member, true), components: selfComponents(interaction.user.id) });
   }
 
   if (!isTrustedFewPlus(interaction.member)) {
@@ -120,7 +132,7 @@ async function handleUserSelect(interaction) {
 
   const viewingSelf = targetUser.id === interaction.user.id;
   const content = statusContent(targetUser, targetMember, viewingSelf);
-  if (viewingSelf) return interaction.editReply({ content });
+  if (viewingSelf) return interaction.editReply({ content, components: selfComponents(interaction.user.id) });
 
   setState(interaction.message.id, { statusTarget: targetUser });
   await interaction.editReply({ content, components: adminComponents() });

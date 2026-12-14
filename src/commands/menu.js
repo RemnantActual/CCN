@@ -21,6 +21,7 @@ const tokens = require("../lib/hubs/menu/tokens");
 const cyberware = require("../lib/hubs/menu/cyberware");
 const quests = require("../lib/hubs/menu/quests");
 const intake = require("../lib/hubs/menu/intake");
+const intakeRecords = require("../lib/intake");
 
 const MAIN_PREFIX = "mn:main:";
 
@@ -90,10 +91,15 @@ const CATEGORIES = [
 
 const MENU_CONTENT = `Pick a tool:\n${CATEGORIES.map((c) => `${c.emoji} ${c.name}`).join(" · ")}`;
 
-function mainMenuComponents(inHomeGuild) {
+// Intake is one-time: hidden once the member has submitted it.
+const intakeDone = (userId) => !!intakeRecords.getLatest(userId);
+
+function mainMenuComponents(inHomeGuild, userId) {
+  const hideIntake = intakeDone(userId);
   return CATEGORIES.map(({ style, actions }) =>
     actions
       .filter(([, , homeOnly]) => inHomeGuild || !homeOnly)
+      .filter(([key]) => !(key === "intake" && hideIntake))
       .map(([key, label]) => new ButtonBuilder().setCustomId(MAIN_PREFIX + key).setLabel(label).setStyle(style))
   )
     .filter((buttons) => buttons.length)
@@ -110,7 +116,7 @@ function backToMain(interaction) {
     content: MENU_CONTENT,
     embeds: [],
     attachments: [],
-    components: mainMenuComponents(interaction.guildId === process.env.GUILD_ID)
+    components: mainMenuComponents(interaction.guildId === process.env.GUILD_ID, interaction.user.id)
   });
 }
 
@@ -131,7 +137,7 @@ module.exports = {
     const file = interaction.options.getAttachment("file");
     const publicPost = interaction.options.getBoolean("public") ?? false;
 
-    await interaction.reply({ content: MENU_CONTENT, components: mainMenuComponents(interaction.guildId === process.env.GUILD_ID), flags: MessageFlags.Ephemeral });
+    await interaction.reply({ content: MENU_CONTENT, components: mainMenuComponents(interaction.guildId === process.env.GUILD_ID, interaction.user.id), flags: MessageFlags.Ephemeral });
 
     if (file || publicPost) {
       const message = await interaction.fetchReply();
@@ -150,7 +156,7 @@ module.exports = {
     if (key === "timestamp" || key === "reminder") {
       return interaction.update({
         content: `${key === "timestamp" ? "Timestamp" : "Reminder"} was retired, since Discord now has this built in.\n\n${MENU_CONTENT}`,
-        components: mainMenuComponents(interaction.guildId === process.env.GUILD_ID)
+        components: mainMenuComponents(interaction.guildId === process.env.GUILD_ID, interaction.user.id)
       });
     }
 

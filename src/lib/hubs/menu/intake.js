@@ -21,7 +21,7 @@ const MODAL_PREFIX = PREFIX + "modal:";
 const HUB_ID = PREFIX + "hub";
 const REVIEW_ID = PREFIX + "review";
 const SUBMIT_ID = PREFIX + "submit";
-const REDO_ID = PREFIX + "redo";
+const VIEW_ID = PREFIX + "view";
 
 const BUTTONS_PER_ROW = 5;
 
@@ -58,9 +58,9 @@ function hubPayload(draft, notice) {
 function submittedPayload(row) {
   const when = Math.floor(Date.parse(row.submitted_at.replace(" ", "T") + "Z") / 1000);
   return {
-    content: `**Remnant Division Intake** — submitted <t:${when}:D>. Council has it.\n\nNeed to change something? Redo starts from your last answers; you'll initial each section and sign again.`,
+    content: `**Remnant Division Intake** — submitted <t:${when}:D>. Council has it. Intake is one-time: once it's done, it's done.`,
     embeds: [],
-    components: rows([new ButtonBuilder().setCustomId(REDO_ID).setLabel("Redo intake").setStyle(ButtonStyle.Secondary)])
+    components: rows([new ButtonBuilder().setCustomId(VIEW_ID).setLabel("View my intake").setEmoji("📋").setStyle(ButtonStyle.Secondary)])
   };
 }
 
@@ -119,11 +119,10 @@ function reviewPayload() {
 
 // Main-menu "Intake" click.
 function start(interaction) {
+  // Once submitted, intake is closed: no redo.
+  const latest = intake.getLatest(interaction.user.id);
+  if (latest) return interaction.update(submittedPayload(latest));
   const draft = intake.getDraft(interaction.user.id);
-  if (!draft) {
-    const latest = intake.getLatest(interaction.user.id);
-    if (latest) return interaction.update(submittedPayload(latest));
-  }
   return interaction.update(hubPayload(draft ?? intake.ensureDraft(interaction.user.id)));
 }
 
@@ -132,6 +131,13 @@ const isIntakeComponent = (id) => id.startsWith(PREFIX);
 async function handleButton(interaction) {
   const id = interaction.customId;
   const userId = interaction.user.id;
+
+  // A member can only ever view their own intake here.
+  if (id === VIEW_ID) return intake.replyWithIntake(interaction, interaction.user);
+
+  // Buttons on an old intake message can't reopen a submitted intake.
+  const latest = intake.getLatest(userId);
+  if (latest) return interaction.update(submittedPayload(latest));
 
   if (id.startsWith(STEP_PREFIX)) {
     const step = findStep(id.slice(STEP_PREFIX.length));
@@ -147,10 +153,6 @@ async function handleButton(interaction) {
   }
 
   if (id === HUB_ID) return interaction.update(hubPayload(intake.ensureDraft(userId)));
-
-  if (id === REDO_ID) {
-    return interaction.update(hubPayload(intake.ensureDraft(userId), "Started a new intake from your last answers. Initial each section and sign again."));
-  }
 
   if (id === REVIEW_ID) {
     const draft = intake.ensureDraft(userId);
@@ -178,6 +180,10 @@ async function handleButton(interaction) {
 }
 
 function handleModalSubmit(interaction) {
+  // A form left open from before submitting can't start a new draft.
+  const latest = intake.getLatest(interaction.user.id);
+  if (latest) return interaction.update(submittedPayload(latest));
+
   const step = findStep(interaction.customId.slice(MODAL_PREFIX.length));
   const draft = intake.ensureDraft(interaction.user.id);
   if (!step) return interaction.update(hubPayload(draft));
@@ -203,4 +209,4 @@ function handleModalSubmit(interaction) {
   return interaction.update(hubPayload(draft, notice));
 }
 
-module.exports = { MODAL_PREFIX, start, isIntakeComponent, handleButton, handleModalSubmit };
+module.exports = { MODAL_PREFIX, VIEW_ID, start, isIntakeComponent, handleButton, handleModalSubmit };
