@@ -178,6 +178,8 @@ function layout(rel, meta, body) {
 <meta name="description" content="${esc(meta.description)}">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(meta.description)}">
+<meta property="og:image" content="https://remnantactual.github.io/CCN/assets/share.png">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#07090a">
 <link rel="icon" href="${FAVICON}">
 <link rel="stylesheet" href="${root}assets/style.css">
@@ -192,7 +194,7 @@ ${body.replace(/\{\{ROOT\}\}/g, root)}
 </main>
 <footer><div class="inner">
   <span>${esc(SERVER)} · CCN, the Compulsion Canary Network</span>
-  <span>Built from the bot's own data</span>
+  <span>Made by <a href="https://remnantactual.github.io/">Remnant Actual</a></span>
 </div></footer>
 </body>
 </html>
