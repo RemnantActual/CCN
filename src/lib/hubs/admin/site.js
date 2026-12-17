@@ -84,7 +84,7 @@ function orderLine() {
   const active = orders.getActiveOrder();
   const { problem } = siteOrder.status();
   if (problem) return `⚠️ The order bar is out of date. ${problem} I'll keep trying.`;
-  return active ? `Order #${active.id} is scrolling at the top. It comes down when the order ends.` : "No order is active, so the bar at the top is hidden. `/a` → Order fills it.";
+  return active ? `Order #${active.id} is scrolling at the top. It comes down when the order ends.` : "No order is active, so the bar at the top scrolls its usual text. `/a` → Order replaces it.";
 }
 
 function start(interaction) {

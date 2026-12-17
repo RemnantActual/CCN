@@ -466,3 +466,10 @@ CREATE TABLE IF NOT EXISTS intake_responses (
 );
 
 CREATE INDEX IF NOT EXISTS idx_intake_responses_discord ON intake_responses(discord_id);
+
+-- Birthday pings already sent, one per member per year (src/lib/birthdays.js).
+CREATE TABLE IF NOT EXISTS birthday_pings (
+  discord_id TEXT NOT NULL,
+  year INTEGER NOT NULL,
+  PRIMARY KEY (discord_id, year)
+);

@@ -42,7 +42,7 @@ function hubPayload(draft, notice) {
     "**Remnant Division Intake** — your first step out of Vetting.",
     notice ? `\n${notice}` : "",
     "\n" + lines.join("\n"),
-    ready ? "\nAll steps done — review and submit when you're ready." : "\nPick a step. Your answers save as you go. Only Council sees your date of birth and legal name."
+    ready ? "\nAll steps done — review and submit when you're ready." : "\nPick a step. Your answers save as you go. Only Council sees your date of birth and legal name. Trusted Few get a heads-up on your birthday, never your age."
   ].join("\n");
 
   const buttons = steps.map((s) =>

@@ -9,6 +9,7 @@ const { runOrderSweep } = require("./orders/orders");
 const siteOrder = require("./orders/siteOrder");
 const { runQuestSweep } = require("./quests/board");
 const { pollUploads } = require("./uploads");
+const { runBirthdaySweep } = require("./birthdays");
 
 const MS_PER_HOUR = 3600000;
 
@@ -135,6 +136,9 @@ async function runPersonalReminderSweep(client) {
 function startScheduler(client) {
   cron.schedule(config.ccn.sweepCronExpression, () => {
     runMissedCheckinSweep(client).catch((err) => console.error("CCN sweep failed:", err));
+  });
+  cron.schedule("0 * * * *", () => {
+    runBirthdaySweep(client).catch((err) => console.error("Birthday sweep failed:", err));
   });
   cron.schedule("* * * * *", () => {
     runTaskReminderSweep(client).catch((err) => console.error("Task reminder sweep failed:", err));
