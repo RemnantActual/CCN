@@ -8,6 +8,7 @@ const OWNER = REPO.split("/")[0];
 const PAGE_URL = "https://remnantactual.github.io/MessageBoard/";
 const NOTICE = /^\s*notice\s*(?::|$)\s*/i; // same rule as the page
 const LORE = /^\s*lore\s*:\s*/i; // "Lore: Title" goes on the Lore tab; same rule as the page
+const PROJECT = /^\s*project\s*:\s*/i; // "Project: Title" goes on the Projects tab; same rule as the page
 const SONGS = /^Songs \d{4}$/; // data for the Song of the Day tab, see lib/songs.js; not a post
 const CACHE_MS = 30 * 1000;
 
@@ -17,10 +18,26 @@ const CACHE_MS = 30 * 1000;
 const guard = (s) => s.replace(/(^|[^\w/])@(?=\w)/g, "$1@⁠");
 const unguard = (s) => s.replace(/@⁠/g, "@");
 
-// Banner colours, by the names the page's stylesheet knows. Stored as a hidden
-// comment on the post's first line, which GitHub never displays.
+// What the page's stylesheet and script know, by name.
 const COLORS = ["none", "purple", "blue", "green", "gold", "orange", "red", "grey"];
-const COLOR_LINE = /^<!-- color: (\w+) -->\r?\n/;
+const LOOKS = ["none", "signal", "horizon", "candle"];
+const STATUSES = ["active", "planned", "paused", "done"];
+// A post's settings are hidden comments on its first lines, which GitHub never
+// displays: "<!-- color: red -->". "order" marks one that belongs to an /a Order.
+const SETTINGS = ["color", "date", "look", "status", "due", "order"];
+const SETTING_LINE = /^\s*<!-- (color|date|look|status|due|order): ([^\n]*?) -->[^\S\n]*(?:\n|$)/;
+
+// "2026-12-31" or "12/31/26" -> "2026-12-31"; empty -> null.
+function toDate(text) {
+  const t = text.trim();
+  if (!t) return null;
+  const iso = t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/), us = t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}|\d\d)$/);
+  const [y, m, d] = iso ? iso.slice(1) : us ? [us[3].padStart(4, "20"), us[1], us[2]] : [];
+  const date = y && `${y}-${m.padStart(2, "0")}-${d.padStart(2, "0")}`;
+  const real = date && new Date(`${date}T00:00Z`);
+  if (!real || Number.isNaN(real.getTime()) || real.toISOString().slice(0, 10) !== date) throw new Error(`"${t}" isn't a date I can read. Type it like 12/31/26.`);
+  return date;
+}
 
 // People type Discord's formatting. GitHub shares most of it, but reads __x__ as
 // bold and doesn't know -# small text. Code and links are left alone.
@@ -37,12 +54,13 @@ const toDiscord = (text) => outsideCode(text, (t) => t
   .replace(/^<sub>(.+)<\/sub>$/gm, "-# $1")
   .replace(/<ins>(.+?)<\/ins>/g, "__$1__"));
 
-const writeBody = (body, color) =>
-  (COLORS.includes(color) && color !== "none" ? `<!-- color: ${color} -->\n` : "") + guard(toGitHub(body));
+const writeBody = (body, settings = {}) =>
+  SETTINGS.filter((k) => settings[k] && settings[k] !== "none").map((k) => `<!-- ${k}: ${settings[k]} -->\n`).join("") + guard(toGitHub(body));
 function readBody(raw) {
-  const text = (raw ?? "").replace(/\r\n/g, "\n");
-  const color = text.match(COLOR_LINE)?.[1];
-  return { color: COLORS.includes(color) ? color : "none", body: toDiscord(unguard(text.replace(COLOR_LINE, ""))) };
+  let text = (raw ?? "").replace(/\r\n/g, "\n");
+  const settings = {};
+  for (let m; (m = text.match(SETTING_LINE)); text = text.slice(m[0].length)) settings[m[1]] = m[2];
+  return { settings, body: toDiscord(unguard(text)) };
 }
 
 const isConnected = () => Boolean(process.env.SITE_GITHUB_TOKEN);
@@ -67,9 +85,10 @@ async function github(method, path, body) {
 const toPost = (issue) => {
   const isNotice = NOTICE.test(issue.title);
   const isLore = LORE.test(issue.title);
-  const title = unguard(issue.title.replace(NOTICE, "").replace(LORE, "")).trim();
-  const { body, color } = readBody(issue.body);
-  return { id: issue.number, isNotice, isLore, title, body, color, label: isNotice ? `Notice: ${title || body.replace(/\s+/g, " ")}` : title };
+  const isProject = PROJECT.test(issue.title);
+  const title = unguard(issue.title.replace(NOTICE, "").replace(LORE, "").replace(PROJECT, "")).trim();
+  const { body, settings } = readBody(issue.body);
+  return { id: issue.number, isNotice, isLore, isProject, title, body, settings, at: settings.date ?? issue.created_at?.slice(0, 10), label: isNotice ? `Notice: ${title || body.replace(/\s+/g, " ")}` : title };
 };
 
 // Short cache so autocomplete doesn't call GitHub on every keystroke.
@@ -80,23 +99,26 @@ async function openIssues() {
 }
 async function list() {
   if (Date.now() - cache.at < CACHE_MS) return cache.posts;
-  cache = { at: Date.now(), posts: (await openIssues()).filter((i) => !SONGS.test(i.title)).map(toPost) };
+  cache = { at: Date.now(), posts: (await openIssues()).filter((i) => !SONGS.test(i.title)).map(toPost).filter((p) => !p.settings.order) };
   return cache.posts;
 }
 const forget = () => { cache = { at: 0, posts: [] }; };
 
-async function create(title, body, color) {
-  const issue = await github("POST", "", { title: guard(title), body: writeBody(body, color) });
+async function create(title, body, settings) {
+  const issue = await github("POST", "", { title: guard(title), body: writeBody(body, settings) });
   forget();
+  if (issue.user.login !== OWNER) await github("PATCH", `/${issue.number}`, { state: "closed" }).catch(() => {}); // nobody would ever see it
   if (issue.user.login !== OWNER) throw new Error(`The token belongs to ${issue.user.login}, so the page won't show this. It needs to be ${OWNER}'s token.`);
   return issue.number;
 }
-const postNotice = (body, color) => create("Notice", body, color);
+const postNotice = (body, settings) => create("Notice", body, settings);
 const postAnnouncement = create;
 const postLore = (title, body) => create(`Lore: ${title}`, body);
+const postProject = (title, body, settings) => create(`Project: ${title}`, body, settings);
 
-async function edit(id, { title, body, color }) {
-  await github("PATCH", `/${id}`, { ...(title && { title: guard(title) }), body: writeBody(body, color) });
+// Replaces all of the post's settings, so pass the ones it should keep too.
+async function edit(id, { title, body, settings }) {
+  await github("PATCH", `/${id}`, { ...(title && { title: guard(title) }), body: writeBody(body, settings) });
   forget();
 }
 // Closing hides a post from the page; reopening the issue brings it back.
@@ -105,6 +127,19 @@ async function remove(id) {
   forget();
 }
 
+async function restore(id) {
+  await github("PATCH", `/${id}`, { state: "open" });
+  forget();
+}
+
+// The active /a Order, kept in step by lib/orders/siteOrder.js.
+const listOrders = async () => (await openIssues()).map((i) => ({ id: i.number, order: readBody(i.body).settings.order })).filter((o) => o.order);
+async function saveOrder(id, { title, body, due, order }) {
+  if (!id) return create(`Order: ${title}`, body, { due, order });
+  await edit(id, { title: `Order: ${title}`, body, settings: { due, order } });
+  return id;
+}
+
 const saveIssue = (number, data) => github(number ? "PATCH" : "POST", number ? `/${number}` : "", data);
 
-module.exports = { SONGS, openIssues, saveIssue, PAGE_URL, COLORS, isConnected, list, postNotice, postAnnouncement, postLore, edit, remove, forget };
+module.exports = { SONGS, openIssues, saveIssue, PAGE_URL, COLORS, LOOKS, STATUSES, toDate, isConnected, list, postNotice, postAnnouncement, postLore, postProject, edit, remove, restore, listOrders, saveOrder, forget };

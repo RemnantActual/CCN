@@ -13,6 +13,8 @@ const {
 const config = require("../../../config");
 const tokens = require("../../tokens");
 const orders = require("../../orders/orders");
+const siteOrder = require("../../orders/siteOrder");
+const site = require("../../site");
 const { TYPES, getType } = require("../../orders/types");
 const { isTrustedFewPlus } = require("../../permissions");
 const { setState, getState, clearState } = require("../pendingState");
@@ -147,7 +149,7 @@ function previewStep(state) {
     .setTitle("📜 New order (preview)")
     .spliceFields(1, 1, { name: "Deadline", value: deadline[2] ? `${deadline[1]} after posting` : "None" });
   return {
-    content: `Preview. Post it to <#${config.channels.orders}>?`,
+    content: `Preview. Post it to <#${config.channels.orders}>?${site.isConnected() ? ` It also scrolls at the top of <${site.PAGE_URL}>, which anyone can see.` : ""}`,
     embeds: [embed],
     components: [
       new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId(POST_ID).setLabel("Post order").setStyle(ButtonStyle.Success), abortButton())
@@ -438,7 +440,14 @@ async function post(interaction, state) {
   const warning = await orders.startOrder(interaction.client, live);
   const sent = await orders.announce(interaction.client, live);
   const content = sent ? `Order #${live.id} posted: ${sent.url}` : `Order #${live.id} is active, but posting the announcement failed. Check my permissions in <#${config.channels.orders}>.`;
-  return interaction.editReply({ content: warning ? `${content}\n⚠️ ${warning}` : content });
+  await interaction.editReply({ content: warning ? `${content}\n⚠️ ${warning}` : content });
+  return siteNote(interaction, warning ? `${content}\n⚠️ ${warning}` : content, `It's on the [website](<${site.PAGE_URL}>) too.`);
+}
+
+// The order itself is done by now; this updates the website and adds how that went.
+async function siteNote(interaction, content, done) {
+  const { connected, problem } = await siteOrder.sync(interaction.client);
+  if (connected) return interaction.editReply({ content: `${content}\n${problem ? `⚠️ The website didn't update. ${problem} I'll keep trying.` : done}` });
 }
 
 async function handlePanelButton(interaction) {
@@ -483,7 +492,9 @@ async function handlePanelButton(interaction) {
     const status = id.endsWith("end") ? "ended" : "cancelled";
     await interaction.update({ content: "Closing...", embeds: [], components: [] });
     const closed = await orders.endOrder(interaction.client, active.id, status, interaction.user.id);
-    return interaction.editReply({ content: closed ? `Order #${active.id} ${status}. Summary posted.` : "That order was already closed." });
+    const content = closed ? `Order #${active.id} ${status}. Summary posted.` : "That order was already closed.";
+    await interaction.editReply({ content });
+    return siteNote(interaction, content, "It's off the website too.");
   }
 }
 

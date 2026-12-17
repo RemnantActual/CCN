@@ -6,6 +6,7 @@ const { effectiveIntervalHours } = require("./checkins");
 const { runGameRoundSweep } = require("./hubs/games/cardGame");
 const { missedCheckinPokeButton, clearPokeDms } = require("./hubs/admin/poke");
 const { runOrderSweep } = require("./orders/orders");
+const siteOrder = require("./orders/siteOrder");
 const { runQuestSweep } = require("./quests/board");
 const { pollUploads } = require("./uploads");
 
@@ -150,7 +151,9 @@ function startScheduler(client) {
   });
   // /a Order: deadline expiry, and a minute of credit for voice orders.
   cron.schedule("* * * * *", () => {
-    runOrderSweep(client).catch((err) => console.error("Order sweep failed:", err));
+    runOrderSweep(client)
+      .catch((err) => console.error("Order sweep failed:", err))
+      .then(() => siteOrder.tick(client)); // after it, so an order that just expired comes off the website
   });
   // Quest board: expire past-deadline quests, refund expired bounties.
   cron.schedule("* * * * *", () => {

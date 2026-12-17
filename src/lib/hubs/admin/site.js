@@ -15,6 +15,8 @@ const { requireTier } = require("../../permissions");
 const { setState, getState, clearState } = require("../pendingState");
 const site = require("../../site");
 const songs = require("../../songs");
+const orders = require("../../orders/orders");
+const siteOrder = require("../../orders/siteOrder");
 const { ANNOUNCEMENT_COLORS } = require("../../embeds");
 
 // /a -> Site (Council). Updates the public message board page; see lib/site.js.
@@ -24,6 +26,8 @@ const NOTICE_ID = PREFIX + "notice";
 const ANNOUNCE_ID = PREFIX + "announce";
 const SONG_ID = PREFIX + "song";
 const LORE_ID = PREFIX + "lore";
+const PROJECT_ID = PREFIX + "project";
+const RESTORE_PREFIX = PREFIX + "restore:";
 const EDIT_ID = PREFIX + "edit";
 const REMOVE_ID = PREFIX + "remove";
 const EDIT_SELECT_ID = PREFIX + "pick:edit";
@@ -32,6 +36,8 @@ const EDIT_SONG_SELECT_ID = PREFIX + "pick:edit-song";
 const REMOVE_SONG_SELECT_ID = PREFIX + "pick:remove-song";
 const EDIT_LORE_SELECT_ID = PREFIX + "pick:edit-lore";
 const REMOVE_LORE_SELECT_ID = PREFIX + "pick:remove-lore";
+const EDIT_PROJECT_SELECT_ID = PREFIX + "pick:edit-project";
+const REMOVE_PROJECT_SELECT_ID = PREFIX + "pick:remove-project";
 const NOTICE_MODAL_ID = PREFIX + "modal:notice";
 const ANNOUNCE_MODAL_ID = PREFIX + "modal:announce";
 const EDIT_MODAL_ID = PREFIX + "modal:edit";
@@ -40,13 +46,17 @@ const SONG_MODAL_ID = PREFIX + "modal:song";
 const EDIT_SONG_MODAL_ID = PREFIX + "modal:edit-song";
 const LORE_MODAL_ID = PREFIX + "modal:lore";
 const EDIT_LORE_MODAL_ID = PREFIX + "modal:edit-lore";
-const MODAL_IDS = [LORE_MODAL_ID, EDIT_LORE_MODAL_ID, NOTICE_MODAL_ID, ANNOUNCE_MODAL_ID, EDIT_MODAL_ID, EDIT_NOTICE_MODAL_ID, SONG_MODAL_ID, EDIT_SONG_MODAL_ID];
+const PROJECT_MODAL_ID = PREFIX + "modal:project";
+const EDIT_PROJECT_MODAL_ID = PREFIX + "modal:edit-project";
+const MODAL_IDS = [PROJECT_MODAL_ID, EDIT_PROJECT_MODAL_ID, LORE_MODAL_ID, EDIT_LORE_MODAL_ID, NOTICE_MODAL_ID, ANNOUNCE_MODAL_ID, EDIT_MODAL_ID, EDIT_NOTICE_MODAL_ID, SONG_MODAL_ID, EDIT_SONG_MODAL_ID];
 
 const MAX_TITLE = 200;
 const MAX_BODY = 4000; // Discord's own limit for a modal text box
 const MAX_CAPTION = 1000;
 
 const SWATCHES = { none: "⚫", purple: "🟣", blue: "🔵", green: "🟢", gold: "🟡", orange: "🟠", red: "🔴", grey: "⚪" };
+const LOOK_NAMES = { none: "Normal", signal: "Green camera footage", horizon: "Black and white", candle: "One lit candle" };
+const STATUS_NAMES = { active: "Active", planned: "Planned", paused: "On hold", done: "Done" };
 const FORMATTING = "**bold** *italic* __underline__ ~~strike~~ # heading  - list  > quote  [text](link)";
 
 const isSiteComponent = (id) => id.startsWith(PREFIX);
@@ -57,14 +67,24 @@ function components() {
     new ActionRowBuilder().addComponents(
       button(NOTICE_ID, "New notice", ButtonStyle.Primary),
       button(ANNOUNCE_ID, "New announcement", ButtonStyle.Primary),
+      button(PROJECT_ID, "New project", ButtonStyle.Primary),
       button(SONG_ID, "SOTD", ButtonStyle.Primary),
       button(LORE_ID, "New lore", ButtonStyle.Primary)
     ),
     new ActionRowBuilder().addComponents(
       button(EDIT_ID, "Edit", ButtonStyle.Secondary),
-      button(REMOVE_ID, "Remove", ButtonStyle.Danger)
+      button(REMOVE_ID, "Remove", ButtonStyle.Danger),
+      new ButtonBuilder().setLabel("Open the page").setStyle(ButtonStyle.Link).setURL(site.PAGE_URL)
     )
   ];
+}
+
+// Orders get onto the page by themselves, so this only says where things stand.
+function orderLine() {
+  const active = orders.getActiveOrder();
+  const { problem } = siteOrder.status();
+  if (problem) return `⚠️ The order bar is out of date. ${problem} I'll keep trying.`;
+  return active ? `Order #${active.id} is scrolling at the top. It comes down when the order ends.` : "No order is active, so the bar at the top is hidden. `/a` → Order fills it.";
 }
 
 function start(interaction) {
@@ -72,7 +92,7 @@ function start(interaction) {
     return interaction.update({ content: "The website isn't connected yet. Add `SITE_GITHUB_TOKEN` to the bot's `.env` and restart it.", components: [] });
   }
   return interaction.update({
-    content: `What do you want to do on <${site.PAGE_URL}>?\nA notice is the banner at the top. Announcements are listed below it. SOTD adds today's song to the Song of the Day tab, and lore goes on the Lore tab.`,
+    content: `What do you want to do on <${site.PAGE_URL}>?\nA notice is the banner at the top. Announcements are listed below it. Projects, SOTD (today's song) and lore each go on their own tab.\n${orderLine()}`,
     components: components()
   });
 }
@@ -97,21 +117,47 @@ async function postInDiscord(interaction, channelId, message) {
 }
 const chosenChannel = (interaction) => interaction.fields.getSelectedChannels("discord")?.first()?.id;
 
-function form(id, heading, { withTitle = false, withColor = true, isNew = false, title, body, color = "none" } = {}) {
-  const input = (key, style, max, value) => {
-    const field = new TextInputBuilder().setCustomId(key).setStyle(style).setMaxLength(max).setRequired(true);
+// `ask` lists the settings the form has, in order. Discord allows 5 boxes in one form.
+function form(id, heading, { withTitle = false, ask = [], isNew = false, title, body, settings = {} } = {}) {
+  const input = (key, style, max, value, required = true) => {
+    const field = new TextInputBuilder().setCustomId(key).setStyle(style).setMaxLength(max).setRequired(required);
     return value ? field.setValue(value) : field;
   };
-  const colors = new StringSelectMenuBuilder().setCustomId("color").addOptions(
-    site.COLORS.map((c) => ({ label: c === "none" ? "No color" : c[0].toUpperCase() + c.slice(1), value: c, emoji: SWATCHES[c], default: c === color }))
-  );
+  const pick = (key, options, chosen) => new StringSelectMenuBuilder().setCustomId(key).addOptions(options.map((o) => ({ ...o, default: o.value === (chosen ?? options[0].value) })));
+  const boxes = {
+    color: () => new LabelBuilder().setLabel("Banner color")
+      .setStringSelectMenuComponent(pick("color", site.COLORS.map((c) => ({ label: c === "none" ? "No color" : c[0].toUpperCase() + c.slice(1), value: c, emoji: SWATCHES[c] })), settings.color)),
+    look: () => new LabelBuilder().setLabel("Look").setDescription("Anything but Normal replaces the banner color.")
+      .setStringSelectMenuComponent(pick("look", site.LOOKS.map((l) => ({ label: LOOK_NAMES[l], value: l })), settings.look)),
+    status: () => new LabelBuilder().setLabel("Status").setDescription("Done ones fold away at the bottom of the tab.")
+      .setStringSelectMenuComponent(pick("status", site.STATUSES.map((s) => ({ label: STATUS_NAMES[s], value: s })), settings.status)),
+    date: () => new LabelBuilder().setLabel("Date shown").setDescription("Like 12/31/26. Leave it empty for the day it was posted.")
+      .setTextInputComponent(input("date", TextInputStyle.Short, 10, settings.date?.slice(0, 10), false)),
+    due: () => new LabelBuilder().setLabel("Due date").setDescription("Optional. Like 12/31/26.")
+      .setTextInputComponent(input("due", TextInputStyle.Short, 10, settings.due?.slice(0, 10), false))
+  };
   return new ModalBuilder().setCustomId(id).setTitle(heading).addLabelComponents(
     ...(withTitle ? [new LabelBuilder().setLabel("Title").setTextInputComponent(input("title", TextInputStyle.Short, MAX_TITLE, title))] : []),
-    new LabelBuilder().setLabel("Message").setDescription(FORMATTING).setTextInputComponent(input("body", TextInputStyle.Paragraph, MAX_BODY, body)),
-    ...(withColor ? [new LabelBuilder().setLabel("Banner color").setStringSelectMenuComponent(colors)] : []),
+    // With a title, a post can be just that.
+    new LabelBuilder().setLabel("Message").setDescription(FORMATTING).setTextInputComponent(input("body", TextInputStyle.Paragraph, MAX_BODY, body, !withTitle)),
+    ...ask.map((key) => boxes[key]()),
     ...(isNew ? [alsoPost()] : [])
   );
 }
+
+// Every kind of post: its form, and how to save and link to it.
+const KINDS = {
+  [NOTICE_MODAL_ID]: { ask: ["color"], create: (t, body, s) => site.postNotice(body, s), hash: () => "" },
+  [EDIT_NOTICE_MODAL_ID]: { ask: ["color"], saved: () => "Notice", hash: () => "" },
+  [ANNOUNCE_MODAL_ID]: { withTitle: true, ask: ["color", "look"], create: site.postAnnouncement, hash: (n) => `#post-${n}` },
+  [EDIT_MODAL_ID]: { withTitle: true, ask: ["color", "look", "date"], saved: (t) => t, hash: (n) => `#post-${n}` },
+  [LORE_MODAL_ID]: { withTitle: true, ask: [], create: site.postLore, hash: (n) => `#lore-${n}` },
+  [EDIT_LORE_MODAL_ID]: { withTitle: true, ask: [], saved: (t) => `Lore: ${t}`, hash: (n) => `#lore-${n}` },
+  [PROJECT_MODAL_ID]: { withTitle: true, ask: ["status", "due"], create: site.postProject, hash: (n) => `#project-${n}` },
+  [EDIT_PROJECT_MODAL_ID]: { withTitle: true, ask: ["status", "due"], saved: (t) => `Project: ${t}`, hash: (n) => `#project-${n}` }
+};
+const newForm = (id, heading) => form(id, heading, { ...KINDS[id], isNew: true });
+const editForm = (id, heading, post) => form(id, heading, { ...KINDS[id], ...post });
 
 // With a song, the form edits it; without, it adds today's.
 function songForm(song) {
@@ -133,10 +179,12 @@ function songForm(song) {
 async function handleButton(interaction) {
   const tier = await requireTier(interaction, "council");
   if (!tier) return;
-  if (interaction.customId === NOTICE_ID) return interaction.showModal(form(NOTICE_MODAL_ID, "New notice", { isNew: true }));
-  if (interaction.customId === ANNOUNCE_ID) return interaction.showModal(form(ANNOUNCE_MODAL_ID, "New announcement", { withTitle: true, isNew: true }));
+  if (interaction.customId === NOTICE_ID) return interaction.showModal(newForm(NOTICE_MODAL_ID, "New notice"));
+  if (interaction.customId === ANNOUNCE_ID) return interaction.showModal(newForm(ANNOUNCE_MODAL_ID, "New announcement"));
+  if (interaction.customId === PROJECT_ID) return interaction.showModal(newForm(PROJECT_MODAL_ID, "New project"));
   if (interaction.customId === SONG_ID) return interaction.showModal(songForm());
-  if (interaction.customId === LORE_ID) return interaction.showModal(form(LORE_MODAL_ID, "New lore", { withTitle: true, withColor: false, isNew: true }));
+  if (interaction.customId === LORE_ID) return interaction.showModal(newForm(LORE_MODAL_ID, "New lore"));
+  if (interaction.customId.startsWith(RESTORE_PREFIX)) return handleRestore(interaction);
 
   const removing = interaction.customId === REMOVE_ID;
   await interaction.deferUpdate(); // ack before network I/O
@@ -150,17 +198,20 @@ async function handleButton(interaction) {
 
   // Kept with the message so picking one can open its form straight away.
   // 25 is Discord's cap for one menu; newest first.
-  const shown = posts.filter((p) => !p.isLore).slice(0, 25);
+  const shown = posts.filter((p) => !p.isLore && !p.isProject).slice(0, 25);
+  const shownProjects = posts.filter((p) => p.isProject).slice(0, 25);
   const shownLore = posts.filter((p) => p.isLore).slice(0, 25);
   const shownSongs = allSongs.slice(0, 25);
-  setState(interaction.message.id, { sitePosts: [...shown, ...shownLore], siteSongs: shownSongs });
+  setState(interaction.message.id, { sitePosts: [...shown, ...shownProjects, ...shownLore], siteSongs: shownSongs });
   const menu = (id, placeholder, options) =>
     new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId(id).setPlaceholder(placeholder).addOptions(options));
-  const postOptions = (list) => list.map((p) => ({ label: p.label.slice(0, 100) || `Post ${p.id}`, value: String(p.id) }));
+  const about = (p) => [p.isProject && STATUS_NAMES[p.settings.status ?? "active"], p.settings.due && `due ${p.settings.due}`, !p.isProject && !p.isLore && p.at].filter(Boolean).join(" · ");
+  const postOptions = (list) => list.map((p) => ({ label: p.label.slice(0, 100) || `Post ${p.id}`, value: String(p.id), ...(about(p) && { description: about(p).slice(0, 100) }) }));
   return interaction.editReply({
     content: removing ? "What do you want to take down?" : "What do you want to edit?",
     components: [
       ...(shown.length ? [menu(removing ? REMOVE_SELECT_ID : EDIT_SELECT_ID, "Pick a post...", postOptions(shown))] : []),
+      ...(shownProjects.length ? [menu(removing ? REMOVE_PROJECT_SELECT_ID : EDIT_PROJECT_SELECT_ID, "Pick a project...", postOptions(shownProjects))] : []),
       ...(shownLore.length ? [menu(removing ? REMOVE_LORE_SELECT_ID : EDIT_LORE_SELECT_ID, "Pick a lore entry...", postOptions(shownLore))] : []),
       ...(shownSongs.length ? [menu(removing ? REMOVE_SONG_SELECT_ID : EDIT_SONG_SELECT_ID, "Pick a recent song...",
         shownSongs.map((s) => ({ label: s.title.slice(0, 100), description: `${s.date} · ${s.artist}`.slice(0, 100), value: s.id })))] : [])
@@ -175,13 +226,13 @@ async function handleSelect(interaction) {
   const post = getState(interaction.message.id).sitePosts?.find((p) => String(p.id) === interaction.values[0]);
   if (!post) return interaction.update({ content: "That list went stale. Pick again:", components: components() });
 
-  if ([REMOVE_SELECT_ID, REMOVE_LORE_SELECT_ID].includes(interaction.customId)) {
+  if ([REMOVE_SELECT_ID, REMOVE_LORE_SELECT_ID, REMOVE_PROJECT_SELECT_ID].includes(interaction.customId)) {
     await interaction.update({ content: "Taking it down...", components: [] });
     clearState(interaction.message.id);
     try {
       await site.remove(post.id);
       console.log(`Website post ${post.id} removed by ${interaction.user.tag}`);
-      return interaction.editReply({ content: `Taken down: **${post.label.slice(0, 150)}**. It'll be gone from the page in a minute or so.` });
+      return interaction.editReply({ content: `Taken down: **${post.label.slice(0, 150)}**. It'll be gone from the page in a minute or so.`, components: [undoRow(post.id)] });
     } catch (err) {
       return interaction.editReply({ content: `Couldn't take it down. ${err.message}` });
     }
@@ -190,11 +241,26 @@ async function handleSelect(interaction) {
   if (post.body.length > MAX_BODY || post.title.length > MAX_TITLE) {
     return interaction.update({ content: "That post is too long to edit in Discord. Edit it on GitHub instead.", components: components() });
   }
-  setState(interaction.message.id, { sitePostId: post.id });
+  setState(interaction.message.id, { sitePost: post });
   // A notice written on GitHub can keep its text in the title; show it as the message.
-  if (post.isNotice) return interaction.showModal(form(EDIT_NOTICE_MODAL_ID, "Edit notice", { body: post.body || post.title, color: post.color }));
-  if (post.isLore) return interaction.showModal(form(EDIT_LORE_MODAL_ID, "Edit lore", { withTitle: true, withColor: false, title: post.title, body: post.body }));
-  return interaction.showModal(form(EDIT_MODAL_ID, "Edit announcement", { withTitle: true, title: post.title, body: post.body, color: post.color }));
+  if (post.isNotice) return interaction.showModal(editForm(EDIT_NOTICE_MODAL_ID, "Edit notice", { ...post, body: post.body || post.title }));
+  if (post.isLore) return interaction.showModal(editForm(EDIT_LORE_MODAL_ID, "Edit lore", post));
+  if (post.isProject) return interaction.showModal(editForm(EDIT_PROJECT_MODAL_ID, "Edit project", post));
+  return interaction.showModal(editForm(EDIT_MODAL_ID, "Edit announcement", post));
+}
+
+// The post's number is in the button itself, so undoing still works after a restart.
+const undoRow = (id) => new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId(RESTORE_PREFIX + id).setLabel("Put it back").setStyle(ButtonStyle.Secondary));
+async function handleRestore(interaction) {
+  const id = interaction.customId.slice(RESTORE_PREFIX.length);
+  await interaction.update({ content: "Putting it back...", components: [] });
+  try {
+    await site.restore(id);
+    console.log(`Website post ${id} restored by ${interaction.user.tag}`);
+    return interaction.editReply({ content: "It's back. It'll show on the page in a minute or so." });
+  } catch (err) {
+    return interaction.editReply({ content: `Couldn't put it back. ${err.message}`, components: [undoRow(id)] });
+  }
 }
 
 async function handleSongSelect(interaction) {
@@ -246,24 +312,24 @@ async function handleModal(interaction) {
   if ([SONG_MODAL_ID, EDIT_SONG_MODAL_ID].includes(interaction.customId)) return handleSongModal(interaction);
   const id = interaction.customId;
   const body = interaction.fields.getTextInputValue("body").trim();
-  const isNotice = [NOTICE_MODAL_ID, EDIT_NOTICE_MODAL_ID].includes(id), isLore = [LORE_MODAL_ID, EDIT_LORE_MODAL_ID].includes(id);
-  const title = !isNotice ? interaction.fields.getTextInputValue("title").trim() : "";
-  const [color] = isLore ? ["none"] : interaction.fields.getStringSelectValues("color");
-  const channelId = [NOTICE_MODAL_ID, ANNOUNCE_MODAL_ID, LORE_MODAL_ID].includes(id) ? chosenChannel(interaction) : undefined;
-  const { sitePostId } = getState(interaction.message.id);
+  const kind = KINDS[id];
+  const title = kind.withTitle ? interaction.fields.getTextInputValue("title").trim() : "";
+  const asked = kind.ask.map((key) => [key, ["date", "due"].includes(key) ? interaction.fields.getTextInputValue(key) : interaction.fields.getStringSelectValues(key)[0]]);
+  const channelId = kind.create ? chosenChannel(interaction) : undefined;
+  const { sitePost } = getState(interaction.message.id);
 
   await interaction.update({ content: "Saving...", components: [] }); // ack before network I/O
   clearState(interaction.message.id);
   try {
-    let number = sitePostId;
-    if (id === NOTICE_MODAL_ID) number = await site.postNotice(body, color);
-    else if (id === ANNOUNCE_MODAL_ID) number = await site.postAnnouncement(title, body, color);
-    else if (id === LORE_MODAL_ID) number = await site.postLore(title, body);
-    else if (!sitePostId) throw new Error("The form was open too long. Start over with `/a`.");
-    else await site.edit(sitePostId, { title: isNotice ? "Notice" : isLore ? `Lore: ${title}` : title, body, color });
+    if (!kind.create && !sitePost) throw new Error("The form was open too long. Start over with `/a`.");
+    // Settings the form doesn't have stay as they were.
+    const settings = { ...(kind.create ? {} : sitePost.settings) };
+    for (const [key, value] of asked) settings[key] = ["date", "due"].includes(key) ? site.toDate(value) : value;
+    const number = kind.create ? await kind.create(title, body, settings) : sitePost.id;
+    if (!kind.create) await site.edit(number, { title: kind.saved(title), body, settings });
     console.log(`Website ${id.slice(PREFIX.length)} by ${interaction.user.tag}`);
-    const url = site.PAGE_URL + (isLore ? `#lore-${number}` : isNotice ? "" : `#post-${number}`);
-    const embed = new EmbedBuilder().setTitle(title || "Notice").setURL(url).setDescription(body).setColor(ANNOUNCEMENT_COLORS[color]?.color ?? null);
+    const url = site.PAGE_URL + kind.hash(number);
+    const embed = new EmbedBuilder().setTitle(title || "Notice").setURL(url).setDescription(body || null).setColor(ANNOUNCEMENT_COLORS[settings.color]?.color ?? null);
     const note = await postInDiscord(interaction, channelId, { embeds: [embed] });
     return interaction.editReply({ content: `Done. It'll show on <${url}> in a minute or so.${note}` });
   } catch (err) {
