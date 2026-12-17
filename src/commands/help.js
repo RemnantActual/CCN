@@ -12,7 +12,7 @@ const AGENT_COMMANDS = [
 ];
 
 const ADMIN_COMMANDS = [
-  "`/a` — admin actions (Checkins, Meetup, Rank, Warn, Vetting, Order, Tokens, Cyberware, and — Council only — Council Contact, Purge DMs, Purge Channel, Echo, Announcement) as buttons instead of separate commands"
+  "`/a` — admin actions (Checkins, Meetup, Rank, Warn, Vetting, Order, Tokens, Cyberware, and — Council only — Council Contact, Purge DMs, Purge Channel, Echo, Announcement, Site) as buttons instead of separate commands"
 ];
 
 module.exports = {

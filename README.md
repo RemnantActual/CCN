@@ -29,6 +29,8 @@ referrals, custom roles, cyberware, and a pile of everyday tools.
    PURGE_ALL_CHANNELS_PHRASE=some-random-string-only-council-knows
    # Optional: the Python that has maigret installed, if it isn't the `python` on pm2's PATH
    MAIGRET_PYTHON=
+   # Optional: lets /a -> Site update the message board page (see Website below)
+   SITE_GITHUB_TOKEN=
    ```
    `GUILD_ID` is the home server: guild-scoped commands register there, and home-only tools (Task, Tokens, Cyberware, Quests) only appear in `/m` when it's run there.
    `PURGE_ALL_CHANNELS_PHRASE` gates the "all channels" scope of Purge Channel (see below) — anyone who knows it and holds Council can wipe every text channel in the server, so treat it like a secret and hand it out sparingly. It's optional in the sense that the bot runs fine without it, but leaving it unset **disables** the all-channels purge outright (fails closed) rather than leaving it reachable with no gate.
@@ -161,6 +163,7 @@ In detail:
 - 🟩 **Economy:** Tokens, Cyberware, Order, Quests (see the sections below)
 - ⬛ **Comms** (Council only): Council Contact, Echo, Announcement, OSINT: Username, YouTube Uploads
 - 🟥 **Moderation:** Warn, Purge DMs (Council), Purge Channel (Council), Enable/Disable Encryption
+- ⬛ **Website** (Council only): Site
 
 In detail:
 - **Checkins** — one button for everything check-in related. Pick an agent to see their check-in history and window, with **Set interval** and **👉 Poke** buttons under it, or press the button for the full overview. The overview lists every check-in-eligible agent (overdue first) and adds a **👉 Poke** button for each overdue agent (capped at 20, Discord's row/button limit — a note says so if there were more), reusing the same DM-sending logic as the missed-checkin alert's poke button: one click sends the reminder, then that button alone turns into a disabled green **✅ Poked** (or a disabled red failure note if their DMs are closed) — every other agent's button is untouched. A **Done** button at the bottom closes the overview out.
@@ -235,6 +238,12 @@ Engine in `src/lib/quests/quests.js` (sync DB only), board and long-lived `qst:`
 ## YouTube Uploads
 
 **`/a` → YouTube Uploads** (Council, `src/lib/hubs/admin/uploads.js`, engine in `src/lib/uploads.js`) — add a channel by link, @handle or `UC…` ID, or remove one. Every 10 minutes the bot reads each channel's public RSS feed (no API key) and posts new videos to `channels.announcements`. A video is claimed in `youtube_seen` before it's posted, so it's announced at most once; adding a channel marks its existing videos as seen, and anything older than 48 hours is never posted. Feed errors are logged and retried next tick. TikTok isn't supported: it has no public feed.
+
+## Website (`/a` → Site)
+
+Council only. **New notice** sets the banner at the top of the [message board page](https://remnantactual.github.io/MessageBoard/) and **New announcement** adds a post below it; both show up in a minute or so. **Edit** and **Remove** let you pick an existing post. Code is in `src/lib/hubs/admin/site.js` and `src/lib/site.js`. Each post is an issue in `RemnantActual/MessageBoard`; removing one closes the issue, so reopening it on GitHub brings the post back.
+
+To connect it: while signed in to GitHub as `RemnantActual`, make a [fine-grained token](https://github.com/settings/personal-access-tokens/new) with access to **only** the MessageBoard repo and one permission, **Issues: Read and write**. Put it in `.env` as `SITE_GITHUB_TOKEN`, then restart the bot. When the token expires, Site says so; make a new one the same way.
 
 ## Data
 

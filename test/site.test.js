@@ -1,0 +1,116 @@
+process.env.DB_PATH = ":memory:";
+process.env.GUILD_ID = "guild";
+process.env.SITE_GITHUB_TOKEN = "test";
+
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const config = require("../src/config");
+const site = require("../src/lib/site");
+const { clearState } = require("../src/lib/hubs/pendingState");
+const router = require("../src/events/interactionCreate");
+
+// In-memory stand-in for GitHub's issues API; nothing here touches the network.
+let issues, login, failWith;
+global.fetch = async (url, { method, body }) => {
+  if (failWith) return { ok: false, status: failWith };
+  const data = body && JSON.parse(body);
+  const id = Number(url.match(/issues\/(\d+)/)?.[1]);
+  let out;
+  if (method === "GET") out = issues.filter((i) => i.state === "open");
+  else if (method === "POST") issues.unshift((out = { number: issues.length + 1, state: "open", user: { login }, ...data }));
+  else out = Object.assign(issues.find((i) => i.number === id), data);
+  return { ok: true, json: async () => out };
+};
+test.beforeEach(() => { issues = []; login = "RemnantActual"; failWith = null; site.forget(); clearState("m"); });
+
+const COUNCIL = [config.roles.council], TRUSTED = [config.roles.trustedFew];
+// Runs one step through the real router and returns the last thing the user sees.
+async function step(kind, customId, props = {}, roles = COUNCIL) {
+  const seen = [];
+  const is = (k) => () => kind === k;
+  const see = async (r) => seen.push(r.toJSON ? r.toJSON() : r);
+  await router.execute({
+    customId, guildId: "guild", channelId: "c", message: { id: "m" },
+    member: { roles, user: { id: "0" } }, user: { tag: "tester" },
+    isChatInputCommand: is("x"), isMessageContextMenuCommand: is("x"), isButton: is("button"),
+    isStringSelectMenu: is("select"), isUserSelectMenu: is("x"), isChannelSelectMenu: is("x"), isModalSubmit: is("modal"),
+    reply: see, update: see, editReply: see, showModal: see, deferUpdate: async () => {}, ...props
+  });
+  return seen.at(-1);
+}
+const click = (id, roles) => step("button", `ab:${id}`, {}, roles);
+const choose = (id, post, roles) => step("select", `ab:site:pick:${id}`, { values: [String(post)] }, roles);
+const submit = (id, fields, roles) => step("modal", `ab:site:modal:${id}`, { fields: { getTextInputValue: (k) => fields[k] } }, roles);
+const values = (form) => form.components.map((r) => r.components[0].value);
+
+test("Site opens from /a with its four actions and a way back", async () => {
+  const screen = await click("main:site");
+  assert.deepEqual(screen.components.flatMap((r) => r.components.map((c) => c.custom_id)),
+    ["ab:site:notice", "ab:site:announce", "ab:site:edit", "ab:site:remove", "ab:main:back"]);
+});
+
+test("notice and announcement are posted as issues", async () => {
+  assert.equal((await click("site:notice")).custom_id, "ab:site:modal:notice");
+  assert.match((await submit("notice", { body: "Servers down tonight" })).content, /^Done/);
+  assert.match((await submit("announce", { title: "Game night", body: "Saturday, @everyone" })).content, /^Done/);
+  assert.deepEqual(issues.map((i) => i.title), ["Game night", "Notice"]);
+  assert.doesNotMatch(issues[0].body, /@everyone/, "no GitHub account gets pinged");
+});
+
+test("edit prefills the original text and saves over it", async () => {
+  await submit("announce", { title: "Game night", body: "Ask @someone" });
+  await click("site:edit");
+  assert.deepEqual(values(await choose("edit", 1)), ["Game night", "Ask @someone"]);
+  await submit("edit", { title: "Game night moved", body: "Sunday" });
+  assert.deepEqual([issues[0].title, issues[0].body], ["Game night moved", "Sunday"]);
+});
+
+test("a notice stays a notice when edited, wherever its text was", async () => {
+  issues = [{ number: 1, state: "open", title: "Notice: typed on GitHub", body: null, user: { login } }];
+  await click("site:edit");
+  const form = await choose("edit", 1);
+  assert.deepEqual(values(form), ["typed on GitHub"]);
+  assert.equal(form.custom_id, "ab:site:modal:edit-notice");
+  await submit("edit-notice", { body: "new text" });
+  assert.deepEqual([issues[0].title, issues[0].body], ["Notice", "new text"]);
+});
+
+test("an announcement that only starts with the word notice isn't one", async () => {
+  await submit("announce", { title: "Notice board rules", body: "x" });
+  assert.equal((await site.list())[0].isNotice, false);
+});
+
+test("remove closes the issue, and the list offers only what's up", async () => {
+  assert.match((await click("site:remove")).content, /nothing on the page/);
+  await submit("announce", { title: "Old", body: "x" });
+  await submit("announce", { title: "Keep", body: "x" });
+  await click("site:remove");
+  assert.match((await choose("remove", 1)).content, /Taken down/);
+  assert.equal(issues.find((i) => i.number === 1).state, "closed");
+  const list = await click("site:remove");
+  assert.deepEqual(list.components[0].components[0].options.map((o) => o.label), ["Keep"]);
+});
+
+test("below Council nothing works", async () => {
+  await submit("announce", { title: "Post", body: "x" });
+  for (const r of [await click("main:site", TRUSTED), await click("site:notice", TRUSTED), await click("site:remove", TRUSTED),
+    await choose("remove", 1, TRUSTED), await submit("notice", { body: "x" }, TRUSTED)]) assert.match(r.content, /requires/);
+  assert.deepEqual(issues.map((i) => i.state), ["open"]);
+});
+
+test("a failed post hands the text back and says why", async () => {
+  failWith = 401;
+  const r = await submit("announce", { title: "T", body: "my words" });
+  assert.match(r.content, /expired/);
+  assert.equal(r.files[0].attachment.toString(), "T\n\nmy words");
+  failWith = null;
+  assert.match((await submit("edit", { title: "T", body: "x" })).content, /open too long/);
+  login = "someone-else";
+  assert.match((await submit("notice", { body: "x" })).content, /belongs to someone-else/);
+});
+
+test("without a token it explains what's missing", async () => {
+  delete process.env.SITE_GITHUB_TOKEN;
+  assert.match((await click("main:site")).content, /isn't connected/);
+  process.env.SITE_GITHUB_TOKEN = "test";
+});
