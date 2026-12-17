@@ -7,6 +7,7 @@ const REPO = "RemnantActual/MessageBoard";
 const OWNER = REPO.split("/")[0];
 const PAGE_URL = "https://remnantactual.github.io/MessageBoard/";
 const NOTICE = /^\s*notice\s*(?::|$)\s*/i; // same rule as the page
+const SONGS = /^Songs \d{4}$/; // data for the Song of the Day tab, see lib/songs.js; not a post
 const CACHE_MS = 30 * 1000;
 
 // "@name" in an issue notifies that GitHub user, and "@everyone" is somebody's
@@ -71,10 +72,13 @@ const toPost = (issue) => {
 
 // Short cache so autocomplete doesn't call GitHub on every keystroke.
 let cache = { at: 0, posts: [] };
+async function openIssues() {
+  const issues = await github("GET", `?state=open&creator=${OWNER}&per_page=100`);
+  return issues.filter((i) => !i.pull_request);
+}
 async function list() {
   if (Date.now() - cache.at < CACHE_MS) return cache.posts;
-  const issues = await github("GET", `?state=open&creator=${OWNER}&per_page=100`);
-  cache = { at: Date.now(), posts: issues.filter((i) => !i.pull_request).map(toPost) };
+  cache = { at: Date.now(), posts: (await openIssues()).filter((i) => !SONGS.test(i.title)).map(toPost) };
   return cache.posts;
 }
 const forget = () => { cache = { at: 0, posts: [] }; };
@@ -97,4 +101,6 @@ async function remove(id) {
   forget();
 }
 
-module.exports = { PAGE_URL, COLORS, isConnected, list, postNotice, postAnnouncement, edit, remove, forget };
+const saveIssue = (number, data) => github(number ? "PATCH" : "POST", number ? `/${number}` : "", data);
+
+module.exports = { SONGS, openIssues, saveIssue, PAGE_URL, COLORS, isConnected, list, postNotice, postAnnouncement, edit, remove, forget };
