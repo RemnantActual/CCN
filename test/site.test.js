@@ -6,11 +6,12 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const config = require("../src/config");
 const site = require("../src/lib/site");
+const songs = require("../src/lib/songs");
 const { clearState } = require("../src/lib/hubs/pendingState");
 const router = require("../src/events/interactionCreate");
 
 // In-memory stand-in for GitHub's issues API; nothing here touches the network.
-let issues, login, failWith;
+let issues, login, failWith, stale;
 global.fetch = async (url, { method, body } = {}) => {
   if (url.startsWith("https://www.youtube.com/oembed")) {
     const video = decodeURIComponent(url).slice(-11);
@@ -21,12 +22,12 @@ global.fetch = async (url, { method, body } = {}) => {
   const data = body && JSON.parse(body);
   const id = Number(url.match(/issues\/(\d+)/)?.[1]);
   let out;
-  if (method === "GET") out = issues.filter((i) => i.state === "open");
+  if (method === "GET") out = stale ?? issues.filter((i) => i.state === "open");
   else if (method === "POST") issues.unshift((out = { number: issues.length + 1, state: "open", user: { login }, ...data }));
   else out = Object.assign(issues.find((i) => i.number === id), data);
   return { ok: true, json: async () => out };
 };
-test.beforeEach(() => { issues = []; login = "RemnantActual"; failWith = null; site.forget(); clearState("m"); });
+test.beforeEach(() => { issues = []; login = "RemnantActual"; failWith = null; stale = null; site.forget(); songs.forget(); clearState("m"); });
 
 const COUNCIL = [config.roles.council], TRUSTED = [config.roles.trustedFew];
 // Runs one step through the real router and returns the last thing the user sees.
@@ -132,7 +133,6 @@ test("without a token it explains what's missing", async () => {
   process.env.SITE_GITHUB_TOKEN = "test";
 });
 
-const songs = require("../src/lib/songs");
 const song = (link, caption = "") => submit("song", { link, caption });
 
 test("SOTD adds a song with its title, artist and caption", async () => {
@@ -147,6 +147,14 @@ test("two songs saved at once both survive", async () => {
   await song("https://youtu.be/aaaaaaaaaaa");
   await Promise.all([songs.add("https://youtu.be/bbbbbbbbbbb", "", "x"), songs.add("https://youtu.be/ccccccccccc", "", "y")]);
   assert.equal((await songs.list()).length, 3);
+});
+
+test("quick changes survive GitHub's list lagging behind", async () => {
+  stale = []; // the list never catches up
+  await song("https://youtu.be/aaaaaaaaaaa");
+  await song("https://youtu.be/bbbbbbbbbbb");
+  assert.equal(issues.length, 1, "no second issue for the same year");
+  assert.equal(issues[0].body.match(/^\[/gm).length, 2, "both songs are saved");
 });
 
 test("songs are edited and removed from their own list, apart from posts", async () => {

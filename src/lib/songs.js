@@ -43,9 +43,15 @@ const write = (songs) =>
   `The Song of the Day tab. Managed by CCN, from \`/a\` → Site.\n\n\`\`\`json\n${songs
     .map((s) => JSON.stringify([s.date, s.video, s.title, s.artist, s.id, s.caption])).join("\n")}\n\`\`\``;
 
+// GitHub's list runs a second or more behind a save (longer for a new issue), so
+// for a short while trust what we last saved over what it says.
+const SETTLE_MS = 30 * 1000;
+const saved = new Map(); // year -> { number, songs, at }
+
 async function load() {
   const issues = (await site.openIssues()).filter((i) => site.SONGS.test(i.title));
   const years = new Map(issues.map((i) => [i.title.slice(-4), { number: i.number, songs: parse(i.body) }]));
+  for (const [year, s] of saved) if (Date.now() - s.at < SETTLE_MS) years.set(year, s);
   return years;
 }
 // Newest first. Songs are stored that way too, so same-day ones keep their order.
@@ -56,7 +62,9 @@ let queue = Promise.resolve();
 function change(year, update) {
   const job = queue.then(async () => {
     const current = (await load()).get(year);
-    await site.saveIssue(current?.number, { title: `Songs ${year}`, body: write(update(current?.songs ?? [])) });
+    const songs = update(current?.songs ?? []);
+    const issue = await site.saveIssue(current?.number, { title: `Songs ${year}`, body: write(songs) });
+    saved.set(year, { number: issue.number, songs, at: Date.now() });
   });
   queue = job.catch(() => {});
   return job;
@@ -89,4 +97,6 @@ async function edit(old, { link, title, artist, caption }) {
 }
 const remove = (song) => change(song.date.slice(0, 4), (songs) => songs.filter((s) => s.id !== song.id));
 
-module.exports = { tidy, linkOf, list, add, edit, remove };
+const forget = () => saved.clear(); // for tests
+
+module.exports = { forget, tidy, linkOf, list, add, edit, remove };
