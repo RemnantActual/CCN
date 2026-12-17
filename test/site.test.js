@@ -40,8 +40,8 @@ async function step(kind, customId, props = {}, roles = COUNCIL) {
 }
 const click = (id, roles) => step("button", `ab:${id}`, {}, roles);
 const choose = (id, post, roles) => step("select", `ab:site:pick:${id}`, { values: [String(post)] }, roles);
-const submit = (id, fields, roles) => step("modal", `ab:site:modal:${id}`, { fields: { getTextInputValue: (k) => fields[k] } }, roles);
-const values = (form) => form.components.map((r) => r.components[0].value);
+const submit = (id, fields, roles) => step("modal", `ab:site:modal:${id}`, { fields: { getTextInputValue: (k) => fields[k], getStringSelectValues: () => [fields.color ?? "none"] } }, roles);
+const values = (form) => form.components.map((l) => l.component.value ?? l.component.options.find((o) => o.default).value);
 
 test("Site opens from /a with its four actions and a way back", async () => {
   const screen = await click("main:site");
@@ -60,16 +60,27 @@ test("notice and announcement are posted as issues", async () => {
 test("edit prefills the original text and saves over it", async () => {
   await submit("announce", { title: "Game night", body: "Ask @someone" });
   await click("site:edit");
-  assert.deepEqual(values(await choose("edit", 1)), ["Game night", "Ask @someone"]);
+  assert.deepEqual(values(await choose("edit", 1)), ["Game night", "Ask @someone", "none"]);
   await submit("edit", { title: "Game night moved", body: "Sunday" });
   assert.deepEqual([issues[0].title, issues[0].body], ["Game night moved", "Sunday"]);
+});
+
+test("colour and Discord formatting are stored for GitHub and come back as typed", async () => {
+  const body = "__under__ and __**both**__\n-# small\n`__code__` https://a.com/x__y__z\n```\n__init__\n```";
+  await submit("notice", { body, color: "red" });
+  assert.equal(issues[0].body,
+    "<!-- color: red -->\n<ins>under</ins> and <ins>**both**</ins>\n<sub>small</sub>\n`__code__` https://a.com/x__y__z\n```\n__init__\n```");
+  await click("site:edit");
+  assert.deepEqual(values(await choose("edit", 1)), [body, "red"]);
+  await submit("edit-notice", { body: "plain" });
+  assert.equal(issues[0].body, "plain", "switching to no colour removes it");
 });
 
 test("a notice stays a notice when edited, wherever its text was", async () => {
   issues = [{ number: 1, state: "open", title: "Notice: typed on GitHub", body: null, user: { login } }];
   await click("site:edit");
   const form = await choose("edit", 1);
-  assert.deepEqual(values(form), ["typed on GitHub"]);
+  assert.deepEqual(values(form), ["typed on GitHub", "none"]);
   assert.equal(form.custom_id, "ab:site:modal:edit-notice");
   await submit("edit-notice", { body: "new text" });
   assert.deepEqual([issues[0].title, issues[0].body], ["Notice", "new text"]);

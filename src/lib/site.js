@@ -15,6 +15,34 @@ const CACHE_MS = 30 * 1000;
 const guard = (s) => s.replace(/(^|[^\w/])@(?=\w)/g, "$1@⁠");
 const unguard = (s) => s.replace(/@⁠/g, "@");
 
+// Banner colours, by the names the page's stylesheet knows. Stored as a hidden
+// comment on the post's first line, which GitHub never displays.
+const COLORS = ["none", "purple", "blue", "green", "gold", "orange", "red", "grey"];
+const COLOR_LINE = /^<!-- color: (\w+) -->\r?\n/;
+
+// People type Discord's formatting. GitHub shares most of it, but reads __x__ as
+// bold and doesn't know -# small text. Code and links are left alone.
+const PROTECTED = /```[\s\S]*?```|`[^`\n]+`|https?:\/\/[^\s<>)]+?(?=__(?:[\s.,!?]|$)|[\s<>)]|$)/g;
+function outsideCode(text, change) {
+  const kept = [];
+  const held = text.replace(PROTECTED, (m) => `\u0000${kept.push(m) - 1}\u0000`);
+  return change(held).replace(/\u0000(\d+)\u0000/g, (_, i) => kept[i]);
+}
+const toGitHub = (text) => outsideCode(text, (t) => t
+  .replace(/^-# (.+)$/gm, "<sub>$1</sub>")
+  .replace(/__(?=\S)(.+?)(?<=\S)__/g, "<ins>$1</ins>"));
+const toDiscord = (text) => outsideCode(text, (t) => t
+  .replace(/^<sub>(.+)<\/sub>$/gm, "-# $1")
+  .replace(/<ins>(.+?)<\/ins>/g, "__$1__"));
+
+const writeBody = (body, color) =>
+  (COLORS.includes(color) && color !== "none" ? `<!-- color: ${color} -->\n` : "") + guard(toGitHub(body));
+function readBody(raw) {
+  const text = (raw ?? "").replace(/\r\n/g, "\n");
+  const color = text.match(COLOR_LINE)?.[1];
+  return { color: COLORS.includes(color) ? color : "none", body: toDiscord(unguard(text.replace(COLOR_LINE, ""))) };
+}
+
 const isConnected = () => Boolean(process.env.SITE_GITHUB_TOKEN);
 
 async function github(method, path, body) {
@@ -37,8 +65,8 @@ async function github(method, path, body) {
 const toPost = (issue) => {
   const isNotice = NOTICE.test(issue.title);
   const title = unguard(issue.title.replace(NOTICE, "")).trim();
-  const body = unguard(issue.body ?? "");
-  return { id: issue.number, isNotice, title, body, label: isNotice ? `Notice: ${title || body.replace(/\s+/g, " ")}` : title };
+  const { body, color } = readBody(issue.body);
+  return { id: issue.number, isNotice, title, body, color, label: isNotice ? `Notice: ${title || body.replace(/\s+/g, " ")}` : title };
 };
 
 // Short cache so autocomplete doesn't call GitHub on every keystroke.
@@ -51,16 +79,16 @@ async function list() {
 }
 const forget = () => { cache = { at: 0, posts: [] }; };
 
-async function create(title, body) {
-  const issue = await github("POST", "", { title: guard(title), body: guard(body) });
+async function create(title, body, color) {
+  const issue = await github("POST", "", { title: guard(title), body: writeBody(body, color) });
   forget();
   if (issue.user.login !== OWNER) throw new Error(`The token belongs to ${issue.user.login}, so the page won't show this. It needs to be ${OWNER}'s token.`);
 }
-const postNotice = (body) => create("Notice", body);
-const postAnnouncement = (title, body) => create(title, body);
+const postNotice = (body, color) => create("Notice", body, color);
+const postAnnouncement = create;
 
-async function edit(id, { title, body }) {
-  await github("PATCH", `/${id}`, { ...(title && { title: guard(title) }), body: guard(body) });
+async function edit(id, { title, body, color }) {
+  await github("PATCH", `/${id}`, { ...(title && { title: guard(title) }), body: writeBody(body, color) });
   forget();
 }
 // Closing hides a post from the page; reopening the issue brings it back.
@@ -69,4 +97,4 @@ async function remove(id) {
   forget();
 }
 
-module.exports = { PAGE_URL, isConnected, list, postNotice, postAnnouncement, edit, remove, forget, guard, unguard };
+module.exports = { PAGE_URL, COLORS, isConnected, list, postNotice, postAnnouncement, edit, remove, forget };

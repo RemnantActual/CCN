@@ -3,6 +3,7 @@ const {
   ButtonBuilder,
   ButtonStyle,
   StringSelectMenuBuilder,
+  LabelBuilder,
   ModalBuilder,
   TextInputBuilder,
   TextInputStyle
@@ -29,6 +30,9 @@ const MODAL_IDS = [NOTICE_MODAL_ID, ANNOUNCE_MODAL_ID, EDIT_MODAL_ID, EDIT_NOTIC
 const MAX_TITLE = 200;
 const MAX_BODY = 4000; // Discord's own limit for a modal text box
 
+const SWATCHES = { none: "⚫", purple: "🟣", blue: "🔵", green: "🟢", gold: "🟡", orange: "🟠", red: "🔴", grey: "⚪" };
+const FORMATTING = "**bold** *italic* __underline__ ~~strike~~ # heading  - list  > quote  [text](link)";
+
 const isSiteComponent = (id) => id.startsWith(PREFIX);
 
 function components() {
@@ -53,15 +57,18 @@ function start(interaction) {
   });
 }
 
-function form(id, heading, { withTitle = false, title, body } = {}) {
-  const input = (key, label, style, max, value) => {
-    const field = new TextInputBuilder().setCustomId(key).setLabel(label).setStyle(style).setMaxLength(max).setRequired(true);
-    if (value) field.setValue(value);
-    return new ActionRowBuilder().addComponents(field);
+function form(id, heading, { withTitle = false, title, body, color = "none" } = {}) {
+  const input = (key, style, max, value) => {
+    const field = new TextInputBuilder().setCustomId(key).setStyle(style).setMaxLength(max).setRequired(true);
+    return value ? field.setValue(value) : field;
   };
-  return new ModalBuilder().setCustomId(id).setTitle(heading).addComponents(
-    ...(withTitle ? [input("title", "Title", TextInputStyle.Short, MAX_TITLE, title)] : []),
-    input("body", "Message", TextInputStyle.Paragraph, MAX_BODY, body)
+  const colors = new StringSelectMenuBuilder().setCustomId("color").addOptions(
+    site.COLORS.map((c) => ({ label: c === "none" ? "No color" : c[0].toUpperCase() + c.slice(1), value: c, emoji: SWATCHES[c], default: c === color }))
+  );
+  return new ModalBuilder().setCustomId(id).setTitle(heading).addLabelComponents(
+    ...(withTitle ? [new LabelBuilder().setLabel("Title").setTextInputComponent(input("title", TextInputStyle.Short, MAX_TITLE, title))] : []),
+    new LabelBuilder().setLabel("Message").setDescription(FORMATTING).setTextInputComponent(input("body", TextInputStyle.Paragraph, MAX_BODY, body)),
+    new LabelBuilder().setLabel("Banner color").setStringSelectMenuComponent(colors)
   );
 }
 
@@ -120,8 +127,8 @@ async function handleSelect(interaction) {
   }
   setState(interaction.message.id, { sitePostId: post.id });
   // A notice written on GitHub can keep its text in the title; show it as the message.
-  if (post.isNotice) return interaction.showModal(form(EDIT_NOTICE_MODAL_ID, "Edit notice", { body: post.body || post.title }));
-  return interaction.showModal(form(EDIT_MODAL_ID, "Edit announcement", { withTitle: true, title: post.title, body: post.body }));
+  if (post.isNotice) return interaction.showModal(form(EDIT_NOTICE_MODAL_ID, "Edit notice", { body: post.body || post.title, color: post.color }));
+  return interaction.showModal(form(EDIT_MODAL_ID, "Edit announcement", { withTitle: true, title: post.title, body: post.body, color: post.color }));
 }
 
 async function handleModal(interaction) {
@@ -130,15 +137,16 @@ async function handleModal(interaction) {
   const id = interaction.customId;
   const body = interaction.fields.getTextInputValue("body").trim();
   const title = [ANNOUNCE_MODAL_ID, EDIT_MODAL_ID].includes(id) ? interaction.fields.getTextInputValue("title").trim() : "";
+  const [color] = interaction.fields.getStringSelectValues("color");
   const { sitePostId } = getState(interaction.message.id);
 
   await interaction.update({ content: "Saving...", components: [] }); // ack before network I/O
   clearState(interaction.message.id);
   try {
-    if (id === NOTICE_MODAL_ID) await site.postNotice(body);
-    else if (id === ANNOUNCE_MODAL_ID) await site.postAnnouncement(title, body);
+    if (id === NOTICE_MODAL_ID) await site.postNotice(body, color);
+    else if (id === ANNOUNCE_MODAL_ID) await site.postAnnouncement(title, body, color);
     else if (!sitePostId) throw new Error("The form was open too long. Start over with `/a`.");
-    else await site.edit(sitePostId, { title: id === EDIT_NOTICE_MODAL_ID ? "Notice" : title, body });
+    else await site.edit(sitePostId, { title: id === EDIT_NOTICE_MODAL_ID ? "Notice" : title, body, color });
     console.log(`Website ${id.slice(PREFIX.length)} by ${interaction.user.tag}`);
     return interaction.editReply({ content: `Done. It'll show on <${site.PAGE_URL}> in a minute or so.` });
   } catch (err) {

@@ -241,7 +241,7 @@ Engine in `src/lib/quests/quests.js` (sync DB only), board and long-lived `qst:`
 
 ## Website (`/a` → Site)
 
-Council only. **New notice** sets the banner at the top of the [message board page](https://remnantactual.github.io/MessageBoard/) and **New announcement** adds a post below it; both show up in a minute or so. **Edit** and **Remove** let you pick an existing post. Code is in `src/lib/hubs/admin/site.js` and `src/lib/site.js`. Each post is an issue in `RemnantActual/MessageBoard`; removing one closes the issue, so reopening it on GitHub brings the post back.
+Council only. **New notice** sets the banner at the top of the [message board page](https://remnantactual.github.io/MessageBoard/) and **New announcement** adds a post below it; both show up in a minute or so. **Edit** and **Remove** let you pick an existing post. The form has a banner color and takes Discord formatting; `src/lib/site.js` translates what GitHub doesn't share (underline, small text) and keeps the color in a hidden comment on the post's first line. Code is in `src/lib/hubs/admin/site.js` and `src/lib/site.js`. Each post is an issue in `RemnantActual/MessageBoard`; removing one closes the issue, so reopening it on GitHub brings the post back.
 
 To connect it: while signed in to GitHub as `RemnantActual`, make a [fine-grained token](https://github.com/settings/personal-access-tokens/new) with access to **only** the MessageBoard repo and one permission, **Issues: Read and write**. Put it in `.env` as `SITE_GITHUB_TOKEN`, then restart the bot. When the token expires, Site says so; make a new one the same way.
 
