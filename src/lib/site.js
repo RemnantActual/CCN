@@ -7,6 +7,7 @@ const REPO = "RemnantActual/MessageBoard";
 const OWNER = REPO.split("/")[0];
 const PAGE_URL = "https://remnantactual.github.io/MessageBoard/";
 const NOTICE = /^\s*notice\s*(?::|$)\s*/i; // same rule as the page
+const LORE = /^\s*lore\s*:\s*/i; // "Lore: Title" goes on the Lore tab; same rule as the page
 const SONGS = /^Songs \d{4}$/; // data for the Song of the Day tab, see lib/songs.js; not a post
 const CACHE_MS = 30 * 1000;
 
@@ -65,9 +66,10 @@ async function github(method, path, body) {
 
 const toPost = (issue) => {
   const isNotice = NOTICE.test(issue.title);
-  const title = unguard(issue.title.replace(NOTICE, "")).trim();
+  const isLore = LORE.test(issue.title);
+  const title = unguard(issue.title.replace(NOTICE, "").replace(LORE, "")).trim();
   const { body, color } = readBody(issue.body);
-  return { id: issue.number, isNotice, title, body, color, label: isNotice ? `Notice: ${title || body.replace(/\s+/g, " ")}` : title };
+  return { id: issue.number, isNotice, isLore, title, body, color, label: isNotice ? `Notice: ${title || body.replace(/\s+/g, " ")}` : title };
 };
 
 // Short cache so autocomplete doesn't call GitHub on every keystroke.
@@ -87,9 +89,11 @@ async function create(title, body, color) {
   const issue = await github("POST", "", { title: guard(title), body: writeBody(body, color) });
   forget();
   if (issue.user.login !== OWNER) throw new Error(`The token belongs to ${issue.user.login}, so the page won't show this. It needs to be ${OWNER}'s token.`);
+  return issue.number;
 }
 const postNotice = (body, color) => create("Notice", body, color);
 const postAnnouncement = create;
+const postLore = (title, body) => create(`Lore: ${title}`, body);
 
 async function edit(id, { title, body, color }) {
   await github("PATCH", `/${id}`, { ...(title && { title: guard(title) }), body: writeBody(body, color) });
@@ -103,4 +107,4 @@ async function remove(id) {
 
 const saveIssue = (number, data) => github(number ? "PATCH" : "POST", number ? `/${number}` : "", data);
 
-module.exports = { SONGS, openIssues, saveIssue, PAGE_URL, COLORS, isConnected, list, postNotice, postAnnouncement, edit, remove, forget };
+module.exports = { SONGS, openIssues, saveIssue, PAGE_URL, COLORS, isConnected, list, postNotice, postAnnouncement, postLore, edit, remove, forget };

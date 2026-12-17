@@ -11,7 +11,7 @@ const { clearState } = require("../src/lib/hubs/pendingState");
 const router = require("../src/events/interactionCreate");
 
 // In-memory stand-in for GitHub's issues API; nothing here touches the network.
-let issues, login, failWith, stale;
+let issues, login, failWith, stale, sent, sendFails;
 global.fetch = async (url, { method, body } = {}) => {
   if (url.startsWith("https://www.youtube.com/oembed")) {
     const video = decodeURIComponent(url).slice(-11);
@@ -27,7 +27,7 @@ global.fetch = async (url, { method, body } = {}) => {
   else out = Object.assign(issues.find((i) => i.number === id), data);
   return { ok: true, json: async () => out };
 };
-test.beforeEach(() => { issues = []; login = "RemnantActual"; failWith = null; stale = null; site.forget(); songs.forget(); clearState("m"); });
+test.beforeEach(() => { issues = []; login = "RemnantActual"; failWith = null; stale = null; sent = []; sendFails = false; site.forget(); songs.forget(); clearState("m"); });
 
 const COUNCIL = [config.roles.council], TRUSTED = [config.roles.trustedFew];
 // Runs one step through the real router and returns the last thing the user sees.
@@ -39,6 +39,7 @@ async function step(kind, customId, props = {}, roles = COUNCIL) {
   await router.execute({
     id: String(++nextId), customId, guildId: "guild", channelId: "c", message: { id: "m" },
     member: { roles, user: { id: "0" } }, user: { tag: "tester" },
+    client: { channels: { fetch: async (id) => ({ send: async (m) => { if (sendFails) throw new Error("Missing Permissions"); sent.push({ id, ...m }); } }) } },
     isChatInputCommand: is("x"), isMessageContextMenuCommand: is("x"), isButton: is("button"),
     isStringSelectMenu: is("select"), isUserSelectMenu: is("x"), isChannelSelectMenu: is("x"), isModalSubmit: is("modal"),
     reply: see, update: see, editReply: see, showModal: see, deferUpdate: async () => {}, ...props
@@ -47,13 +48,13 @@ async function step(kind, customId, props = {}, roles = COUNCIL) {
 }
 const click = (id, roles) => step("button", `ab:${id}`, {}, roles);
 const choose = (id, post, roles) => step("select", `ab:site:pick:${id}`, { values: [String(post)] }, roles);
-const submit = (id, fields, roles) => step("modal", `ab:site:modal:${id}`, { fields: { getTextInputValue: (k) => fields[k], getStringSelectValues: () => [fields.color ?? "none"] } }, roles);
+const submit = (id, fields, roles) => step("modal", `ab:site:modal:${id}`, { fields: { getTextInputValue: (k) => fields[k], getStringSelectValues: () => [fields.color ?? "none"], getSelectedChannels: () => (fields.discord ? { first: () => ({ id: fields.discord }) } : null) } }, roles);
 const values = (form) => form.components.map((l) => l.component.value ?? l.component.options.find((o) => o.default).value);
 
 test("Site opens from /a with its actions and a way back", async () => {
   const screen = await click("main:site");
   assert.deepEqual(screen.components.flatMap((r) => r.components.map((c) => c.custom_id)),
-    ["ab:site:notice", "ab:site:announce", "ab:site:song", "ab:site:edit", "ab:site:remove", "ab:main:back"]);
+    ["ab:site:notice", "ab:site:announce", "ab:site:song", "ab:site:lore", "ab:site:edit", "ab:site:remove", "ab:main:back"]);
 });
 
 test("notice and announcement are posted as issues", async () => {
@@ -195,4 +196,40 @@ test("song titles are tidied without mistaking an uploader for the artist", () =
   assert.deepEqual(songs.tidy("Tame Impala - Dracula (Official Video)", "tameimpalaVEVO"), { title: "Dracula", artist: "Tame Impala" });
   assert.deepEqual(songs.tidy("Dead Drop - Wesley May", "Wesley May"), { title: "Dead Drop", artist: "Wesley May" });
   assert.deepEqual(songs.tidy("Heaven Pierce Her - No Devil Lived On", "Hakita"), { title: "Heaven Pierce Her - No Devil Lived On", artist: "Hakita" });
+});
+
+test("new posts can also go to Discord, without pinging", async () => {
+  const last = (await click("site:notice")).components.at(-1).component;
+  assert.deepEqual([last.custom_id, last.required], ["discord", false]);
+  await submit("notice", { body: "quiet" });
+  assert.equal(sent.length, 0, "nothing is sent unless a channel is picked");
+  assert.match((await submit("announce", { title: "Game night", body: "@everyone", color: "red", discord: "5" })).content, /Also posted in <#5>/);
+  const embed = sent[0].embeds[0].toJSON();
+  assert.deepEqual([sent[0].id, sent[0].allowedMentions, embed.title, embed.description, embed.color], ["5", { parse: [] }, "Game night", "@everyone", 0xe74c3c]);
+  await submit("song", { link: "https://youtu.be/aaaaaaaaaaa", caption: "hi", discord: "6" });
+  assert.equal(sent[1].content, "**Song of the Day**\nhi\nhttps://www.youtube.com/watch?v=aaaaaaaaaaa");
+});
+
+test("a Discord problem is reported but the website post stays; a website problem sends nothing", async () => {
+  sendFails = true;
+  assert.match((await submit("notice", { body: "x", discord: "5" })).content, /^Done[^]*didn't post in <#5>/);
+  assert.equal(issues.length, 1);
+  sendFails = false; failWith = 500;
+  assert.match((await submit("notice", { body: "x", discord: "5" })).content, /didn't go through/);
+  assert.equal(sent.length, 0);
+});
+
+test("lore has its own menu and stays lore when edited", async () => {
+  await submit("announce", { title: "Post", body: "x" });
+  assert.match((await submit("lore", { title: "The Fold", body: "old" })).content, /#lore-2>/);
+  assert.equal(issues[0].title, "Lore: The Fold");
+  const menus = (await click("site:edit")).components.map((r) => r.components[0]).filter((c) => c.options);
+  assert.deepEqual(menus.map((m) => [m.custom_id, m.options.map((o) => o.label)]),
+    [["ab:site:pick:edit", ["Post"]], ["ab:site:pick:edit-lore", ["The Fold"]]]);
+  assert.deepEqual(values(await choose("edit-lore", 2)), ["The Fold", "old"]);
+  await submit("edit-lore", { title: "The Fold II", body: "new" });
+  assert.deepEqual([issues[0].title, issues[0].body], ["Lore: The Fold II", "new"]);
+  await click("site:remove");
+  assert.match((await choose("remove-lore", 2)).content, /Taken down/);
+  assert.equal(issues[0].state, "closed");
 });
