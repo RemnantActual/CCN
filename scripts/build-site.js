@@ -159,16 +159,30 @@ const NAV = [
   ["library/papers.html", "Papers"]
 ];
 const SERVER = "Outer Heaven [Remnant Division]";
-const FAVICON = "data:image/svg+xml," + encodeURIComponent(
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" fill="#07090a"/><rect x="4" y="4" width="24" height="24" fill="none" stroke="#4ef08a" stroke-width="2.5"/><circle cx="16" cy="16" r="5" fill="#4ef08a"/></svg>`
-);
+const BOARD = "https://remnantactual.github.io/MessageBoard/";
+
+// The name glitches as the page opens, then now and then (every 5 to 11 seconds) while the page is in view.
+// Nothing moves for people who've asked their device for less motion.
+const GLITCH = `{
+  const name = document.querySelector(".name[data-text]");
+  if (name && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const glitch = () => { name.classList.remove("glitching"); void name.offsetWidth; name.classList.add("glitching"); };
+    name.addEventListener("animationend", (e) => { if (e.target === name) name.classList.remove("glitching"); });
+    let timer = 0;
+    const again = () => { clearTimeout(timer); timer = setTimeout(() => { glitch(); again(); }, 5000 + Math.random() * 6000); };
+    document.addEventListener("visibilitychange", () => document.hidden ? clearTimeout(timer) : again());
+    setTimeout(glitch, 500);
+    again();
+  }
+}`;
 
 function layout(rel, meta, body) {
   const root = "../".repeat(rel.split("/").length - 1);
   const title = rel === "index.html" ? SERVER : `${meta.title} · ${SERVER}`;
-  const nav = NAV.map(([href, label]) =>
+  const tabs = NAV.map(([href, label]) =>
     `<a href="${root}${href}"${href === rel ? ' aria-current="page"' : ""}>${label}</a>`
-  ).join("") + `<a href="https://remnantactual.github.io/MessageBoard/">Message board</a>` + (siteCfg.inviteUrl ? `<a class="join" href="${esc(siteCfg.inviteUrl)}" rel="noopener">Join</a>` : "");
+  ).join("");
+  const out = `<a href="${BOARD}">Message board</a>` + (siteCfg.inviteUrl ? `<a href="${esc(siteCfg.inviteUrl)}" rel="noopener">Join the Discord</a>` : "");
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -180,22 +194,26 @@ function layout(rel, meta, body) {
 <meta property="og:description" content="${esc(meta.description)}">
 <meta property="og:image" content="https://remnantactual.github.io/CCN/assets/share.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#07090a">
-<link rel="icon" href="${FAVICON}">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="${root}assets/uplink.png">
+<link rel="preload" href="${root}assets/fonts/chakra-petch-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${root}assets/fonts/share-tech-mono.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${root}assets/style.css">
 </head>
 <body>
-<header class="topbar"><div class="topbar-inner">
-  <a class="brand" href="${root}index.html"><span class="mark">OH</span>OUTER HEAVEN</a>
-  <nav class="nav" aria-label="Site">${nav}</nav>
+<header class="masthead"><div class="wrap">
+  <a class="brand" href="${root}index.html"><img src="${root}assets/uplink.png" alt="" width="44" height="44"><span><span class="name" data-text="Outer Heaven">Outer Heaven</span><span class="unit">Remnant Division</span></span></a>
+  <nav class="out" aria-label="Outer Heaven">${out}</nav>
 </div></header>
-<main>
+<nav class="tabs" aria-label="Site"><div class="wrap">${tabs}</div></nav>
+<main class="wrap">
 ${body.replace(/\{\{ROOT\}\}/g, root)}
 </main>
-<footer><div class="inner">
+<footer><div class="wrap">
   <span>${esc(SERVER)} · CCN, the Compulsion Canary Network</span>
   <span>Made by <a href="https://remnantactual.github.io/">Remnant Actual</a></span>
 </div></footer>
+<script>${GLITCH}</script>
 </body>
 </html>
 `;
