@@ -61,9 +61,10 @@ const SLOTS = [
 ];
 
 const tokLabel = (k) => TOKENS.find((t) => t.key === k)?.label ?? k;
+const TOKEN_ART = { spectrum: "full-spectrum" };
 function tokIcon(k) {
-  const e = config.tokens?.emojis?.[k];
-  return e ? `<img class="tok" src="https://cdn.discordapp.com/emojis/${esc(e.id)}.png?size=40" alt="" loading="lazy">` : "";
+  if (!TOKENS.some((t) => t.key === k)) return "";
+  return `<img class="tok" src="{{ROOT}}assets/art/${TOKEN_ART[k] ?? k}.webp" width="20" height="20" alt="" loading="lazy">`;
 }
 const costHtml = (cost, plus = 0) =>
   `<span class="cost">${Object.entries(cost).map(([k, n]) => `${tokIcon(k)} ${n + plus} ${esc(tokLabel(k))}`).join(" + ")}</span>`;
@@ -71,8 +72,9 @@ const costText = (cost, plus = 0) => Object.entries(cost).map(([k, n]) => `${n +
 
 // ---------- generated fragments ----------
 
-const ranks = `<ol class="ladder">${TIERS.map((t, i) =>
-  `<li><span class="lvl">0${i + 1}</span><div><strong>${esc(t.label)}</strong><span class="muted">${esc(t.blurb)}</span></div></li>`
+const TIER_ART = { randoms: "vetting", cognizants: "cognizant", trustedFew: "trusted", council: "council" };
+const ranks = `<ol class="tiers">${TIERS.map((t, i) =>
+  `<li><img src="{{ROOT}}assets/art/${TIER_ART[t.key]}.webp" width="160" height="160" alt="" loading="lazy"><span class="lvl">Tier 0${i + 1}</span><b>${esc(t.label)}</b><small>${esc(t.blurb)}</small></li>`
 ).join("")}</ol>`;
 
 const vetting = `<ul>${(config.vettingChecklist ?? []).map((v) => `<li>${esc(v)}</li>`).join("")}</ul>`;

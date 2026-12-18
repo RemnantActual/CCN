@@ -1,70 +1,42 @@
 <!-- title: Outer Heaven [Remnant Division] -->
 <!-- description: Outer Heaven [Remnant Division]: a collaborative worldbuilding Discord server, home of Remnant Division "The MindFlayers" and the CCN bot. -->
 <section class="hero">
-  <p class="eyebrow">Discord server · Collaborative worldbuilding</p>
-  <h1>Outer Heaven <span class="div">[Remnant Division]</span></h1>
-  <p class="lede">Home of Remnant Division, "The MindFlayers". We build a world together, play games together, and keep an eye on each other through CCN, the Compulsion Canary Network.</p>
-  <div class="btn-row">
-    {{JOIN_BUTTON}}
-    <a class="btn" href="{{ROOT}}handbook.html">Read the handbook</a>
-    <a class="btn" href="{{ROOT}}library/tarot.html">Browse the library</a>
+  <div class="hero-text">
+    <p class="eyebrow">Discord server · Collaborative worldbuilding</p>
+    <h1>Outer Heaven <span class="div">[Remnant Division]</span></h1>
+    <p class="lede">Home of Remnant Division, "The MindFlayers". We build a world together, play games together, and keep an eye on each other through CCN, the Compulsion Canary Network.</p>
+    <div class="btn-row">
+      {{JOIN_BUTTON}}
+      <a class="btn" href="{{ROOT}}handbook.html">Read the handbook</a>
+      <a class="btn" href="{{ROOT}}library/tarot.html">Browse the library</a>
+    </div>
   </div>
+  <div class="shot" aria-hidden="true"><img src="{{ROOT}}assets/art/uplink.webp" width="560" height="560" alt=""></div>
 </section>
 
 <h2>How it works</h2>
-<div class="grid two">
-  <div>
-    <p>Everyone starts in <b>Vetting</b>. Fill in the Remnant Division intake form, the "paperwork", and you're on your way. From there, rank is earned.</p>
-    {{INTAKE_LINK}}
-    <p>Once you're a Cognizant, CCN expects a check-in about once a day. It's a canary: if someone goes quiet, the people who'd want to know find out.</p>
-  </div>
-  {{RANKS}}
+<div class="how">
+  <p>Everyone starts in <b>Vetting</b>. Fill in the Remnant Division intake form, the "paperwork", and you're on your way. From there, rank is earned.</p>
+  {{INTAKE_LINK}}
+  <p>Once you're a Cognizant, CCN expects a check-in about once a day. It's a canary: if someone goes quiet, the people who'd want to know find out.</p>
 </div>
+<h3 class="art-label">The four tiers</h3>
+{{RANKS}}
 
 <h2>CCN</h2>
-<p class="lede" style="margin-bottom:24px">The server's own bot. It handles check-ins and ranks, and runs a token economy you can earn into and spend.</p>
-<div class="grid three">
-  <div class="panel">
-    <h3 style="margin-top:0">Tokens &amp; rewards</h3>
-    <p class="muted small">Seven tokens across three tiers, earned from orders, quests, bounties and recruiting, and spent on custom roles and cyberware.</p>
-  </div>
-  <div class="panel">
-    <h3 style="margin-top:0">Quest Board</h3>
-    <p class="muted small">Ranked quests from staff, plus bounties members post for each other, with the reward held until someone delivers.</p>
-  </div>
-  <div class="panel">
-    <h3 style="margin-top:0">Cyberware</h3>
-    <p class="muted small">{{CYBER_COUNT}} pieces of roleplay chrome across {{SLOT_COUNT}} body slots. Build your character's loadout.</p>
-  </div>
-  <div class="panel">
-    <h3 style="margin-top:0">Looking for group</h3>
-    <p class="muted small"><code>/lfg</code> knows {{GAME_COUNT}} games and tags you automatically when you play one. Find who else plays it.</p>
-  </div>
-  <div class="panel">
-    <h3 style="margin-top:0">Oracle</h3>
-    <p class="muted small">Two 78-card tarot decks with their own art, 150 Bible verses, and readings that mix them.</p>
-  </div>
-  <div class="panel">
-    <h3 style="margin-top:0">Everyday tools</h3>
-    <p class="muted small">Tasks with reminders, file conversion, dice, ciphers, SCP lookups, research papers, and a Ready or Not mission log.</p>
-  </div>
-</div>
+<p class="lede">The server's own bot. It handles check-ins and ranks, and runs a token economy you can earn into and spend.</p>
+<ul class="cards">
+  <li><a class="card" href="{{ROOT}}handbook.html#tokens"><img src="{{ROOT}}assets/art/full-spectrum.webp" width="72" height="72" alt=""><span><b>Tokens &amp; rewards</b><small>Seven tokens across three tiers, earned from orders, quests, bounties and recruiting, and spent on custom roles and cyberware.</small><span class="tag">Economy</span></span><span class="go" aria-hidden="true">&gt;</span></a></li>
+  <li><a class="card" href="{{ROOT}}handbook.html#quests"><span><b>Quest Board</b><small>Ranked quests from staff, plus bounties members post for each other, with the reward held until someone delivers.</small><span class="tag">Quests</span></span><span class="go" aria-hidden="true">&gt;</span></a></li>
+  <li><a class="card" href="{{ROOT}}handbook.html#cyberware"><span><b>Cyberware</b><small>{{CYBER_COUNT}} pieces of roleplay chrome across {{SLOT_COUNT}} body slots. Build your character's loadout.</small><span class="tag">Roleplay</span></span><span class="go" aria-hidden="true">&gt;</span></a></li>
+  <li><a class="card" href="{{ROOT}}handbook.html#lfg"><span><b>Looking for group</b><small><code>/lfg</code> knows {{GAME_COUNT}} games and tags you automatically when you play one. Find who else plays it.</small><span class="tag">Games</span></span><span class="go" aria-hidden="true">&gt;</span></a></li>
+  <li><a class="card" href="{{ROOT}}library/tarot.html"><span><b>Oracle</b><small>Two 78-card tarot decks with their own art, 150 Bible verses, and readings that mix them.</small><span class="tag">Oracle</span></span><span class="go" aria-hidden="true">&gt;</span></a></li>
+  <li><a class="card" href="{{ROOT}}handbook.html#m"><span><b>Everyday tools</b><small>Tasks with reminders, file conversion, dice, ciphers, SCP lookups, research papers, and a Ready or Not mission log.</small><span class="tag">Tools</span></span><span class="go" aria-hidden="true">&gt;</span></a></li>
+</ul>
 
 <h2>Library</h2>
-<div class="grid three">
-  <a class="panel bracket card-link" href="{{ROOT}}library/tarot.html">
-    <h3>Tarot decks</h3>
-    <p class="muted small">All 156 cards from HEXCODE and THE AUDIT with their meanings, plus a three-card draw.</p>
-    <span class="go">Open →</span>
-  </a>
-  <a class="panel bracket card-link" href="{{ROOT}}library/verses.html">
-    <h3>Verse index</h3>
-    <p class="muted small">The {{VERSE_COUNT}} verses CCN draws from, World English Bible, searchable.</p>
-    <span class="go">Open →</span>
-  </a>
-  <a class="panel bracket card-link" href="{{ROOT}}library/papers.html">
-    <h3>Paper archive</h3>
-    <p class="muted small">{{PAPER_COUNT}} research papers across {{TOPIC_COUNT}} topics, from Papers We Love.</p>
-    <span class="go">Open →</span>
-  </a>
-</div>
+<ul class="cards">
+  <li><a class="card" href="{{ROOT}}library/tarot.html"><img class="deck" src="{{ROOT}}assets/tarot/hexcode/00.jpg" width="42" height="72" alt=""><span><b>Tarot decks</b><small>All 156 cards from HEXCODE and THE AUDIT with their meanings, plus a three-card draw.</small><span class="tag">Library</span></span><span class="go" aria-hidden="true">&gt;</span></a></li>
+  <li><a class="card" href="{{ROOT}}library/verses.html"><span><b>Verse index</b><small>The {{VERSE_COUNT}} verses CCN draws from, World English Bible, searchable.</small><span class="tag">Library</span></span><span class="go" aria-hidden="true">&gt;</span></a></li>
+  <li><a class="card" href="{{ROOT}}library/papers.html"><span><b>Paper archive</b><small>{{PAPER_COUNT}} research papers across {{TOPIC_COUNT}} topics, from Papers We Love.</small><span class="tag">Library</span></span><span class="go" aria-hidden="true">&gt;</span></a></li>
+</ul>
