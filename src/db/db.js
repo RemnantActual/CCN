@@ -90,4 +90,9 @@ const questColumns = db.prepare("PRAGMA table_info(quests)").all().map((c) => c.
 if (!questColumns.includes("type")) db.exec("ALTER TABLE quests ADD COLUMN type TEXT NOT NULL DEFAULT 'manual'");
 if (!questColumns.includes("target")) db.exec("ALTER TABLE quests ADD COLUMN target TEXT NOT NULL DEFAULT '{}'");
 
+// Orders gained an optional front (the message board's faction colours) after
+// the table first shipped (nullable — most orders don't set one).
+const orderColumns = db.prepare("PRAGMA table_info(orders)").all().map((c) => c.name);
+if (!orderColumns.includes("front")) db.exec("ALTER TABLE orders ADD COLUMN front TEXT");
+
 module.exports = db;

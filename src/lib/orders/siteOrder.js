@@ -31,7 +31,9 @@ function contentFor(client, order) {
     order: String(order.id),
     title: `#${order.id}`,
     body: `${plain(client, task)}\n\nReward: ${reward}`,
-    due: order.deadline_at ? `${order.deadline_at.slice(0, 16).replace(" ", "T")}Z` : null
+    due: order.deadline_at ? `${order.deadline_at.slice(0, 16).replace(" ", "T")}Z` : null,
+    // The board's faction colours while it's up; this wins over a Front post on the page.
+    front: order.front ?? null
   };
 }
 
@@ -79,4 +81,4 @@ const tick = (client) => (Date.now() < retryAt ? Promise.resolve() : sync(client
 const status = () => ({ problem });
 const forget = () => { shown = undefined; last = null; retryAt = 0; problem = null; }; // for tests
 
-module.exports = { sync, tick, status, forget };
+module.exports = { sync, tick, status, forget, contentFor };

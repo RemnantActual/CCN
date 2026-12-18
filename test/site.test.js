@@ -54,8 +54,9 @@ const values = (form) => form.components.map((l) => (l.component.options ? l.com
 test("Site opens from /a with its actions and a way back", async () => {
   const screen = await click("main:site");
   assert.deepEqual(screen.components.flatMap((r) => r.components.map((c) => c.custom_id ?? c.url)),
-    ["ab:site:notice", "ab:site:announce", "ab:site:project", "ab:site:song", "ab:site:lore", "ab:site:edit", "ab:site:remove", site.PAGE_URL, "ab:main:back"]);
+    ["ab:site:notice", "ab:site:announce", "ab:site:project", "ab:site:song", "ab:site:lore", "ab:site:edit", "ab:site:remove", "ab:site:front", site.PAGE_URL, "ab:main:back"]);
   assert.match(screen.content, /No order is active/);
+  assert.match(screen.content, /No front is up/);
 });
 
 test("notice and announcement are posted as issues", async () => {
@@ -356,4 +357,71 @@ test("posting and ending an order from /a says the website followed", async () =
   assert.equal(open().length, 1);
   assert.match((await step("button", "ab:order:confirm:end", as)).content, /Summary posted\.\nIt's off the website too/);
   assert.equal(open().length, 0);
+});
+
+// ---------- fronts ----------
+const front = (n, faction, body = `<!-- front: ${faction.toLowerCase()} -->\nx`) => ({ number: n, state: "open", title: `Front: ${faction}`, body, user: { login } });
+
+test("a front setting is read and written like the others", () => {
+  const text = site.writeBody("hi", { order: "4", front: "illuminate" });
+  assert.equal(text, "<!-- order: 4 -->\n<!-- front: illuminate -->\nhi");
+  assert.deepEqual(site.readBody(text), { settings: { order: "4", front: "illuminate" }, body: "hi" });
+});
+
+test("Front posts aren't offered under Edit or Remove, and the newest one is the front", async () => {
+  issues = [front(3, "Automatons"), front(2, "Terminids", "no line, so the title says"), { number: 1, state: "open", title: "Frontline report", body: "x", user: { login } }];
+  assert.deepEqual((await site.list()).map((p) => p.title), ["Frontline report"]);
+  assert.equal(await site.getFront(), "automatons");
+  issues.shift();
+  assert.equal(await site.getFront(), "terminids");
+  issues.shift();
+  assert.equal(await site.getFront(), null);
+});
+
+test("setFront keeps one Front post open, and null closes them all", async () => {
+  issues = [front(2, "Terminids"), front(1, "Illuminate")];
+  await site.setFront("automatons");
+  assert.deepEqual(open().map((i) => [i.number, i.title, i.body]),
+    [[2, "Front: Automatons", "<!-- front: automatons -->\nFaction colours for the board. Close this issue to go back to normal."]]);
+  await site.setFront("illuminate");
+  assert.deepEqual(open().map((i) => [i.number, i.title]), [[2, "Front: Illuminate"]], "the open one is reused");
+  await site.setFront(null);
+  assert.equal(open().length, 0);
+  await site.setFront("terminids");
+  assert.deepEqual(open().map((i) => i.title), ["Front: Terminids"], "with none open, one is made");
+  await assert.rejects(site.setFront("bugs"), /isn't a front/);
+});
+
+test("/a Site's Front button marks the current faction and changes it", async () => {
+  issues = [front(1, "Terminids")];
+  assert.match((await click("main:site")).content, /Terminids colours/);
+  const menu = (await click("site:front")).components[0].components[0];
+  assert.deepEqual([menu.custom_id, menu.options.map((o) => o.value), menu.options.find((o) => o.default).value],
+    ["ab:site:pick:front", ["terminids", "automatons", "illuminate", "none"], "terminids"]);
+  assert.match((await choose("front", "automatons")).content, /now in Automatons colours/);
+  assert.deepEqual(open().map((i) => i.title), ["Front: Automatons"]);
+  assert.match((await choose("front", "none")).content, /Stood down/);
+  assert.equal(open().length, 0);
+  failWith = 401;
+  assert.match((await choose("front", "illuminate")).content, /Couldn't change the front\. .*expired/);
+  failWith = null;
+  assert.match((await choose("front", "illuminate", TRUSTED)).content, /requires/);
+  assert.equal(open().length, 0);
+});
+
+test("an order's board colours are picked on its preview and reach its issue", async () => {
+  db.prepare("UPDATE orders SET status = 'ended' WHERE status = 'active'").run(); siteOrder.forget();
+  const { setState } = require("../src/lib/hubs/pendingState");
+  setState("m", { adminId: "0", type: "checkin", target: {}, reward: { red: 1 } });
+  const as = { user: { id: "0", tag: "t" }, client: { channels: { cache: new Map(), fetch: async () => ({ send: async () => ({ channelId: "c", id: "9", url: "u" }), messages: { fetch: async () => null } }) } } };
+  const preview = await step("select", "ab:order:deadline", { ...as, values: ["none"] });
+  assert.match(preview.content, /Board colours while it runs: \*\*no front\*\*/);
+  const picked = await step("select", "ab:order:front", { ...as, values: ["automatons"] });
+  assert.match(picked.content, /\*\*Automatons\*\*/);
+  assert.equal(picked.components[0].components[0].options.find((o) => o.default).value, "automatons");
+  await step("button", "ab:order:post", as);
+  assert.equal(orders.getActiveOrder().front, "automatons");
+  assert.match(open()[0].body, /^<!-- order: \d+ -->\n<!-- front: automatons -->\n/);
+  assert.deepEqual(await site.list(), [], "the order still isn't a post");
+  await step("button", "ab:order:confirm:end", as);
 });

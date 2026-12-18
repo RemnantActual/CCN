@@ -285,7 +285,10 @@ CREATE TABLE IF NOT EXISTS orders (
   announce_message_id TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   ended_at TEXT,
-  ended_by TEXT
+  ended_by TEXT,
+  -- Faction colours the message board wears while the order is active
+  -- (terminids, automatons, illuminate); NULL leaves the board as it is.
+  front TEXT
 );
 
 CREATE UNIQUE INDEX IF NOT EXISTS idx_orders_one_active ON orders(status) WHERE status = 'active';

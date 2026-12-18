@@ -27,6 +27,8 @@ const ANNOUNCE_ID = PREFIX + "announce";
 const SONG_ID = PREFIX + "song";
 const LORE_ID = PREFIX + "lore";
 const PROJECT_ID = PREFIX + "project";
+const FRONT_ID = PREFIX + "front";
+const FRONT_SELECT_ID = PREFIX + "pick:front";
 const RESTORE_PREFIX = PREFIX + "restore:";
 const EDIT_ID = PREFIX + "edit";
 const REMOVE_ID = PREFIX + "remove";
@@ -57,6 +59,9 @@ const MAX_CAPTION = 1000;
 const SWATCHES = { none: "⚫", purple: "🟣", blue: "🔵", green: "🟢", gold: "🟡", orange: "🟠", red: "🔴", grey: "⚪" };
 const LOOK_NAMES = { none: "Normal", signal: "Green camera footage", horizon: "Black and white", candle: "One lit candle", terminal: "Green console", breach: "Red alert", halo: "Gold sigil", directive: "Trial directive", token: "Spectrum token", glyph: "Glyph band" };
 const STATUS_NAMES = { active: "Active", planned: "Planned", paused: "On hold", done: "Done" };
+// Admins see the faction's name; the page itself never says it.
+const FRONT_NAMES = { terminids: "Terminids", automatons: "Automatons", illuminate: "Illuminate" };
+const STAND_DOWN = "none";
 const FORMATTING = "**bold** *italic* __underline__ ~~strike~~ # heading  - list  > quote  [text](link)";
 
 const isSiteComponent = (id) => id.startsWith(PREFIX);
@@ -74,6 +79,7 @@ function components() {
     new ActionRowBuilder().addComponents(
       button(EDIT_ID, "Edit", ButtonStyle.Secondary),
       button(REMOVE_ID, "Remove", ButtonStyle.Danger),
+      button(FRONT_ID, "Front", ButtonStyle.Secondary),
       new ButtonBuilder().setLabel("Open the page").setStyle(ButtonStyle.Link).setURL(site.PAGE_URL)
     )
   ];
@@ -87,14 +93,57 @@ function orderLine() {
   return active ? `Order #${active.id} is scrolling at the top. It comes down when the order ends.` : "No order is active, so the bar at the top scrolls its usual text. `/a` → Order replaces it.";
 }
 
-function start(interaction) {
+// The faction colours the board has from a Front post (an order's front isn't counted here).
+async function frontLine() {
+  try {
+    const front = await site.getFront();
+    return front ? `The board is in ${FRONT_NAMES[front]} colours. **Front** changes that.` : "No front is up, so the board is its usual green. **Front** sets a faction's colours.";
+  } catch (err) {
+    return `⚠️ Couldn't check the front. ${err.message}`;
+  }
+}
+
+async function start(interaction) {
   if (!site.isConnected()) {
     return interaction.update({ content: "The website isn't connected yet. Add `SITE_GITHUB_TOKEN` to the bot's `.env` and restart it.", components: [] });
   }
-  return interaction.update({
-    content: `What do you want to do on <${site.PAGE_URL}>?\nA notice is the banner at the top. Announcements are listed below it. Projects, SOTD (today's song) and lore each go on their own tab.\n${orderLine()}`,
+  await interaction.deferUpdate(); // ack before network I/O
+  return interaction.editReply({
+    content: `What do you want to do on <${site.PAGE_URL}>?\nA notice is the banner at the top. Announcements are listed below it. Projects, SOTD (today's song) and lore each go on their own tab.\n${orderLine()}\n${await frontLine()}`,
     components: components()
   });
+}
+
+// The pick shows straight away; the current front is looked up first so it can be marked.
+async function frontStep(interaction) {
+  await interaction.deferUpdate(); // ack before network I/O
+  let current;
+  try {
+    current = (await site.getFront()) ?? STAND_DOWN;
+  } catch (err) {
+    return interaction.editReply({ content: `Couldn't check the front. ${err.message}`, components: components() });
+  }
+  const options = [...site.FRONTS.map((f) => ({ label: FRONT_NAMES[f], value: f })), { label: "Stand down", value: STAND_DOWN, description: "The board goes back to green." }];
+  return interaction.editReply({
+    content: "Which faction's colours should the board wear? The page never names it. An active order with its own front wins while it runs.",
+    components: [new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId(FRONT_SELECT_ID).addOptions(options.map((o) => ({ ...o, default: o.value === current }))))]
+  });
+}
+
+async function handleFrontSelect(interaction) {
+  const picked = interaction.values[0];
+  const faction = picked === STAND_DOWN ? null : picked;
+  await interaction.deferUpdate(); // ack before network I/O
+  try {
+    await site.setFront(faction);
+    console.log(`Website front set to ${faction ?? "none"} by ${interaction.user.tag}`);
+    return interaction.editReply({
+      content: faction ? `The board is now in ${FRONT_NAMES[faction]} colours. It shows in a minute or so.` : "Stood down. The board is back to green in a minute or so.",
+      components: []
+    });
+  } catch (err) {
+    return interaction.editReply({ content: `Couldn't change the front. ${err.message}`, components: [] });
+  }
 }
 
 // On the forms for new things only: editing doesn't touch what was posted in Discord.
@@ -184,6 +233,7 @@ async function handleButton(interaction) {
   if (interaction.customId === PROJECT_ID) return interaction.showModal(newForm(PROJECT_MODAL_ID, "New project"));
   if (interaction.customId === SONG_ID) return interaction.showModal(songForm());
   if (interaction.customId === LORE_ID) return interaction.showModal(newForm(LORE_MODAL_ID, "New lore"));
+  if (interaction.customId === FRONT_ID) return frontStep(interaction);
   if (interaction.customId.startsWith(RESTORE_PREFIX)) return handleRestore(interaction);
 
   const removing = interaction.customId === REMOVE_ID;
@@ -223,6 +273,7 @@ async function handleSelect(interaction) {
   const tier = await requireTier(interaction, "council");
   if (!tier) return;
   if ([EDIT_SONG_SELECT_ID, REMOVE_SONG_SELECT_ID].includes(interaction.customId)) return handleSongSelect(interaction);
+  if (interaction.customId === FRONT_SELECT_ID) return handleFrontSelect(interaction);
   const post = getState(interaction.message.id).sitePosts?.find((p) => String(p.id) === interaction.values[0]);
   if (!post) return interaction.update({ content: "That list went stale. Pick again:", components: components() });
 

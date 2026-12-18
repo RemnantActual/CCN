@@ -1,7 +1,9 @@
 // Posts for the public message board (github.com/RemnantActual/MessageBoard).
 // Each post is an open issue in that repo; the page reads them from GitHub's API
 // and only shows ones opened by the repo's owner, so SITE_GITHUB_TOKEN has to be
-// the owner's token. An issue titled "Notice" is the banner.
+// the owner's token. An issue titled "Notice" is the banner, and one titled
+// "Front: Automatons" (or Terminids, Illuminate) gives the whole board that
+// faction's colours while it's open.
 
 const REPO = "RemnantActual/MessageBoard";
 const OWNER = REPO.split("/")[0];
@@ -9,6 +11,7 @@ const PAGE_URL = "https://remnantactual.github.io/MessageBoard/";
 const NOTICE = /^\s*notice\s*(?::|$)\s*/i; // same rule as the page
 const LORE = /^\s*lore\s*:\s*/i; // "Lore: Title" goes on the Lore tab; same rule as the page
 const PROJECT = /^\s*project\s*:\s*/i; // "Project: Title" goes on the Projects tab; same rule as the page
+const FRONT = /^\s*front\s*(?::|$)\s*/i; // "Front: Automatons" sets the board's colours; same rule as the page
 const SONGS = /^Songs \d{4}$/; // data for the Song of the Day tab, see lib/songs.js; not a post
 const CACHE_MS = 30 * 1000;
 
@@ -22,10 +25,12 @@ const unguard = (s) => s.replace(/@⁠/g, "@");
 const COLORS = ["none", "purple", "blue", "green", "gold", "orange", "red", "grey"];
 const LOOKS = ["none", "signal", "horizon", "candle", "terminal", "breach", "halo", "directive", "token", "glyph"];
 const STATUSES = ["active", "planned", "paused", "done"];
+const FRONTS = ["terminids", "automatons", "illuminate"];
 // A post's settings are hidden comments on its first lines, which GitHub never
-// displays: "<!-- color: red -->". "order" marks one that belongs to an /a Order.
-const SETTINGS = ["color", "date", "look", "status", "due", "order"];
-const SETTING_LINE = /^\s*<!-- (color|date|look|status|due|order): ([^\n]*?) -->[^\S\n]*(?:\n|$)/;
+// displays: "<!-- color: red -->". "order" marks one that belongs to an /a Order,
+// and "front" is the faction a Front post or an order gives the board.
+const SETTINGS = ["color", "date", "look", "status", "due", "order", "front"];
+const SETTING_LINE = /^\s*<!-- (color|date|look|status|due|order|front): ([^\n]*?) -->[^\S\n]*(?:\n|$)/;
 
 // "2026-12-31" or "12/31/26" -> "2026-12-31"; empty -> null.
 function toDate(text) {
@@ -86,9 +91,10 @@ const toPost = (issue) => {
   const isNotice = NOTICE.test(issue.title);
   const isLore = LORE.test(issue.title);
   const isProject = PROJECT.test(issue.title);
-  const title = unguard(issue.title.replace(NOTICE, "").replace(LORE, "").replace(PROJECT, "")).trim();
+  const isFront = FRONT.test(issue.title);
+  const title = unguard(issue.title.replace(NOTICE, "").replace(LORE, "").replace(PROJECT, "").replace(FRONT, "")).trim();
   const { body, settings } = readBody(issue.body);
-  return { id: issue.number, isNotice, isLore, isProject, title, body, settings, at: settings.date ?? issue.created_at?.slice(0, 10), label: isNotice ? `Notice: ${title || body.replace(/\s+/g, " ")}` : title };
+  return { id: issue.number, isNotice, isLore, isProject, isFront, title, body, settings, at: settings.date ?? issue.created_at?.slice(0, 10), label: isNotice ? `Notice: ${title || body.replace(/\s+/g, " ")}` : title };
 };
 
 // Short cache so autocomplete doesn't call GitHub on every keystroke.
@@ -99,7 +105,7 @@ async function openIssues() {
 }
 async function list() {
   if (Date.now() - cache.at < CACHE_MS) return cache.posts;
-  cache = { at: Date.now(), posts: (await openIssues()).filter((i) => !SONGS.test(i.title)).map(toPost).filter((p) => !p.settings.order) };
+  cache = { at: Date.now(), posts: (await openIssues()).filter((i) => !SONGS.test(i.title)).map(toPost).filter((p) => !p.settings.order && !p.isFront) };
   return cache.posts;
 }
 const forget = () => { cache = { at: 0, posts: [] }; };
@@ -134,12 +140,37 @@ async function restore(id) {
 
 // The active /a Order, kept in step by lib/orders/siteOrder.js.
 const listOrders = async () => (await openIssues()).map((i) => ({ id: i.number, order: readBody(i.body).settings.order })).filter((o) => o.order);
-async function saveOrder(id, { title, body, due, order }) {
-  if (!id) return create(`Order: ${title}`, body, { due, order });
-  await edit(id, { title: `Order: ${title}`, body, settings: { due, order } });
+async function saveOrder(id, { title, body, due, order, front }) {
+  if (!id) return create(`Order: ${title}`, body, { due, order, front });
+  await edit(id, { title: `Order: ${title}`, body, settings: { due, order, front } });
   return id;
+}
+
+// The board's standing faction colours: the newest open Front post, as the page
+// reads it (its front line, or else the faction named in its title). An active
+// order's own front wins over this on the page.
+const frontOf = (post) => (FRONTS.includes(post.settings.front) ? post.settings.front : FRONTS.find((f) => post.title.toLowerCase().includes(f)) ?? null);
+const openFronts = async () => (await openIssues()).filter((i) => FRONT.test(i.title)).map(toPost);
+async function getFront() {
+  const [newest] = await openFronts();
+  return newest ? frontOf(newest) : null;
+}
+// Keeps at most one Front post open: the newest is reused for a faction, the
+// rest are closed. null closes them all, and the board goes back to normal.
+async function setFront(faction) {
+  if (faction !== null && !FRONTS.includes(faction)) throw new Error(`"${faction}" isn't a front.`);
+  const [keep, ...rest] = await openFronts();
+  const old = faction ? rest : [keep, ...rest].filter(Boolean);
+  if (faction) {
+    const title = `Front: ${faction[0].toUpperCase() + faction.slice(1)}`;
+    const body = "Faction colours for the board. Close this issue to go back to normal.";
+    if (keep) await edit(keep.id, { title, body, settings: { front: faction } });
+    else await create(title, body, { front: faction });
+  }
+  for (const post of old) await github("PATCH", `/${post.id}`, { state: "closed" });
+  forget();
 }
 
 const saveIssue = (number, data) => github(number ? "PATCH" : "POST", number ? `/${number}` : "", data);
 
-module.exports = { SONGS, openIssues, saveIssue, PAGE_URL, COLORS, LOOKS, STATUSES, toDate, isConnected, list, postNotice, postAnnouncement, postLore, postProject, edit, remove, restore, listOrders, saveOrder, forget };
+module.exports = { SONGS, openIssues, saveIssue, PAGE_URL, COLORS, LOOKS, STATUSES, FRONTS, toDate, readBody, writeBody, isConnected, list, postNotice, postAnnouncement, postLore, postProject, edit, remove, restore, listOrders, saveOrder, getFront, setFront, forget };

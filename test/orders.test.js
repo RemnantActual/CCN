@@ -226,3 +226,17 @@ test("only manual orders can be claimed", () => {
   const order = newOrder("checkin", {});
   assert.ok(claims.openClaim(order.id, member(), null).error);
 });
+
+// ---------- board colours ----------
+
+test("an order keeps the front it was made with, and its website content carries it", () => {
+  const siteOrder = require("../src/lib/orders/siteOrder");
+  const client = { channels: { cache: new Map() } };
+  const order = (closeActive(), orders.createOrder({ type: "checkin", target: {}, reward: { red: 1 }, createdBy: "admin", front: "automatons" }));
+  assert.equal(order.front, "automatons");
+  assert.equal(orders.getActiveOrder().front, "automatons");
+  assert.equal(siteOrder.contentFor(client, order).front, "automatons");
+  const plain = newOrder("checkin", {});
+  assert.equal(plain.front, null);
+  assert.equal(siteOrder.contentFor(client, plain).front, null);
+});

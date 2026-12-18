@@ -21,8 +21,8 @@ const { setState, getState, clearState } = require("../pendingState");
 const { tokenButtonRows, stepperRow, stepAmount } = require("./tokens");
 
 // /a Order. With no active order: type -> target -> (voice: minutes) ->
-// reward builder -> deadline -> preview -> Post. With one active: a panel
-// to view who's completed it, End it, or Cancel it.
+// reward builder -> deadline -> preview (optional board colours) -> Post.
+// With one active: a panel to view who's completed it, End it, or Cancel it.
 //
 // Target step by type.target: "message"/"channel" pick an existing target,
 // unless the type can create() its own (poll, thread), which first asks
@@ -37,6 +37,7 @@ const MINUTES_SELECT_ID = "ab:order:minutes";
 const DEADLINE_SELECT_ID = "ab:order:deadline";
 const WHERE_SELECT_ID = "ab:order:where";
 const GAME_SELECT_ID = "ab:order:game";
+const FRONT_SELECT_ID = "ab:order:front";
 const TARGET_MODAL_ID = "ab:order:target-modal";
 const CREATE_MODAL_ID = "ab:order:create-modal";
 const TASK_MODAL_ID = "ab:order:task-modal";
@@ -141,6 +142,21 @@ function deadlineStep() {
   };
 }
 
+// Faction colours the message board wears while the order runs; see lib/site.js.
+// Admins see the name, the page never shows it.
+const NO_FRONT = "none";
+const FRONT_NAMES = { terminids: "Terminids", automatons: "Automatons", illuminate: "Illuminate" };
+
+function frontRow(chosen) {
+  const options = [{ label: "No front", value: NO_FRONT }, ...site.FRONTS.map((f) => ({ label: FRONT_NAMES[f], value: f }))];
+  return new ActionRowBuilder().addComponents(
+    new StringSelectMenuBuilder()
+      .setCustomId(FRONT_SELECT_ID)
+      .setPlaceholder("Board colours...")
+      .addOptions(options.map((o) => ({ ...o, default: o.value === (chosen ?? NO_FRONT) })))
+  );
+}
+
 function previewStep(state) {
   const draft = { id: "new", type: state.type, target: state.target, reward: state.reward, deadline_at: null };
   const deadline = DEADLINES.find(([v]) => v === state.deadline);
@@ -149,9 +165,11 @@ function previewStep(state) {
     .setTitle("📜 New order (preview)")
     .spliceFields(1, 1, { name: "Deadline", value: deadline[2] ? `${deadline[1]} after posting` : "None" });
   return {
-    content: `Preview. Post it to <#${config.channels.orders}>?${site.isConnected() ? ` It also scrolls at the top of <${site.PAGE_URL}>, which anyone can see.` : ""}`,
+    content: `Preview. Post it to <#${config.channels.orders}>?${site.isConnected() ? ` It also scrolls at the top of <${site.PAGE_URL}>, which anyone can see.\nBoard colours while it runs: **${state.front ? FRONT_NAMES[state.front] : "no front"}**. The page never names the faction.` : ""}`,
     embeds: [embed],
     components: [
+      // Only the website uses it, so it's left out when that isn't connected.
+      ...(site.isConnected() ? [frontRow(state.front)] : []),
       new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId(POST_ID).setLabel("Post order").setStyle(ButtonStyle.Success), abortButton())
     ]
   };
@@ -385,6 +403,13 @@ async function handleDeadlineSelect(interaction) {
   return interaction.update(previewStep(setState(interaction.message.id, { deadline: interaction.values[0] })));
 }
 
+async function handleFrontSelect(interaction) {
+  const state = await ownState(interaction);
+  if (!state) return;
+  const front = interaction.values[0] === NO_FRONT ? null : interaction.values[0];
+  return interaction.update(previewStep(setState(interaction.message.id, { front })));
+}
+
 async function handleButton(interaction) {
   const id = interaction.customId;
 
@@ -427,7 +452,7 @@ async function post(interaction, state) {
   }
 
   const deadlineMs = DEADLINES.find(([v]) => v === state.deadline)?.[2] || 0;
-  const order = orders.createOrder({ type: state.type, target: state.target, reward: state.reward, deadlineMs, createdBy: interaction.user.id });
+  const order = orders.createOrder({ type: state.type, target: state.target, reward: state.reward, deadlineMs, createdBy: interaction.user.id, front: state.front ?? null });
   clearState(interaction.message.id);
   if (!order) return interaction.editReply({ content: "Another order went active while you were setting this one up. Only one can run at a time." });
 
@@ -516,6 +541,7 @@ module.exports = {
     if (id === DEADLINE_SELECT_ID) return handleDeadlineSelect(interaction);
     if (id === WHERE_SELECT_ID) return handleWhereSelect(interaction);
     if (id === GAME_SELECT_ID) return handleGameSelect(interaction);
+    if (id === FRONT_SELECT_ID) return handleFrontSelect(interaction);
   },
   handleModal(interaction) {
     const id = interaction.customId;

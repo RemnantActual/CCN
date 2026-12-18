@@ -36,11 +36,12 @@ function sqliteUtc(ms) {
 const isPastDeadline = (order) => order.deadline_at && new Date(order.deadline_at + "Z").getTime() <= Date.now();
 
 // Inserts the order, or returns null if another one is already active.
-function createOrder({ type, target, reward, deadlineMs, createdBy }) {
+// front: optional faction colours for the message board while it's active.
+function createOrder({ type, target, reward, deadlineMs, createdBy, front = null }) {
   try {
     const { lastInsertRowid } = db
-      .prepare("INSERT INTO orders (type, target, reward, deadline_at, created_by) VALUES (?, ?, ?, ?, ?)")
-      .run(type, JSON.stringify(target), JSON.stringify(reward), deadlineMs ? sqliteUtc(Date.now() + deadlineMs) : null, createdBy);
+      .prepare("INSERT INTO orders (type, target, reward, deadline_at, created_by, front) VALUES (?, ?, ?, ?, ?, ?)")
+      .run(type, JSON.stringify(target), JSON.stringify(reward), deadlineMs ? sqliteUtc(Date.now() + deadlineMs) : null, createdBy, front);
     return getOrder(lastInsertRowid);
   } catch (err) {
     if (err.code === "SQLITE_CONSTRAINT_UNIQUE") return null;
