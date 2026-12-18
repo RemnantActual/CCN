@@ -59,11 +59,17 @@ code, kbd {
 .brand .unit::before { content: "> "; color: var(--green); }
 .out { margin-left: auto; display: flex; gap: 6px 20px; font: 13px/1.4 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; text-align: right; }
 @media (max-width: 560px) {
-  .out { flex-direction: column; gap: 4px; }
+  .masthead .wrap { gap: 12px; }
+  .out { flex-direction: column; gap: 4px; font-size: 12px; letter-spacing: 0.04em; }
   .brand { gap: 10px; }
   .brand img { width: 38px; height: 38px; }
   .brand .name { font-size: 20px; }
   .brand .unit { font-size: 12px; }
+}
+@media (max-width: 380px) {
+  .brand img { width: 34px; height: 34px; }
+  .brand .name { font-size: 18px; }
+  .brand .unit { font-size: 11px; }
 }
 
 /* The name glitches when the page opens and now and then after that:
@@ -260,7 +266,7 @@ footer .wrap span:first-child::before { content: "// "; color: var(--green); }
   .doc { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .toc { position: static; margin-bottom: 12px; }
   .toc ol { display: flex; flex-wrap: wrap; gap: 4px 14px; border: 0; }
-  .toc a { padding: 2px 0; border: 0; }
+  .toc a { padding: 10px 0; border: 0; }
   .hub-row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .dlg { grid-template-columns: minmax(0, 1fr); padding-top: 44px; }
   .dlg img { max-width: 200px; margin: 0 auto; }
