@@ -20,7 +20,7 @@ const unguard = (s) => s.replace(/@⁠/g, "@");
 
 // What the page's stylesheet and script know, by name.
 const COLORS = ["none", "purple", "blue", "green", "gold", "orange", "red", "grey"];
-const LOOKS = ["none", "signal", "horizon", "candle"];
+const LOOKS = ["none", "signal", "horizon", "candle", "terminal", "breach", "halo"];
 const STATUSES = ["active", "planned", "paused", "done"];
 // A post's settings are hidden comments on its first lines, which GitHub never
 // displays: "<!-- color: red -->". "order" marks one that belongs to an /a Order.
