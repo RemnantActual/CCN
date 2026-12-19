@@ -3,6 +3,7 @@ const { autoTagFromActivities } = require("../lib/gameTags");
 const orders = require("../lib/orders/orders");
 const referrals = require("../lib/referrals");
 const questBoard = require("../lib/quests/board");
+const warWeb = require("../lib/warWeb");
 
 // Best-effort only: sweeps whatever guild members/presences are already
 // cached at startup so someone already mid-game when the bot restarts gets
@@ -30,6 +31,7 @@ module.exports = {
     console.log(`Logged in as ${client.user.tag}.`);
     console.log(`Intents bitfield: ${client.options.intents.bitfield} (${client.options.intents.toArray().join(", ")})`);
     startScheduler(client);
+    warWeb.start(client); // the war map's sign-in endpoint, while config war.webUrl is set
     // Re-run the active order's start hook (e.g. rejoin a reply order's thread).
     const active = orders.getActiveOrder();
     if (active) {

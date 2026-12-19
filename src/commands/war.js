@@ -13,7 +13,8 @@ const {
 const config = require("../config");
 const war = require("../lib/war");
 const tokens = require("../lib/tokens");
-const { requireTier } = require("../lib/permissions");
+const { requireTier, hasMinimumTier } = require("../lib/permissions");
+const warPass = require("../lib/warPass");
 const { stepperRow } = require("../lib/hubs/admin/tokens");
 
 // /war: the Outer Heaven war on the message board's War tab (see lib/war.js).
@@ -69,7 +70,8 @@ function colorOf(state) {
   return color ? parseInt(color.slice(1), 16) : GREEN;
 }
 
-function panel(state) {
+// signin: a link to the map signed in as this member (lib/warPass.js), for Cognizants+ when it's on.
+function panel(state, signin = null) {
   const embed = new EmbedBuilder().setTitle("THE WAR").setURL(war.MAP_URL);
   const closed = war.closedReason(state);
   if (closed === "No war right now.") {
@@ -97,15 +99,22 @@ function panel(state) {
         new ButtonBuilder().setCustomId(SEND_ID).setLabel("Send troops").setStyle(ButtonStyle.Danger),
         new ButtonBuilder().setCustomId(BUY_ID).setLabel("Buy troops").setStyle(ButtonStyle.Success).setDisabled(!priced().length),
         mapButton()
-      )
+      ),
+      ...(signin ? [new ActionRowBuilder().addComponents(new ButtonBuilder().setLabel("Open the map signed in").setStyle(ButtonStyle.Link).setURL(signin))] : [])
     ]
   };
+}
+
+function signinFor(interaction) {
+  if (!warPass.isOn() || !hasMinimumTier(interaction.member, MIN_TIER)) return null;
+  const name = interaction.member?.displayName ?? interaction.user.globalName ?? interaction.user.username ?? interaction.user.tag;
+  return warPass.signinUrl({ id: interaction.user.id, name });
 }
 
 // Loads the war and shows it, or says why it can't. Call after acking.
 async function showPanel(interaction) {
   try {
-    return await interaction.editReply(panel(await war.getWar()));
+    return await interaction.editReply(panel(await war.getWar(), signinFor(interaction)));
   } catch (err) {
     return interaction.editReply(note(`Couldn't load the war. ${err.message}`));
   }
@@ -198,30 +207,37 @@ async function handleSendModal(interaction) {
   if (wait > 0) return reply(`You can send again in ${wait} seconds.`);
 
   await interaction.deferReply({ flags: MessageFlags.Ephemeral }); // ack before network I/O
-  const answer = (content, at) => interaction.editReply(note(content, at));
+  const r = await sendAs(interaction.user, node, n);
+  return interaction.editReply(note(r.text, r.node));
+}
+
+// A send by user ({ id, tag }), from Discord or the map (lib/warWeb.js): { ok, text, node }.
+// A quick check only: the rules check it all again when the move is replayed.
+async function sendAs(user, node, n) {
+  const wait = cooldownLeft(user.id);
+  if (wait > 0) return { ok: false, text: `You can send again in ${wait} seconds.`, node };
   try {
-    // A quick answer only: the rules check it all again when the move is replayed.
     const state = await war.getWar();
     const closed = war.closedReason(state);
-    if (closed) return answer(`${closed} Nothing was sent.`);
-    if (state.nodes?.some((x) => x.name) && !state.nodes.some((x) => x.name === node)) return answer(`There's no node called ${node} on the map.`);
+    if (closed) return { ok: false, text: `${closed} Nothing was sent.` };
+    if (state.nodes?.some((x) => x.name) && !state.nodes.some((x) => x.name === node)) return { ok: false, text: `There's no node called ${node} on the map.` };
     const free = war.freePool(state);
-    if (free < n) return answer(`The pool has only ${free} troops${war.queuedSends() ? " not already on their way" : ""}. Nothing was sent.`, node);
-    return answer(...(await queued(interaction, node, n)));
+    if (free < n) return { ok: false, text: `The pool has only ${free} troops${war.queuedSends() ? " not already on their way" : ""}. Nothing was sent.`, node };
+    return await queued(user, node, n);
   } catch (err) {
-    return answer(`Couldn't send. ${err.message}`);
+    return { ok: false, text: `Couldn't send. ${err.message}` };
   }
 }
 
-// Queues a send to go out with the next batch (within a minute). Returns [content, node] for note().
+// Queues a send to go out with the next batch (within a minute): { ok, text, node }.
 // The cooldown starts only once it's queued.
-async function queued(interaction, node, n) {
-  if (!war.isConnected()) return ["Couldn't send. The war isn't connected. Add `WAR_GITHUB_TOKEN` to the bot's `.env` and restart it."];
-  if (!(await war.getIssue())) return ["No war right now. Nothing was sent."];
-  lastSend.set(interaction.user.id, Date.now());
-  war.queueSend(node, n, interaction.user.id);
-  console.log(`War: ${interaction.user.tag} sent ${n} troops at ${node}`);
-  return [`Sent ${n} troops at ${node}. It shows on the map within a minute.`, node];
+async function queued(user, node, n) {
+  if (!war.isConnected()) return { ok: false, text: "Couldn't send. The war isn't connected. Add `WAR_GITHUB_TOKEN` to the bot's `.env` and restart it." };
+  if (!(await war.getIssue())) return { ok: false, text: "No war right now. Nothing was sent." };
+  lastSend.set(user.id, Date.now());
+  war.queueSend(node, n, user.id);
+  console.log(`War: ${user.tag} sent ${n} troops at ${node}`);
+  return { ok: true, text: `Sent ${n} troops at ${node}. It shows on the map within a minute.`, node };
 }
 
 // ---------- alert buttons ----------
@@ -300,7 +316,8 @@ async function handleAlertGo(interaction, node, n) {
     if (problem) return answer(problem);
     const cap = capOf(state);
     if (n > cap) return interaction.editReply(alertAmounts(state, node, `The pool changed: from an alert you can send up to ${cap} now.\n\n`));
-    return answer(...(await queued(interaction, node, n)));
+    const r = await queued(interaction.user, node, n);
+    return answer(r.text, r.node);
   } catch (err) {
     return answer(`Couldn't send. ${err.message}`);
   }
@@ -356,30 +373,38 @@ function buyAmount(userId, token, amount) {
 }
 
 async function handleBuy(interaction, token, amount) {
+  await interaction.deferUpdate(); // ack before network I/O
+  const r = await buyAs(interaction.user, token, amount);
+  if (r.short) return interaction.editReply(buyPick(interaction.user.id, r.text));
+  return interaction.editReply(note(r.ok ? `Bought ${r.troops} troops for the player pool with ${tokens.formatAmounts(r.cost)}. They show on the map in a few minutes.` : r.text));
+}
+
+// A purchase by user ({ id, tag }), from Discord or the map: { ok, troops, cost } or { ok: false, text, short? }.
+// short: they don't have the tokens. The tokens go back if the troops can't be posted.
+async function buyAs(user, token, amount) {
+  if (!PRICES[token] || !Number.isInteger(amount) || amount < 1) return { ok: false, text: "That can't be bought." };
   const troops = amount * PRICES[token];
   const cost = { [token]: amount };
-  await interaction.deferUpdate(); // ack before network I/O
-  const answer = (content) => interaction.editReply(note(content));
   try {
     const closed = war.closedReason(await war.getWar());
-    if (closed) return answer(`${closed} Nothing was bought.`);
+    if (closed) return { ok: false, text: `${closed} Nothing was bought.` };
   } catch (err) {
-    return answer(`Couldn't check the war. ${err.message} Nothing was bought.`);
+    return { ok: false, text: `Couldn't check the war. ${err.message} Nothing was bought.` };
   }
-  const meta = { reason: "war_troops", actorId: interaction.user.id, ref: String(troops) };
-  if (!tokens.spend(interaction.user.id, cost, meta)) return interaction.editReply(buyPick(interaction.user.id, "You don't have that many anymore."));
+  const meta = { reason: "war_troops", actorId: user.id, ref: String(troops) };
+  if (!tokens.spend(user.id, cost, meta)) return { ok: false, short: true, text: "You don't have that many anymore." };
   let posted = false, problem = "No war right now.";
   try {
-    posted = await war.postMoves([["earn", { kind: "buy", n: troops, by: interaction.user.id }]]);
+    posted = await war.postMoves([["earn", { kind: "buy", n: troops, by: user.id }]]);
   } catch (err) {
     problem = err.message;
   }
   if (!posted) {
-    tokens.grantMany(interaction.user.id, cost, { ...meta, reason: "war_troops_refund" });
-    return answer(`Couldn't buy. ${problem} Your tokens are back.`);
+    tokens.grantMany(user.id, cost, { ...meta, reason: "war_troops_refund" });
+    return { ok: false, text: `Couldn't buy. ${problem} Your tokens are back.` };
   }
-  console.log(`War: ${interaction.user.tag} bought ${troops} troops for ${tokens.formatPlain(cost)}`);
-  return answer(`Bought ${troops} troops for the player pool with ${tokens.formatAmounts(cost)}. They show on the map in a few minutes.`);
+  console.log(`War: ${user.tag} bought ${troops} troops for ${tokens.formatPlain(cost)}`);
+  return { ok: true, troops, cost };
 }
 
 // ---------- routing ----------
@@ -449,6 +474,12 @@ module.exports = {
   handleSelect(interaction) {
     if (interaction.customId === SEND_PICK_ID) return handleSendPick(interaction);
   },
+
+  // For the map (lib/warWeb.js): the same checks and moves as the buttons.
+  sendAs,
+  buyAs,
+  cooldownLeft,
+  prices: () => priced().map((t) => ({ key: t.key, label: t.label, troops: PRICES[t.key] })),
 
   forget: () => lastSend.clear() // for tests
 };

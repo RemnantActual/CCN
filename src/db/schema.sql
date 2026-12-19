@@ -495,3 +495,7 @@ CREATE TABLE IF NOT EXISTS war_chat (
 -- WAR ALERT news already seen (src/lib/warAlerts.js): feed:<at>:<text>, fall:<node>, and
 -- "seeded" once the first poll has remembered what was already there.
 CREATE TABLE IF NOT EXISTS war_alerts (key TEXT PRIMARY KEY, at TEXT NOT NULL DEFAULT (datetime('now')));
+
+-- The war map's sign-in (src/lib/warPass.js): "secret" signs the passes /war hands out.
+-- Deleting it signs everyone out.
+CREATE TABLE IF NOT EXISTS war_web (k TEXT PRIMARY KEY, v TEXT NOT NULL);

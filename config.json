@@ -37,7 +37,9 @@
     "troopPrices": { "red": 15, "green": 15, "blue": 15, "yellow": 30, "cyan": 30, "magenta": 30, "spectrum": 50 },
     "alertChannel": "",
     "alertFallHours": 3,
-    "alertShare": 30
+    "alertShare": 30,
+    "webUrl": "",
+    "webPort": 8787
   },
   "ccn": {
     "checkInIntervalHours": 24,
