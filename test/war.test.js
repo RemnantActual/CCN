@@ -221,16 +221,17 @@ test("the dropdown lists where players can send, most urgent first", async () =>
   assert.match((await pick("G-01|40", RANDOM)).content, /requires Cognizants/);
 });
 
-test("an ally's node under attack is offered as one to help hold, next to our own", async () => {
+test("an ally's node under attack is offered as one to help hold; a neutral one is one to take", async () => {
   state = liveWar({
-    fronts: [{ id: "a", name: "Front 1", color: "#ff4d4d" }, { id: "b", name: "Blue Pact", color: "#1ff2ff", friend: true }],
+    fronts: [{ id: "a", name: "Front 1", color: "#ff4d4d" }, { id: "b", name: "Blue Pact", color: "#1ff2ff", side: "friend" }, { id: "n", name: "Grey Port", color: "#c7cfe0", side: "neutral" }],
     orders: [],
     nodes: [
       node("Core Systems"),
       node("B-02", "us", null, { send: true, hp: 90, need: 4 }),
       node("D-02", "b", "b", { send: true, them: 30, hp: 70, atk: 20, af: "a", need: 32 }),
       node("D-03", "b", "b", { send: true, them: 30, hp: 95, need: 2 }),
-      node("C-04", "a", "a", { send: true, them: 3, need: 43 })
+      node("C-04", "a", "a", { send: true, them: 3, need: 43 }),
+      node("C-06", "n", "n", { send: true, them: 5, need: 45 })
     ]
   });
   const menu = rows(await click("war:send"))[0][0];
@@ -238,9 +239,11 @@ test("an ally's node under attack is offered as one to help hold, next to our ow
     ["D-02|32", "D-02 · Help our ally", "Blue Pact (ally) · 70 HP · Front 1 attacking with 20 · 32 to save"],
     ["B-02|4", "B-02 · Hurt", "90 HP · 4 to repair"],
     ["D-03|2", "D-03 · Help our ally", "Blue Pact (ally) · 95 HP · 2 to repair"],
-    ["C-04|43", "C-04 · Take it", "Front 1 · 100 HP · 3 troops on it · 43 to take"]
+    ["C-04|43", "C-04 · Take it", "Front 1 · 100 HP · 3 troops on it · 43 to take"],
+    ["C-06|45", "C-06 · Take it", "Grey Port (neutral) · 100 HP · 5 troops on it · 45 to take"]
   ]);
   assert.equal(war.isAlly(state, state.nodes[4]), false);
+  assert.equal(war.isAlly(state, state.nodes[5]), false, "neutral isn't an ally");
 });
 
 // ---------- buying ----------

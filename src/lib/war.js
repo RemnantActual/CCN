@@ -160,8 +160,9 @@ function closedReason(war) {
 // Where players can send right now, most urgent first: major order targets, then our nodes under
 // attack (lowest health first), then our hurt ones, then enemy nodes (cheapest to take first).
 // The site marks each node with send and need; a front-war.json from before it did gives [].
-// A node held by a friendly front (one fighting on the players' side): players send there to help hold it.
-const isAlly = (state, n) => Boolean(n && n.own !== "us" && state?.fronts?.find((f) => f.id === n.own)?.friend);
+// A front's side: "enemy", "friend" (an ally: players send to its nodes to help hold them) or "neutral".
+const sideOf = (state, id) => state?.fronts?.find((f) => f.id === id)?.side ?? "enemy";
+const isAlly = (state, n) => Boolean(n && n.own !== "us" && sideOf(state, n.own) === "friend");
 function targets(state, max = 25) {
   const open = new Set((state?.orders ?? []).filter((o) => o.state === "open").map((o) => o.node));
   const rank = (n) => (open.has(n.name) ? 0 : n.own === "us" ? (n.them > 0 ? 1 : 2) : isAlly(state, n) ? (n.atk > 0 ? 1 : 2) : 3);
@@ -258,4 +259,4 @@ async function sendOutbox() {
 let running = Promise.resolve();
 const tick = () => (running = running.then(sendOutbox, sendOutbox));
 
-module.exports = { MAP_URL, MAX_SEND, mapUrl, nodeName, troopCount, isAlly, targets, isConnected, getWar, getIssue, forgetLive, movesFrom, movesAfter, postSoonAfter, closedReason, postMoves, earnCheckin, earnOrder, queueSend, queuedSends, freePool, countChat, rollChat, tick, hourOf };
+module.exports = { MAP_URL, MAX_SEND, mapUrl, nodeName, troopCount, sideOf, isAlly, targets, isConnected, getWar, getIssue, forgetLive, movesFrom, movesAfter, postSoonAfter, closedReason, postMoves, earnCheckin, earnOrder, queueSend, queuedSends, freePool, countChat, rollChat, tick, hourOf };

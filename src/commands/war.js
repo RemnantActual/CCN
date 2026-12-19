@@ -151,7 +151,7 @@ function option(state, n) {
     ? [hp, n.them ? `${n.them} enemy troops on it` : "", `${n.need} to ${n.them ? "clear" : "repair"}${n.them && n.hp < 100 ? " and repair" : ""}`]
     : ally
       ? [`${front(n.own)} (ally)`, hp, n.atk ? `${front(n.af)} attacking with ${n.atk}` : "", `${n.need} to ${n.atk ? "save" : "repair"}`]
-      : [front(n.own), hp, n.them ? `${n.them} troops on it` : "", `${n.need} to take`];
+      : [`${front(n.own)}${war.sideOf(state, n.own) === "neutral" ? " (neutral)" : ""}`, hp, n.them ? `${n.them} troops on it` : "", `${n.need} to take`];
   return {
     label: `${n.name} · ${KINDS[kind][0]}`,
     description: desc.filter(Boolean).join(" · ").slice(0, 100),
