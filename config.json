@@ -38,7 +38,7 @@
     "alertChannel": "",
     "alertFallHours": 3,
     "alertShare": 30,
-    "mailChannel": ""
+    "mailChannel": "1583719725521702992"
   },
   "ccn": {
     "checkInIntervalHours": 24,
