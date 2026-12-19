@@ -141,14 +141,17 @@ function sendModal(node, need) {
     .addComponents(...(node ? [] : [box("node", "Node", "G-01, or Core Systems", 12)]), amount);
 }
 
-const KINDS = { order: ["Major order", "🎯"], attack: ["Under attack", "🚨"], hurt: ["Hurt", "🩹"], take: ["Take it", "💥"] };
+const KINDS = { order: ["Major order", "🎯"], attack: ["Under attack", "🚨"], hurt: ["Hurt", "🩹"], take: ["Take it", "💥"], ally: ["Help our ally", "🤝"] };
 function option(state, n) {
-  const kind = n.order ? "order" : n.own === "us" ? (n.them > 0 ? "attack" : "hurt") : "take";
+  const ally = war.isAlly(state, n);
+  const kind = n.order ? "order" : ally ? "ally" : n.own === "us" ? (n.them > 0 ? "attack" : "hurt") : "take";
   const front = (id) => state.fronts?.find((f) => f.id === id)?.name ?? "Enemy";
   const hp = `${Math.ceil(n.hp)} HP`;
   const desc = n.own === "us"
     ? [hp, n.them ? `${n.them} enemy troops on it` : "", `${n.need} to ${n.them ? "clear" : "repair"}${n.them && n.hp < 100 ? " and repair" : ""}`]
-    : [front(n.own), hp, n.them ? `${n.them} troops on it` : "", `${n.need} to take`];
+    : ally
+      ? [`${front(n.own)} (ally)`, hp, n.atk ? `${front(n.af)} attacking with ${n.atk}` : "", `${n.need} to ${n.atk ? "save" : "repair"}`]
+      : [front(n.own), hp, n.them ? `${n.them} troops on it` : "", `${n.need} to take`];
   return {
     label: `${n.name} · ${KINDS[kind][0]}`,
     description: desc.filter(Boolean).join(" · ").slice(0, 100),
@@ -271,7 +274,9 @@ function alertAmounts(state, node, lead = "") {
   const free = war.freePool(state), cap = capOf(state);
   const head = n.own === "us"
     ? [`**${node}**`, `${Math.ceil(n.hp)} HP`, n.them ? `${frontName(state, n.tf)} has ${n.them} troops on it` : "", n.eta != null ? `falls in ${n.eta}h` : ""].filter(Boolean).join(" · ")
-    : `**${node}** (${frontName(state, n.own)}) · ${Math.ceil(n.hp)} HP`;
+    : war.isAlly(state, n)
+      ? [`**${node}** (${frontName(state, n.own)}, our ally)`, `${Math.ceil(n.hp)} HP`, n.atk ? `${frontName(state, n.af)} is attacking it with ${n.atk} troops` : ""].filter(Boolean).join(" · ")
+      : `**${node}** (${frontName(state, n.own)}) · ${Math.ceil(n.hp)} HP`;
   if (cap < 1) {
     return note(`${lead}${head}\nThe pool has ${free} troops: too few to send from an alert. \`/war\` can still send them.`, node);
   }
