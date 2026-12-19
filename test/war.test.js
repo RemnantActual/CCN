@@ -11,6 +11,7 @@ const db = require("../src/db/db");
 const tokens = require("../src/lib/tokens");
 const orders = require("../src/lib/orders/orders");
 const war = require("../src/lib/war");
+war.postSoonAfter(null); // tests post with war.tick(); one test turns the quick post back on
 const warCommand = require("../src/commands/war");
 const warAlerts = require("../src/lib/warAlerts");
 const router = require("../src/events/interactionCreate");
@@ -598,4 +599,39 @@ test("the mailbox answers requests by editing them, clears junk, and won't act o
   } finally {
     config.war.mailChannel = "";
   }
+});
+
+test("a send goes out a few seconds after it's made, with any others made meanwhile", async () => {
+  war.postSoonAfter(30);
+  try {
+    war.queueSend("G-01", 5, "u1");
+    war.queueSend("G-01", 6, "u2");
+    assert.deepEqual(comments, [], "not straight away");
+    await new Promise((r) => setTimeout(r, 120));
+    assert.deepEqual(comments, [[["send", { node: "G-01", n: 5, by: "u1" }], ["send", { node: "G-01", n: 6, by: "u2" }]]]);
+    assert.equal(war.queuedSends(), 0);
+  } finally {
+    war.postSoonAfter(null);
+  }
+});
+
+test("the map's check-in carries the moves posted since the page's last, while they fit", async () => {
+  const T = Date.now(), at = (min) => new Date(T + min * 60000).toISOString(), ms = (min) => Date.parse(at(min));
+  engine = ENGINE;
+  moves = { issue: 7, at: at(-1), moves: [["start", at(-120), {}]] }; // cut: 16 minutes ago
+  const by = (min, body) => ({ user: { login: "RemnantActual" }, created_at: at(min), body });
+  issueComments = [by(-10, '["earn",{"n":1}]'), by(-2, '["send",{"node":"G-01","n":5,"by":"u1"}]')];
+  assert.equal(await war.movesAfter(ms(-20)), null, "from before the comments it read: the page reads GitHub");
+  assert.deepEqual(await war.movesAfter(ms(-12)), [["earn", at(-10), { n: 1 }], ["send", at(-2), { node: "G-01", n: 5, by: "u1" }]]);
+  assert.deepEqual(await war.movesAfter(ms(-10)), [["send", at(-2), { node: "G-01", n: 5, by: "u1" }]], "only what's newer");
+
+  const handle = warMailbox.create({ getMember: async (id) => members[id] ?? null });
+  const me = (after) => handle({ v: 1, op: "me", pass: passFor("u1"), after });
+  assert.deepEqual((await me(ms(-10))).moves, [["send", at(-2), { node: "G-01", n: 5, by: "u1" }]]);
+  assert.equal("moves" in (await me()), false, "only when asked");
+  assert.equal((await me(ms(-20))).more, true);
+  issueComments = Array.from({ length: 60 }, (_, k) => by(-3, `["earn",{"kind":"chat","count":${k}}]`));
+  war.forgetLive();
+  const big = await me(ms(-10));
+  assert.deepEqual([big.more, big.moves], [true, undefined], "too many for one Discord message: the page reads GitHub");
 });

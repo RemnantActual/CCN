@@ -112,27 +112,28 @@ async function commentsSince(issue, cut) {
   }
 }
 
-let live = null; // { at, state }
+let live = null; // { at, state, cut, recent }: recent is the moves read from comments after cut
 let replayProblem = null;
 async function replayWar(now) {
   const saved = await readSite("front-moves.json");
   if (!saved?.issue || !Array.isArray(saved.moves) || !saved.at) return undefined; // nothing to replay from
   const [snap, W] = await Promise.all([readSite("front-snap.json").catch(() => null), loadRules(now)]);
   const cut = Date.parse(saved.at) - OVERLAP_MS;
-  const moves = [...saved.moves.filter((m) => Date.parse(m?.[1]) <= cut), ...movesFrom(await commentsSince(saved.issue, cut), cut)];
+  const recent = movesFrom(await commentsSince(saved.issue, cut), cut);
+  const moves = [...saved.moves.filter((m) => Date.parse(m?.[1]) <= cut), ...recent];
   const s = W.resume ? W.resume(snap, moves, now) : W.replay(moves, now);
-  return s ? JSON.parse(JSON.stringify(W.view(s))) : null;
+  return { state: s ? JSON.parse(JSON.stringify(W.view(s))) : null, cut, recent };
 }
 
 async function getWar(now = Date.now()) {
   if (!isConnected()) return readSite("front-war.json");
   if (live && now >= live.at && now - live.at < LIVE_MS) return live.state;
   try {
-    const state = await replayWar(now);
-    if (state === undefined) return readSite("front-war.json");
-    live = { at: now, state };
+    const got = await replayWar(now);
+    if (got === undefined) return readSite("front-war.json");
+    live = { at: now, ...got };
     replayProblem = null;
-    return state;
+    return got.state;
   } catch (err) {
     if (err.message !== replayProblem) console.warn(`Couldn't replay the war, using the site's copy: ${err.message}`);
     replayProblem = err.message;
@@ -140,6 +141,14 @@ async function getWar(now = Date.now()) {
   }
 }
 const forgetLive = () => { live = null; rules = null; replayProblem = null; };
+// For the map (lib/warMailbox.js): the moves posted after the time after (ms), from the live replay, so a
+// signed-in page needn't wait on GitHub. null when they can't be told: no live replay, or after is from
+// before the comments it read.
+async function movesAfter(after, now = Date.now()) {
+  await getWar(now);
+  if (!live || !Number.isFinite(after) || after < live.cut) return null;
+  return live.recent.filter((m) => Date.parse(m[1]) > after);
+}
 
 // Why players can't act right now, or null when they can.
 function closedReason(war) {
@@ -188,8 +197,16 @@ const queue = (move) => queueStmt.run(JSON.stringify(move));
 const earnCheckin = () => queue(["earn", { kind: "checkin" }]);
 const earnOrder = () => queue(["earn", { kind: "order" }]);
 
-// A player's send, posted with the next batch of earnings.
-const queueSend = (node, n, by) => queue(["send", { node, n, by }]);
+// A player's send. It goes out a few seconds later (with whatever else is waiting), not at the next minute,
+// so it reaches the map quickly; sends that come in together still go as one comment.
+let soonMs = 3000, soonTimer = null;
+const postSoonAfter = (ms) => { soonMs = ms; }; // null: only the minute tick posts (tests)
+function queueSend(node, n, by) {
+  queue(["send", { node, n, by }]);
+  if (soonMs == null || soonTimer) return;
+  soonTimer = setTimeout(() => { soonTimer = null; tick(); }, soonMs);
+  soonTimer.unref?.();
+}
 // Troops in sends still waiting to go out.
 function queuedSends() {
   let sum = 0;
@@ -239,4 +256,4 @@ async function sendOutbox() {
 let running = Promise.resolve();
 const tick = () => (running = running.then(sendOutbox, sendOutbox));
 
-module.exports = { MAP_URL, MAX_SEND, mapUrl, nodeName, troopCount, targets, isConnected, getWar, getIssue, forgetLive, movesFrom, closedReason, postMoves, earnCheckin, earnOrder, queueSend, queuedSends, freePool, countChat, rollChat, tick, hourOf };
+module.exports = { MAP_URL, MAX_SEND, mapUrl, nodeName, troopCount, targets, isConnected, getWar, getIssue, forgetLive, movesFrom, movesAfter, postSoonAfter, closedReason, postMoves, earnCheckin, earnOrder, queueSend, queuedSends, freePool, countChat, rollChat, tick, hourOf };

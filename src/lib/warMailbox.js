@@ -8,7 +8,9 @@
 // that back through the webhook, and CCN deletes the message a minute later. Requests older than two
 // minutes (the bot was down) are answered as too late, not acted on. Anything else posted there is deleted.
 //
-//   { op: "me" }                         who you are, whether you can act, the free pool, your cooldown and tokens
+//   { op: "me", after }                  who you are, whether you can act, the free pool, your cooldown and tokens;
+//                                        with after (ms), also the war moves posted since then, if they fit
+//                                        (moves: [...]), or more: true when the page should read GitHub instead
 //   { op: "send", node, n }              send troops (queued like /war's)
 //   { op: "buy", token, amount }         buy troops with tokens
 //
@@ -27,6 +29,7 @@ const MAX_AGE_MS = 2 * 60000; // a request older than this isn't acted on
 const KEEP_MS = 60000; // how long an answer stays for the page to read
 const MAX_BUY = 100; // tokens in one purchase
 const RATE = 30; // requests a minute per member
+const MAX_ANSWER = 2000 - 10; // a Discord message, less room for { re: 1 }
 const SIGNED_OUT = "Your sign-in has run out. In the Discord, type /war and press Open the map signed in.";
 
 const channelId = () => String(config.war?.mailChannel ?? "").trim();
@@ -65,13 +68,17 @@ function create({ getMember, now = () => Date.now() }) {
         problem = `Couldn't load the war. ${err.message}`;
       }
       const have = tokens.getBalances(user.id);
-      return {
+      const answer = {
         status: 200, name: user.name, expires: user.expires, allowed,
         closed: problem ?? war.closedReason(state),
         pool: state ? war.freePool(state) : 0,
         wait: Math.max(0, cmd.cooldownLeft(user.id)),
         tokens: cmd.prices().map((p) => ({ ...p, have: have[p.key] ?? 0 }))
       };
+      if (req.after == null) return answer;
+      const moves = state ? await war.movesAfter(Number(req.after), now()).catch(() => null) : null;
+      const full = { ...answer, moves };
+      return moves && JSON.stringify(full).length <= MAX_ANSWER ? full : { ...answer, more: true };
     }
 
     if (!allowed) return { status: 403, error: member ? "Sending and buying need Cognizants or above." : "You're not in the Outer Heaven Discord." };
