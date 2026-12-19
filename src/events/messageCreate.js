@@ -3,10 +3,13 @@ const { forwardDmToThread, forwardThreadReplyToDm } = require("../lib/dmRelay");
 const orders = require("../lib/orders/orders");
 const questAuto = require("../lib/quests/auto");
 const war = require("../lib/war");
+const warMailbox = require("../lib/warMailbox");
 
 module.exports = {
   name: "messageCreate",
   async execute(message) {
+    // The war map's requests come in through its webhook (lib/warMailbox.js).
+    if (warMailbox.isMailbox(message)) return warMailbox.onMessage(message).catch((err) => console.error("War map mailbox error:", err));
     if (message.author.bot) return;
 
     // Orders: a reply in an active order's target channel. Fire-and-forget

@@ -503,20 +503,31 @@ test("the war falls back to the site's copy when it can't be replayed, and says 
 // ---------- the map, signed in ----------
 
 const warPass = require("../src/lib/warPass");
-const warWeb = require("../src/lib/warWeb");
+const warMailbox = require("../src/lib/warMailbox");
+const MAIL = "123456789012345678";
+// A stand-in for the mailbox channel and its webhook.
+const edits = [], deletes = [];
+const hook = {
+  id: "h1", token: "tok", name: "War map", owner: { id: "bot" },
+  editMessage: async (id, { content }) => { edits.push([id, JSON.parse(content)]); },
+  deleteMessage: async (id) => { deletes.push(id); }
+};
+const mailChannel = { name: "war-map", fetchWebhooks: async () => [], createWebhook: async () => hook, messages: { fetch: async () => new Map([["old", { id: "old", webhookId: "h1" }], ["x", { id: "x", webhookId: null }]]) } };
+const members = { u1: { roles: COGNIZANT, user: { id: "u1" } }, u2: { roles: RANDOM, user: { id: "u2" } } };
+const bot = { user: { id: "bot" }, channels: { fetch: async () => mailChannel }, guilds: { cache: { get: () => ({ members: { fetch: async (id) => members[id] ?? Promise.reject(new Error("unknown")) } }) } } };
 const linkOf = (screen) => rows(screen).flat().find((c) => c.label === "Open the map signed in")?.url;
 const fromLink = (url) => JSON.parse(Buffer.from(url.split("/signin/")[1], "base64url").toString());
+const passFor = (id) => warPass.sign({ id, name: id });
 
-test("/war gives Cognizants a signed link to the map when the web endpoint is set", async () => {
-  config.war.webUrl = "";
-  assert.equal(linkOf(await slash()), undefined, "off without a webUrl");
-  config.war.webUrl = "https://ccn.example.ts.net/";
+test("/war gives Cognizants a signed link to the map, carrying the mailbox webhook", async () => {
+  assert.equal(linkOf(await slash()), undefined, "off without a mailChannel");
+  config.war.mailChannel = MAIL;
   try {
     assert.equal(linkOf(await slash(RANDOM)), undefined, "not for Randoms");
-    const url = linkOf(await slash());
+    const url = linkOf(await step("command", undefined, { client: { ...bot, commands: new Map([["war", warCommand]]) } }));
     assert.ok(url.startsWith(`${war.MAP_URL}/signin/`) && url.length < 512);
-    const { api, pass } = fromLink(url);
-    assert.equal(api, "https://ccn.example.ts.net");
+    const { hook: path, pass } = fromLink(url);
+    assert.equal(path, "h1/tok");
     assert.deepEqual(warPass.verify(pass), { id: "u1", name: "tester", expires: warPass.verify(pass).expires });
     assert.equal(warPass.verify(pass, Date.now() + warPass.TTL_MS + 1000), null, "runs out");
     const [body, sig] = pass.split(".");
@@ -525,50 +536,66 @@ test("/war gives Cognizants a signed link to the map when the web endpoint is se
     warPass.signOutAll();
     assert.equal(warPass.verify(pass), null, "signing everyone out ends it");
   } finally {
-    config.war.webUrl = "";
+    config.war.mailChannel = "";
   }
 });
 
-test("the map can send and buy through CCN with the same checks as /war", async () => {
-  const members = { u1: { roles: COGNIZANT, user: { id: "u1" } }, u2: { roles: RANDOM, user: { id: "u2" } } };
+test("the map's requests get the same checks and moves as /war", async () => {
   let t = Date.now();
-  const handle = warWeb.create({ getMember: async (id) => members[id] ?? null, now: () => t });
-  const as = (id) => `Bearer ${warPass.sign({ id, name: id })}`;
-  const call = (method, path, body, auth = as("u1"), origin = warWeb.ORIGIN) => handle({ method, path, origin, auth, body, ip: "1.2.3.4" });
+  const handle = warMailbox.create({ getMember: async (id) => members[id] ?? null, now: () => t });
+  const ask = (op, more = {}, id = "u1") => handle({ v: 1, op, pass: passFor(id), ...more });
 
-  assert.equal((await call("OPTIONS", "/send")).status, 204);
-  assert.equal((await call("GET", "/me", null, as("u1"), "https://evil.example")).status, 403);
-  assert.deepEqual(await call("GET", "/me", null, ""), { status: 401, json: { error: "Your sign-in has run out. In the Discord, type /war and press Open the map signed in." } });
-  assert.equal((await call("GET", "/me", null, "Bearer nonsense.sig")).status, 401);
-  assert.equal((await call("GET", "/nope")).status, 404);
+  assert.deepEqual(await handle({ v: 1, op: "me", pass: "nonsense.sig" }), { status: 401, error: "Your sign-in has run out. In the Discord, type /war and press Open the map signed in." });
+  assert.equal((await ask("delete")).status, 400);
 
   tokens.grant("u1", "red", 2, { reason: "test" });
-  const me = (await call("GET", "/me")).json;
+  const me = await ask("me");
   assert.deepEqual([me.name, me.allowed, me.closed, me.pool, me.wait], ["u1", true, null, 100, 0]);
   assert.deepEqual(me.tokens.find((x) => x.key === "red"), { key: "red", label: "Red", troops: 15, have: 2 });
 
-  assert.deepEqual((await call("POST", "/send", { node: "g-01", n: 40 })).json, { ok: true, text: "Sent 40 troops at G-01. It shows on the map within a minute." });
+  assert.deepEqual(await ask("send", { node: "g-01", n: 40 }), { status: 200, ok: true, text: "Sent 40 troops at G-01. It shows on the map within a minute." });
   assert.deepEqual(outbox(), [["send", { node: "G-01", n: 40, by: "u1" }]]);
-  assert.match((await call("POST", "/send", { node: "G-01", n: 5 })).json.text, /send again in \d+ seconds/, "the same cooldown as /war");
+  assert.match((await ask("send", { node: "G-01", n: 5 })).text, /send again in \d+ seconds/, "the same cooldown as /war");
   assert.match((await click("war:send")).content, /send again in \d+ seconds/, "shared with Discord");
-  assert.equal((await call("GET", "/me")).json.pool, 60, "less what's on its way");
-  assert.equal((await call("POST", "/send", { node: "H-01", n: 5 })).json.error, "That isn't a node.");
-  assert.match((await call("POST", "/send", { node: "G-01", n: 0 })).json.error, /whole number/);
-  assert.equal((await call("POST", "/send", undefined)).status, 400);
+  assert.equal((await ask("me")).pool, 60, "less what's on its way");
+  assert.equal((await ask("send", { node: "H-01", n: 5 })).error, "That isn't a node.");
+  assert.match((await ask("send", { node: "G-01", n: 0 })).error, /whole number/);
 
-  assert.equal((await call("GET", "/me", null, as("u2"))).json.allowed, false, "Randoms can look");
-  assert.deepEqual(await call("POST", "/send", { node: "G-01", n: 5 }, as("u2")), { status: 403, json: { error: "Sending and buying need Cognizants or above." } });
-  assert.match((await call("POST", "/send", { node: "G-01", n: 5 }, as("u9"))).json.error, /not in the Outer Heaven Discord/);
+  assert.equal((await ask("me", {}, "u2")).allowed, false, "Randoms can look");
+  assert.deepEqual(await ask("send", { node: "G-01", n: 5 }, "u2"), { status: 403, error: "Sending and buying need Cognizants or above." });
+  assert.match((await ask("send", { node: "G-01", n: 5 }, "u9")).error, /not in the Outer Heaven Discord/);
 
-  const bought = (await call("POST", "/buy", { token: "red", amount: 2 })).json;
-  assert.match(bought.text, /^Bought 30 troops for the player pool with 2 Red\./);
+  assert.match((await ask("buy", { token: "red", amount: 2 })).text, /^Bought 30 troops for the player pool with 2 Red\./);
   assert.deepEqual(comments, [[["earn", { kind: "buy", n: 30, by: "u1" }]]]);
-  assert.deepEqual((await call("POST", "/buy", { token: "red", amount: 1 })).json, { ok: false, text: "You don't have that many anymore." });
-  assert.equal((await call("POST", "/buy", { token: "red", amount: 101 })).status, 400);
-  assert.match((await call("POST", "/buy", { token: "gold", amount: 1 })).json.text, /can't be bought/);
+  assert.deepEqual(await ask("buy", { token: "red", amount: 1 }), { status: 200, ok: false, text: "You don't have that many anymore." });
+  assert.equal((await ask("buy", { token: "red", amount: 101 })).status, 400);
+  assert.match((await ask("buy", { token: "gold", amount: 1 })).text, /can't be bought/);
 
   t += 61000;
   const many = [];
-  for (let k = 0; k < 31; k++) many.push((await call("GET", "/me")).status);
+  for (let k = 0; k < 31; k++) many.push((await ask("me")).status);
   assert.deepEqual([many[29], many[30]], [200, 429], "30 a minute each");
+});
+
+test("the mailbox answers requests by editing them, clears junk, and won't act on stale ones", async () => {
+  config.war.mailChannel = MAIL;
+  try {
+    await warMailbox.start(bot);
+    assert.deepEqual(deletes.splice(0), ["old"], "what was left from before is cleared");
+    const msg = (content, age = 0) => ({ id: `m${++nextId}`, webhookId: "h1", content, createdTimestamp: Date.now() - age });
+    assert.equal(warMailbox.isMailbox({ webhookId: "other" }), false);
+    const req = msg(JSON.stringify({ v: 1, op: "send", pass: passFor("u1"), node: "G-01", n: 5 }));
+    assert.equal(warMailbox.isMailbox(req), true);
+    await warMailbox.onMessage(req);
+    assert.deepEqual(edits.at(-1), [req.id, { re: 1, status: 200, ok: true, text: "Sent 5 troops at G-01. It shows on the map within a minute." }]);
+    const junk = msg("hello @everyone");
+    await warMailbox.onMessage(junk);
+    assert.deepEqual(deletes, [junk.id]);
+    const late = msg(JSON.stringify({ v: 1, op: "send", pass: passFor("u3"), node: "G-01", n: 5 }), 3 * 60000);
+    await warMailbox.onMessage(late);
+    assert.equal(edits.at(-1)[1].status, 408);
+    assert.equal(outbox().length, 1, "only the fresh one was queued");
+  } finally {
+    config.war.mailChannel = "";
+  }
 });

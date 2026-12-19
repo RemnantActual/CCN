@@ -1,15 +1,13 @@
 // Signing in to the war map from Discord. /war gives a Cognizant+ member a link to the map with a pass
 // in it: who they are and when it runs out, signed with a secret only this bot knows (made on first
-// use, kept in war_web). The page sends the pass back to CCN's web endpoint (lib/warWeb.js) with each
-// send or buy, and CCN checks the signature, then the member's roles, every time.
+// use, kept in war_web). The page sends the pass back to CCN through the war mailbox (lib/warMailbox.js)
+// with each send or buy, and CCN checks the signature, then the member's roles, every time.
 //
 // The pass sits after the # in the link, so it never reaches a web server, and the page takes it out
-// of the address bar once it has read it. Off while config war.webUrl (the endpoint's public https
-// address) is empty.
+// of the address bar once it has read it.
 
 const crypto = require("crypto");
 const db = require("../db/db");
-const config = require("../config");
 const war = require("./war");
 
 const TTL_MS = 12 * 3600000;
@@ -43,13 +41,10 @@ function verify(pass, now = Date.now()) {
   return { id: String(p.u), name: String(p.n ?? ""), expires: p.e };
 }
 
-const apiUrl = () => String(config.war?.webUrl ?? "").trim().replace(/\/+$/, "");
-const isOn = () => /^https:\/\/[^/\s]+/.test(apiUrl());
-
-// The map, signed in: #war/signin/<{ api, pass } as base64url>.
-const signinUrl = (user, now) => `${war.MAP_URL}/signin/${Buffer.from(JSON.stringify({ api: apiUrl(), pass: sign(user, now) })).toString("base64url")}`;
+// The map, signed in: #war/signin/<{ hook, pass } as base64url>. hook is the mailbox webhook's "id/token".
+const signinUrl = (user, hook, now) => `${war.MAP_URL}/signin/${Buffer.from(JSON.stringify({ hook, pass: sign(user, now) })).toString("base64url")}`;
 
 // Signs everyone out: every pass made before this stops working.
 const signOutAll = () => db.prepare("DELETE FROM war_web WHERE k = 'secret'").run();
 
-module.exports = { TTL_MS, sign, verify, apiUrl, isOn, signinUrl, signOutAll };
+module.exports = { TTL_MS, sign, verify, signinUrl, signOutAll };

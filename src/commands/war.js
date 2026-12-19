@@ -15,6 +15,7 @@ const war = require("../lib/war");
 const tokens = require("../lib/tokens");
 const { requireTier, hasMinimumTier } = require("../lib/permissions");
 const warPass = require("../lib/warPass");
+const warMailbox = require("../lib/warMailbox");
 const { stepperRow } = require("../lib/hubs/admin/tokens");
 
 // /war: the Outer Heaven war on the message board's War tab (see lib/war.js).
@@ -105,16 +106,18 @@ function panel(state, signin = null) {
   };
 }
 
-function signinFor(interaction) {
-  if (!warPass.isOn() || !hasMinimumTier(interaction.member, MIN_TIER)) return null;
+async function signinFor(interaction) {
+  if (!warMailbox.isOn() || !hasMinimumTier(interaction.member, MIN_TIER)) return null;
+  const hook = await warMailbox.hookFor(interaction.client);
+  if (!hook) return null;
   const name = interaction.member?.displayName ?? interaction.user.globalName ?? interaction.user.username ?? interaction.user.tag;
-  return warPass.signinUrl({ id: interaction.user.id, name });
+  return warPass.signinUrl({ id: interaction.user.id, name }, hook);
 }
 
 // Loads the war and shows it, or says why it can't. Call after acking.
 async function showPanel(interaction) {
   try {
-    return await interaction.editReply(panel(await war.getWar(), signinFor(interaction)));
+    return await interaction.editReply(panel(await war.getWar(), await signinFor(interaction)));
   } catch (err) {
     return interaction.editReply(note(`Couldn't load the war. ${err.message}`));
   }
@@ -211,7 +214,7 @@ async function handleSendModal(interaction) {
   return interaction.editReply(note(r.text, r.node));
 }
 
-// A send by user ({ id, tag }), from Discord or the map (lib/warWeb.js): { ok, text, node }.
+// A send by user ({ id, tag }), from Discord or the map (lib/warMailbox.js): { ok, text, node }.
 // A quick check only: the rules check it all again when the move is replayed.
 async function sendAs(user, node, n) {
   const wait = cooldownLeft(user.id);
@@ -475,7 +478,7 @@ module.exports = {
     if (interaction.customId === SEND_PICK_ID) return handleSendPick(interaction);
   },
 
-  // For the map (lib/warWeb.js): the same checks and moves as the buttons.
+  // For the map (lib/warMailbox.js): the same checks and moves as the buttons.
   sendAs,
   buyAs,
   cooldownLeft,

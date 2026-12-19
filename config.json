@@ -38,8 +38,7 @@
     "alertChannel": "",
     "alertFallHours": 3,
     "alertShare": 30,
-    "webUrl": "",
-    "webPort": 8787
+    "mailChannel": ""
   },
   "ccn": {
     "checkInIntervalHours": 24,
