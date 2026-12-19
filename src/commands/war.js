@@ -148,7 +148,7 @@ function sendPick(state) {
   const list = war.targets(state);
   const lead = list.length
     ? `Where to? Most urgent first. The pool has **${state.troops ?? 0}** troops.`
-    : `Nowhere needs troops right now${state.nodes?.some((n) => "send" in n) ? "" : " (or the map hasn't updated yet)"}. You can still type a node.`;
+    : "Nowhere needs troops right now. You can still type a node.";
   const rows = list.length
     ? [new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId(SEND_PICK_ID).setPlaceholder("Pick a node").addOptions(list.map((n) => option(state, n))))]
     : [];
@@ -211,7 +211,7 @@ async function handleSendModal(interaction) {
       return answer("No war right now. Nothing was sent.");
     }
     console.log(`War: ${interaction.user.tag} sent ${n} troops at ${node}`);
-    return answer(`Sent ${n} troops at ${node}. It shows on the map in a few minutes. If the rules refuse it (say ${node} can't be reached from our lines), \`/war\` says why.`, node);
+    return answer(`Sent ${n} troops at ${node}. It shows on the map in a few minutes.`, node);
   } catch (err) {
     lastSend.delete(interaction.user.id);
     return answer(`Couldn't send. ${err.message}`);

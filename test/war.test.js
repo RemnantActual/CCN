@@ -121,7 +121,7 @@ test("a send is posted as the member's move and answered with a map link", async
   assert.equal(box.components.length, 1, "only the amount is asked");
   assert.equal(box.components[0].components[0].value, "40", "filled in with what the node needs");
   const done = await step("modal", "war:send:modal:G-01", { fields: { getTextInputValue: (k) => (k === "amount" ? "50" : assert.fail("no node box")) } });
-  assert.match(done.content, /^Sent 50 troops at G-01\. It shows on the map in a few minutes\./);
+  assert.match(done.content, /^Sent 50 troops at G-01\. It shows on the map in a few minutes\.$/, "nothing about the rules");
   assert.deepEqual(ids(done), [war.mapUrl("G-01")]);
   assert.equal(war.mapUrl("G-01"), "https://remnantactual.github.io/MessageBoard/#war/G-01");
   assert.deepEqual(comments, [[["send", { node: "G-01", n: 50, by: "u1" }]]]);
