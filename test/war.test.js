@@ -106,7 +106,7 @@ test("/war with no war, or a held order with nobody on it, falls back to green",
 
 test("a send the rules refused lately shows on /war", async () => {
   state = liveWar({ rejected: [{ at: new Date().toISOString(), move: "send", why: "G-01 can't be reached from our lines." }] });
-  assert.deepEqual((await slash()).embeds[0].toJSON().fields.at(-1), { name: "Last refused send", value: "G-01 can't be reached from our lines." });
+  assert.deepEqual((await slash()).embeds[0].toJSON().fields.at(-1), { name: "Last failed deployment", value: "G-01 can't be reached from our lines." });
 });
 
 // ---------- sending ----------

@@ -86,7 +86,7 @@ function panel(state) {
       { name: "Player pool", value: `${state.troops ?? 0} troops`, inline: true },
       { name: "Major order", value: open.map((o) => `${o.kind === "take" ? "Take" : "Hold"} ${o.node}`).join("\n") || "None" },
       { name: "Latest", value: feed.join("\n").slice(0, 1024) || "Nothing yet." },
-      ...(refused ? [{ name: "Last refused send", value: refused.why.slice(0, 1024) }] : [])
+      ...(refused ? [{ name: "Last failed deployment", value: refused.why.slice(0, 1024) }] : [])
     );
   return {
     content: "",
