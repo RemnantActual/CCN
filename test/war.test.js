@@ -16,11 +16,11 @@ const router = require("../src/events/interactionCreate");
 
 // The site's two files, and the comments posted on the War moves issue.
 let state, moves, comments, siteFails, githubFails;
-const node = (name, own = "us", tf = null) => ({ name, own, hp: 100, them: 0, tf });
+const node = (name, own = "us", tf = null, more = {}) => ({ name, own, hp: 100, them: 0, tf, send: false, need: 0, ...more });
 const liveWar = (extra = {}) => ({
   war: "on", paused: false, troops: 100,
   fronts: [{ id: "a", name: "Front 1", color: "#ff4d4d" }],
-  nodes: [node("Outer Heaven"), node("A-01"), node("G-01", "a")],
+  nodes: [node("Core Systems"), node("A-01"), node("G-01", "a", null, { send: true, need: 40 })],
   orders: [{ node: "G-01", kind: "take", state: "open" }, { node: "A-01", kind: "hold", state: "done" }],
   feed: [{ text: "newest" }, { text: "second" }, { text: "third" }, { text: "fourth" }],
   rejected: [],
@@ -56,7 +56,7 @@ async function step(kind, customId, props = {}, roles = COGNIZANT, userId = "u1"
     member: { roles, user: { id: userId } }, user: { id: userId, tag: "tester" },
     client: { commands: new Map([["war", warCommand]]) },
     isChatInputCommand: is("command"), isMessageContextMenuCommand: is("x"), isButton: is("button"),
-    isStringSelectMenu: is("x"), isUserSelectMenu: is("x"), isChannelSelectMenu: is("x"), isModalSubmit: is("modal"),
+    isStringSelectMenu: is("select"), isUserSelectMenu: is("x"), isChannelSelectMenu: is("x"), isModalSubmit: is("modal"),
     reply: see, update: see, editReply: see, showModal: see, deferReply: async () => {}, deferUpdate: async () => {}, ...props
   });
   return seen.at(-1);
@@ -65,6 +65,7 @@ const slash = (roles) => step("command", undefined, {}, roles);
 const click = (id, roles, user) => step("button", id, {}, roles, user);
 const sendForm = (nodeText, amount, roles, user) =>
   step("modal", "war:send:modal", { fields: { getTextInputValue: (k) => (k === "node" ? nodeText : amount) } }, roles, user);
+const pick = (value, roles, user) => step("select", "war:send:pick", { values: [value] }, roles, user);
 const json = (x) => (x?.toJSON ? x.toJSON() : x);
 const rows = (screen) => screen.components.map((r) => json(r).components);
 const ids = (screen) => rows(screen).flatMap((r) => r.map((c) => c.custom_id ?? c.url));
@@ -73,7 +74,7 @@ const text = (screen) => screen.content || screen.embeds?.[0]?.description || ""
 // ---------- checks ----------
 
 test("node names and troop counts are checked the way the site reads them", () => {
-  assert.deepEqual(["g-01", " A-12 ", "outer heaven", "Outer  Heaven"].map(war.nodeName), ["G-01", "A-12", "Outer Heaven", "Outer Heaven"]);
+  assert.deepEqual(["g-01", " A-12 ", "core systems", "outer heaven", "Outer  Heaven"].map(war.nodeName), ["G-01", "A-12", "Core Systems", "Core Systems", "Core Systems"]);
   for (const bad of ["H-01", "G-1", "G-001", "G01", "", "heaven"]) assert.equal(war.nodeName(bad), null, bad);
   assert.deepEqual(["1", "50", "9999"].map(war.troopCount), [1, 50, 9999]);
   for (const bad of ["0", "10000", "1.5", "-3", "ten", ""]) assert.equal(war.troopCount(bad), null, bad);
@@ -111,8 +112,15 @@ test("a send the rules refused lately shows on /war", async () => {
 // ---------- sending ----------
 
 test("a send is posted as the member's move and answered with a map link", async () => {
-  assert.equal((await click("war:send")).custom_id, "war:send:modal");
-  const done = await sendForm("g-01", "50");
+  const picker = await click("war:send");
+  assert.match(picker.content, /Most urgent first\. The pool has \*\*100\*\* troops/);
+  assert.deepEqual(ids(picker), ["war:send:pick", "war:send:type", "war:main", war.MAP_URL]);
+  assert.equal((await click("war:send:type")).custom_id, "war:send:modal", "Type a node opens the old form");
+  const box = await pick("G-01|40");
+  assert.equal(box.custom_id, "war:send:modal:G-01");
+  assert.equal(box.components.length, 1, "only the amount is asked");
+  assert.equal(box.components[0].components[0].value, "40", "filled in with what the node needs");
+  const done = await step("modal", "war:send:modal:G-01", { fields: { getTextInputValue: (k) => (k === "amount" ? "50" : assert.fail("no node box")) } });
   assert.match(done.content, /^Sent 50 troops at G-01\. It shows on the map in a few minutes\./);
   assert.deepEqual(ids(done), [war.mapUrl("G-01")]);
   assert.equal(war.mapUrl("G-01"), "https://remnantactual.github.io/MessageBoard/#war/G-01");
@@ -145,6 +153,33 @@ test("a send that can't work says why and posts nothing", async () => {
   assert.match((await sendForm("G-01", "5")).content, /Couldn't send\. .*expired/);
   githubFails = null;
   assert.match((await sendForm("G-01", "5")).content, /^Sent/, "a failed send doesn't start the cooldown");
+});
+
+test("the dropdown lists where players can send, most urgent first", async () => {
+  state = liveWar({
+    nodes: [
+      node("Core Systems"), node("A-01"),
+      node("B-02", "us", "a", { send: true, them: 6, hp: 40, need: 6 }),
+      node("B-03", "us", null, { send: true, hp: 90, need: 4 }),
+      node("C-04", "a", "a", { send: true, them: 3, hp: 100, need: 43 }),
+      node("C-05", "a", null, { send: true, hp: 20, need: 8 }),
+      node("G-01", "a", null, { send: true, need: 40 }),
+      node("G-02", "a")
+    ]
+  });
+  const menu = rows(await click("war:send"))[0][0];
+  assert.deepEqual(menu.options.map((o) => [o.value, o.label, o.description]), [
+    ["G-01|40", "G-01 · Major order", "Front 1 · 100 HP · 40 to take"],
+    ["B-02|6", "B-02 · Under attack", "40 HP · 6 enemy troops on it · 6 to clear and repair"],
+    ["B-03|4", "B-03 · Hurt", "90 HP · 4 to repair"],
+    ["C-05|8", "C-05 · Take it", "Front 1 · 20 HP · 8 to take"],
+    ["C-04|43", "C-04 · Take it", "Front 1 · 100 HP · 3 troops on it · 43 to take"]
+  ]);
+  state = liveWar({ nodes: [node("A-01")] });
+  const none = await click("war:send");
+  assert.match(none.content, /Nowhere needs troops right now\. You can still type a node/);
+  assert.deepEqual(ids(none), ["war:send:type", "war:main", war.MAP_URL]);
+  assert.match((await pick("G-01|40", RANDOM)).content, /requires Cognizants/);
 });
 
 // ---------- buying ----------

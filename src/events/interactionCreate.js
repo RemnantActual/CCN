@@ -129,6 +129,8 @@ module.exports = {
         if (interaction.customId.startsWith(cardGame.VOTE_SELECT_ID)) return await cardGame.handleVoteSelect(interaction);
         if (interaction.customId.startsWith(cardBank.SAVE_SELECT_ID)) return await cardBank.handleSaveSelect(interaction);
         if (interaction.customId === ron.MISSION_SELECT_ID) return await ron.handleMissionSelect(withBackButton(interaction, ron.MAIN_PREFIX));
+        // The /war node dropdown carries nothing but the node, so it works after a restart too.
+        if (interaction.customId.startsWith("war:")) return await war.handleSelect(interaction);
 
         if (interaction.customId.startsWith("qst:")) {
           if (interaction.message?.flags.has(MessageFlags.Ephemeral)) withBackButton(interaction, menu.MAIN_PREFIX);

@@ -14,7 +14,7 @@ const REPO = "RemnantActual/MessageBoard";
 const SITE_URL = "https://remnantactual.github.io/MessageBoard/";
 const MAP_URL = SITE_URL + "#war";
 const mapUrl = (node) => (node ? `${MAP_URL}/${encodeURIComponent(node)}` : MAP_URL);
-const NODE = /^\s*(?:([a-g])-(\d{2})|outer\s+heaven)\s*$/i;
+const NODE = /^\s*(?:([a-g])-(\d{2})|core\s+systems|outer\s+heaven)\s*$/i; // the centre was called Outer Heaven; both still work
 const MAX_SEND = 9999;
 const CHAT_CAP = 500; // the site counts at most this many messages in one chat move
 const BATCH = 200; // move lines per comment, well under GitHub's comment size limit
@@ -24,11 +24,11 @@ const BATCH = 200; // move lines per comment, well under GitHub's comment size l
 const token = () => process.env.WAR_GITHUB_TOKEN || process.env.SITE_GITHUB_TOKEN;
 const isConnected = () => Boolean(token());
 
-// "g-01" -> "G-01", "outer heaven" -> "Outer Heaven"; anything else ("G-1", "H-01") -> null.
+// "g-01" -> "G-01", "core systems" or "outer heaven" -> "Core Systems"; anything else ("G-1", "H-01") -> null.
 function nodeName(text) {
   const m = String(text ?? "").match(NODE);
   if (!m) return null;
-  return m[1] ? `${m[1].toUpperCase()}-${m[2]}` : "Outer Heaven";
+  return m[1] ? `${m[1].toUpperCase()}-${m[2]}` : "Core Systems";
 }
 
 // A whole number of troops from 1 to MAX_SEND, or null.
@@ -57,6 +57,19 @@ function closedReason(war) {
   if (!war || war.war !== "on") return "No war right now.";
   if (war.paused) return "The war is paused.";
   return null;
+}
+
+// Where players can send right now, most urgent first: major order targets, then our nodes under
+// attack (lowest health first), then our hurt ones, then enemy nodes (cheapest to take first).
+// The site marks each node with send and need; a front-war.json from before it did gives [].
+function targets(state, max = 25) {
+  const open = new Set((state?.orders ?? []).filter((o) => o.state === "open").map((o) => o.node));
+  const rank = (n) => (open.has(n.name) ? 0 : n.own === "us" ? (n.them > 0 ? 1 : 2) : 3);
+  return (state?.nodes ?? [])
+    .filter((n) => n.send)
+    .sort((a, b) => rank(a) - rank(b) || (rank(a) === 3 ? a.need - b.need : a.hp - b.hp) || a.name.localeCompare(b.name))
+    .slice(0, max)
+    .map((n) => ({ ...n, order: open.has(n.name) }));
 }
 
 // Posts moves as one comment. Returns false, posting nothing, when there's no war to post to.
@@ -118,4 +131,4 @@ async function sendOutbox() {
 let running = Promise.resolve();
 const tick = () => (running = running.then(sendOutbox, sendOutbox));
 
-module.exports = { MAP_URL, MAX_SEND, mapUrl, nodeName, troopCount, isConnected, getWar, closedReason, postMoves, earnCheckin, earnOrder, countChat, rollChat, tick, hourOf };
+module.exports = { MAP_URL, MAX_SEND, mapUrl, nodeName, troopCount, targets, isConnected, getWar, closedReason, postMoves, earnCheckin, earnOrder, countChat, rollChat, tick, hourOf };

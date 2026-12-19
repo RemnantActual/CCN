@@ -5,6 +5,7 @@ const {
   ButtonStyle,
   EmbedBuilder,
   ModalBuilder,
+  StringSelectMenuBuilder,
   TextInputBuilder,
   TextInputStyle,
   MessageFlags
@@ -22,11 +23,17 @@ const { stepperRow } = require("../lib/hubs/admin/tokens");
 // buying need Cognizants or above.
 //
 // Every button carries what it needs in its custom id (the token and amount
-// being bought), so a /war panel still works after a restart.
+// being bought, the node picked), so a /war panel still works after a restart.
+//
+// Send troops: a dropdown of the nodes players can send to right now, most
+// urgent first (the site says which ones and how many each needs), then a box
+// for the amount, filled in with what the node needs.
 
 const MAIN_ID = "war:main";
 const SEND_ID = "war:send";
-const SEND_MODAL_ID = "war:send:modal";
+const SEND_PICK_ID = "war:send:pick"; // the node dropdown
+const SEND_TYPE_ID = "war:send:type"; // "Type a node" for one the dropdown doesn't list
+const SEND_MODAL_ID = "war:send:modal"; // + ":" + node when the node was picked
 const BUY_ID = "war:buy";
 const BUY_TOKEN_PREFIX = "war:buy:tok:"; // + token
 const BUY_STEP_PREFIX = "war:buy:step:"; // + token:amount:delta
@@ -107,28 +114,84 @@ async function showPanel(interaction) {
 
 const cooldownLeft = (userId) => Math.ceil((COOLDOWN_MS - (Date.now() - (lastSend.get(userId) ?? 0))) / 1000);
 
-function sendModal() {
-  const box = (id, label, placeholder, max) =>
-    new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId(id).setLabel(label).setPlaceholder(placeholder).setStyle(TextInputStyle.Short).setMaxLength(max).setRequired(true));
+// node: the picked one (only the amount is asked); none: a box for the node too.
+function sendModal(node, need) {
+  const box = (id, label, placeholder, max, value) => {
+    const input = new TextInputBuilder().setCustomId(id).setLabel(label).setPlaceholder(placeholder).setStyle(TextInputStyle.Short).setMaxLength(max).setRequired(true);
+    if (value) input.setValue(value);
+    return new ActionRowBuilder().addComponents(input);
+  };
+  const amount = box("amount", `Troops (1 to ${war.MAX_SEND})`, "50", 4, need > 0 ? String(Math.min(need, war.MAX_SEND)) : "");
   return new ModalBuilder()
-    .setCustomId(SEND_MODAL_ID)
-    .setTitle("Send troops")
-    .addComponents(box("node", "Node", "G-01, or Outer Heaven", 12), box("amount", `Troops (1 to ${war.MAX_SEND})`, "50", 4));
+    .setCustomId(node ? `${SEND_MODAL_ID}:${node}` : SEND_MODAL_ID)
+    .setTitle(node ? `Send troops at ${node}` : "Send troops")
+    .addComponents(...(node ? [] : [box("node", "Node", "G-01, or Core Systems", 12)]), amount);
+}
+
+const KINDS = { order: ["Major order", "🎯"], attack: ["Under attack", "🚨"], hurt: ["Hurt", "🩹"], take: ["Take it", "💥"] };
+function option(state, n) {
+  const kind = n.order ? "order" : n.own === "us" ? (n.them > 0 ? "attack" : "hurt") : "take";
+  const front = (id) => state.fronts?.find((f) => f.id === id)?.name ?? "Enemy";
+  const hp = `${Math.ceil(n.hp)} HP`;
+  const desc = n.own === "us"
+    ? [hp, n.them ? `${n.them} enemy troops on it` : "", `${n.need} to ${n.them ? "clear" : "repair"}${n.them && n.hp < 100 ? " and repair" : ""}`]
+    : [front(n.own), hp, n.them ? `${n.them} troops on it` : "", `${n.need} to take`];
+  return {
+    label: `${n.name} · ${KINDS[kind][0]}`,
+    description: desc.filter(Boolean).join(" · ").slice(0, 100),
+    value: `${n.name}|${n.need}`, // the need fills in the amount box
+    emoji: KINDS[kind][1]
+  };
+}
+
+function sendPick(state) {
+  const list = war.targets(state);
+  const lead = list.length
+    ? `Where to? Most urgent first. The pool has **${state.troops ?? 0}** troops.`
+    : `Nowhere needs troops right now${state.nodes?.some((n) => "send" in n) ? "" : " (or the map hasn't updated yet)"}. You can still type a node.`;
+  const rows = list.length
+    ? [new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId(SEND_PICK_ID).setPlaceholder("Pick a node").addOptions(list.map((n) => option(state, n))))]
+    : [];
+  return {
+    content: lead,
+    embeds: [],
+    components: [...rows, new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId(SEND_TYPE_ID).setLabel("Type a node").setStyle(ButtonStyle.Secondary), back(), mapButton())]
+  };
 }
 
 async function handleSendButton(interaction) {
   if (!(await requireTier(interaction, MIN_TIER))) return;
   const wait = cooldownLeft(interaction.user.id);
   if (wait > 0) return interaction.reply({ ...note(`You can send again in ${wait} seconds.`), flags: MessageFlags.Ephemeral });
-  return interaction.showModal(sendModal());
+  await interaction.deferUpdate(); // ack before network I/O
+  try {
+    const state = await war.getWar();
+    const closed = war.closedReason(state);
+    if (closed) return interaction.editReply(note(`${closed} Nothing can be sent.`));
+    return interaction.editReply(sendPick(state));
+  } catch (err) {
+    return interaction.editReply(note(`Couldn't load the war. ${err.message}`));
+  }
+}
+
+async function handleSendPick(interaction) {
+  if (!(await requireTier(interaction, MIN_TIER))) return;
+  const [name, need] = String(interaction.values?.[0] ?? "").split("|");
+  const node = war.nodeName(name);
+  if (!node) return interaction.reply({ ...note("That isn't a node."), flags: MessageFlags.Ephemeral });
+  const wait = cooldownLeft(interaction.user.id);
+  if (wait > 0) return interaction.reply({ ...note(`You can send again in ${wait} seconds.`, node), flags: MessageFlags.Ephemeral });
+  // need is from when the dropdown was made: a modal has to be the first answer, so there's no fresh read.
+  return interaction.showModal(sendModal(node, Number(need)));
 }
 
 async function handleSendModal(interaction) {
   if (!(await requireTier(interaction, MIN_TIER))) return;
-  const node = war.nodeName(interaction.fields.getTextInputValue("node"));
+  const picked = interaction.customId.slice(SEND_MODAL_ID.length + 1);
+  const node = war.nodeName(picked || interaction.fields.getTextInputValue("node"));
   const n = war.troopCount(interaction.fields.getTextInputValue("amount"));
   const reply = (content, at) => interaction.reply({ ...note(content, at), flags: MessageFlags.Ephemeral });
-  if (!node) return reply("That isn't a node. Write it like G-01 (rings A to G), or Outer Heaven.");
+  if (!node) return reply("That isn't a node. Write it like G-01 (rings A to G), or Core Systems.");
   if (!n) return reply(`Send a whole number of troops, from 1 to ${war.MAX_SEND}.`);
   const wait = cooldownLeft(interaction.user.id);
   if (wait > 0) return reply(`You can send again in ${wait} seconds.`);
@@ -235,6 +298,10 @@ module.exports = {
       return showPanel(interaction);
     }
     if (id === SEND_ID) return handleSendButton(interaction);
+    if (id === SEND_TYPE_ID) {
+      if (!(await requireTier(interaction, MIN_TIER))) return;
+      return interaction.showModal(sendModal());
+    }
     if (!(await requireTier(interaction, MIN_TIER))) return;
     if (id === BUY_ID) return interaction.update(buyPick(interaction.user.id));
     if (id.startsWith(BUY_TOKEN_PREFIX)) {
@@ -253,7 +320,12 @@ module.exports = {
   },
 
   handleModal(interaction) {
-    if (interaction.customId === SEND_MODAL_ID) return handleSendModal(interaction);
+    const id = interaction.customId;
+    if (id === SEND_MODAL_ID || id.startsWith(SEND_MODAL_ID + ":")) return handleSendModal(interaction);
+  },
+
+  handleSelect(interaction) {
+    if (interaction.customId === SEND_PICK_ID) return handleSendPick(interaction);
   },
 
   forget: () => lastSend.clear() // for tests
