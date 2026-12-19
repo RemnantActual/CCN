@@ -5,8 +5,10 @@
 // War moves issue's number). The time GitHub got the comment is the move's time, so nothing here can
 // backdate one. CCN only ever adds comments there; editing or deleting one would rewrite the war.
 //
-// Earnings (check-ins, order completions, chat) wait in war_outbox and go out together once a minute,
-// so a slow or down GitHub never holds up a check-in, and nothing is lost to a restart.
+// Earnings (check-ins, order completions, chat) and players' sends wait in war_outbox and go out
+// together once a minute, so a slow or down GitHub never holds up a check-in or a send, and nothing is
+// lost to a restart. Sends already waiting come off the pool players see (freePool), so two members
+// can't both spend the same troops.
 
 const db = require("../db/db");
 
@@ -96,6 +98,22 @@ const queue = (move) => queueStmt.run(JSON.stringify(move));
 const earnCheckin = () => queue(["earn", { kind: "checkin" }]);
 const earnOrder = () => queue(["earn", { kind: "order" }]);
 
+// A player's send, posted with the next batch of earnings.
+const queueSend = (node, n, by) => queue(["send", { node, n, by }]);
+// Troops in sends still waiting to go out.
+function queuedSends() {
+  let sum = 0;
+  for (const { move } of db.prepare("SELECT move FROM war_outbox").all()) {
+    try {
+      const [type, data] = JSON.parse(move);
+      if (type === "send") sum += Number(data?.n) || 0;
+    } catch {}
+  }
+  return sum;
+}
+// The pool less the troops already on their way.
+const freePool = (state) => Math.max(0, (state?.troops ?? 0) - queuedSends());
+
 // Chat is counted per UTC hour and sent once the hour is over, as one move.
 const hourOf = (ms = Date.now()) => new Date(ms).toISOString().slice(0, 13);
 const chatStmt = db.prepare("INSERT INTO war_chat (hour, count) VALUES (?, 1) ON CONFLICT(hour) DO UPDATE SET count = count + 1");
@@ -131,4 +149,4 @@ async function sendOutbox() {
 let running = Promise.resolve();
 const tick = () => (running = running.then(sendOutbox, sendOutbox));
 
-module.exports = { MAP_URL, MAX_SEND, mapUrl, nodeName, troopCount, targets, isConnected, getWar, closedReason, postMoves, earnCheckin, earnOrder, countChat, rollChat, tick, hourOf };
+module.exports = { MAP_URL, MAX_SEND, mapUrl, nodeName, troopCount, targets, isConnected, getWar, getIssue, closedReason, postMoves, earnCheckin, earnOrder, queueSend, queuedSends, freePool, countChat, rollChat, tick, hourOf };

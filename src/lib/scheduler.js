@@ -11,6 +11,7 @@ const { runQuestSweep } = require("./quests/board");
 const { pollUploads } = require("./uploads");
 const { runBirthdaySweep } = require("./birthdays");
 const war = require("./war");
+const warAlerts = require("./warAlerts");
 
 const MS_PER_HOUR = 3600000;
 
@@ -167,6 +168,10 @@ function startScheduler(client) {
   // The war: earnings waiting to go out, and last hour's chat (src/lib/war.js).
   cron.schedule("* * * * *", () => {
     war.tick().catch((err) => console.error("War earnings failed:", err));
+  });
+  // WAR ALERTs to war.alertChannel (src/lib/warAlerts.js).
+  cron.schedule("* * * * *", () => {
+    warAlerts.tick(client).catch((err) => console.error("War alerts failed:", err));
   });
   // New YouTube uploads from the curated channel list.
   cron.schedule("*/10 * * * *", () => {

@@ -491,3 +491,7 @@ CREATE TABLE IF NOT EXISTS war_chat (
   hour TEXT PRIMARY KEY,
   count INTEGER NOT NULL DEFAULT 0
 );
+
+-- WAR ALERT news already seen (src/lib/warAlerts.js): feed:<at>:<text>, fall:<node>, and
+-- "seeded" once the first poll has remembered what was already there.
+CREATE TABLE IF NOT EXISTS war_alerts (key TEXT PRIMARY KEY, at TEXT NOT NULL DEFAULT (datetime('now')));

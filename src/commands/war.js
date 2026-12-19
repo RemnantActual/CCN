@@ -27,7 +27,8 @@ const { stepperRow } = require("../lib/hubs/admin/tokens");
 //
 // Send troops: a dropdown of the nodes players can send to right now, most
 // urgent first (the site says which ones and how many each needs), then a box
-// for the amount, filled in with what the node needs.
+// for the amount, filled in with what the node needs. A send waits in war_outbox and goes out with
+// the next batch, within a minute; the pool shown leaves out troops already on their way.
 
 const MAIN_ID = "war:main";
 const SEND_ID = "war:send";
@@ -83,7 +84,7 @@ function panel(state) {
     .setDescription(closed)
     .addFields(
       { name: "We hold", value: `${nodes.filter((n) => n.own === "us").length}/${nodes.length}`, inline: true },
-      { name: "Player pool", value: `${state.troops ?? 0} troops`, inline: true },
+      { name: "Player pool", value: `${war.freePool(state)} troops`, inline: true },
       { name: "Major order", value: open.map((o) => `${o.kind === "take" ? "Take" : "Hold"} ${o.node}`).join("\n") || "None" },
       { name: "Latest", value: feed.join("\n").slice(0, 1024) || "Nothing yet." },
       ...(refused ? [{ name: "Last failed deployment", value: refused.why.slice(0, 1024) }] : [])
@@ -147,7 +148,7 @@ function option(state, n) {
 function sendPick(state) {
   const list = war.targets(state);
   const lead = list.length
-    ? `Where to? Most urgent first. The pool has **${state.troops ?? 0}** troops.`
+    ? `Where to? Most urgent first. The pool has **${war.freePool(state)}** troops.`
     : "Nowhere needs troops right now. You can still type a node.";
   const rows = list.length
     ? [new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId(SEND_PICK_ID).setPlaceholder("Pick a node").addOptions(list.map((n) => option(state, n))))]
@@ -204,18 +205,118 @@ async function handleSendModal(interaction) {
     const closed = war.closedReason(state);
     if (closed) return answer(`${closed} Nothing was sent.`);
     if (state.nodes?.some((x) => x.name) && !state.nodes.some((x) => x.name === node)) return answer(`There's no node called ${node} on the map.`);
-    if ((state.troops ?? 0) < n) return answer(`The pool has only ${state.troops ?? 0} troops. Nothing was sent.`, node);
-    lastSend.set(interaction.user.id, Date.now()); // before posting, so a double submit can't send twice
-    if (!(await war.postMoves([["send", { node, n, by: interaction.user.id }]]))) {
-      lastSend.delete(interaction.user.id);
-      return answer("No war right now. Nothing was sent.");
-    }
-    console.log(`War: ${interaction.user.tag} sent ${n} troops at ${node}`);
-    return answer(`Sent ${n} troops at ${node}. It shows on the map in a few minutes.`, node);
+    const free = war.freePool(state);
+    if (free < n) return answer(`The pool has only ${free} troops${war.queuedSends() ? " not already on their way" : ""}. Nothing was sent.`, node);
+    return answer(...(await queued(interaction, node, n)));
   } catch (err) {
-    lastSend.delete(interaction.user.id);
     return answer(`Couldn't send. ${err.message}`);
   }
+}
+
+// Queues a send to go out with the next batch (within a minute). Returns [content, node] for note().
+// The cooldown starts only once it's queued.
+async function queued(interaction, node, n) {
+  if (!war.isConnected()) return ["Couldn't send. The war isn't connected. Add `WAR_GITHUB_TOKEN` to the bot's `.env` and restart it."];
+  if (!(await war.getIssue())) return ["No war right now. Nothing was sent."];
+  lastSend.set(interaction.user.id, Date.now());
+  war.queueSend(node, n, interaction.user.id);
+  console.log(`War: ${interaction.user.tag} sent ${n} troops at ${node}`);
+  return [`Sent ${n} troops at ${node}. It shows on the map within a minute.`, node];
+}
+
+// ---------- alert buttons ----------
+//
+// A WAR ALERT (lib/warAlerts.js) has a "Send troops to G-16" button per node it names. From there a
+// member can send up to config war.alertShare percent of the free pool, so one alert can't empty it.
+
+const ALERT_PREFIX = "war:alert:"; // + node
+const ALERT_GO_PREFIX = "war:alert:go:"; // + node:n
+const ALERT_OTHER_PREFIX = "war:alert:other:"; // + node
+const ALERT_MODAL_PREFIX = "war:alert:modal:"; // + node
+const SHARE = Math.min(100, Math.max(1, Number(config.war?.alertShare) || 30)) / 100;
+const capOf = (state) => Math.floor(war.freePool(state) * SHARE);
+const frontName = (state, id) => state.fronts?.find((f) => f.id === id)?.name ?? "The enemy";
+
+// Why nothing can be sent at node, or null.
+function alertProblem(state, node) {
+  const closed = war.closedReason(state);
+  if (closed) return `${closed} Nothing can be sent.`;
+  const n = state.nodes?.find((x) => x.name === node);
+  if (!n) return `There's no node called ${node} on the map.`;
+  if (!n.send) return `${node} doesn't need troops right now.`;
+  return null;
+}
+
+function alertAmounts(state, node, lead = "") {
+  const n = state.nodes.find((x) => x.name === node);
+  const free = war.freePool(state), cap = capOf(state);
+  const head = n.own === "us"
+    ? [`**${node}**`, `${Math.ceil(n.hp)} HP`, n.them ? `${frontName(state, n.tf)} has ${n.them} troops on it` : "", n.eta != null ? `falls in ${n.eta}h` : ""].filter(Boolean).join(" · ")
+    : `**${node}** (${frontName(state, n.own)}) · ${Math.ceil(n.hp)} HP`;
+  if (cap < 1) {
+    return note(`${lead}${head}\nThe pool has ${free} troops: too few to send from an alert. \`/war\` can still send them.`, node);
+  }
+  const need = n.need ?? 0;
+  const values = [...new Set([Math.min(need, cap), Math.round(cap / 4), Math.round(cap / 2), cap])].filter((v) => v >= 1).sort((a, b) => a - b).slice(0, 4);
+  const label = (v) => (v === need ? `Send ${v} (all it needs)` : v === cap ? `Send ${v} (max)` : `Send ${v}`);
+  return {
+    content: `${lead}${head}\nIt needs **${need}**. From an alert you can send up to **${cap}** (${Math.round(SHARE * 100)}% of the pool's ${free}).`,
+    embeds: [],
+    components: [
+      new ActionRowBuilder().addComponents(values.map((v) =>
+        new ButtonBuilder().setCustomId(`${ALERT_GO_PREFIX}${node}:${v}`).setLabel(label(v)).setStyle(v === need ? ButtonStyle.Danger : ButtonStyle.Secondary))),
+      new ActionRowBuilder().addComponents(
+        new ButtonBuilder().setCustomId(ALERT_OTHER_PREFIX + node).setLabel("Other amount").setStyle(ButtonStyle.Secondary),
+        mapButton(node)
+      )
+    ]
+  };
+}
+
+async function handleAlert(interaction, node) {
+  if (!(await requireTier(interaction, MIN_TIER))) return;
+  const wait = cooldownLeft(interaction.user.id);
+  if (wait > 0) return interaction.reply({ ...note(`You can send again in ${wait} seconds.`, node), flags: MessageFlags.Ephemeral });
+  await interaction.deferReply({ flags: MessageFlags.Ephemeral }); // ack before network I/O
+  try {
+    const state = await war.getWar();
+    const problem = alertProblem(state, node);
+    return interaction.editReply(problem ? note(problem, node) : alertAmounts(state, node));
+  } catch (err) {
+    return interaction.editReply(note(`Couldn't load the war. ${err.message}`, node));
+  }
+}
+
+// A send from an alert's amounts, by button or the Other amount box. Checks it all again against the war now.
+async function handleAlertGo(interaction, node, n) {
+  if (!(await requireTier(interaction, MIN_TIER))) return;
+  await interaction.deferUpdate(); // ack before network I/O
+  const answer = (content, at = node) => interaction.editReply(note(content, at));
+  const wait = cooldownLeft(interaction.user.id);
+  if (wait > 0) return answer(`You can send again in ${wait} seconds.`);
+  try {
+    const state = await war.getWar();
+    const problem = alertProblem(state, node);
+    if (problem) return answer(problem);
+    const cap = capOf(state);
+    if (n > cap) return interaction.editReply(alertAmounts(state, node, `The pool changed: from an alert you can send up to ${cap} now.\n\n`));
+    return answer(...(await queued(interaction, node, n)));
+  } catch (err) {
+    return answer(`Couldn't send. ${err.message}`);
+  }
+}
+
+const alertModal = (node) =>
+  new ModalBuilder()
+    .setCustomId(ALERT_MODAL_PREFIX + node)
+    .setTitle(`Send troops at ${node}`)
+    .addComponents(new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId("amount").setLabel("Troops").setPlaceholder("50").setStyle(TextInputStyle.Short).setMaxLength(4).setRequired(true)));
+
+async function handleAlertModal(interaction, node) {
+  if (!(await requireTier(interaction, MIN_TIER))) return;
+  const n = war.troopCount(interaction.fields.getTextInputValue("amount"));
+  if (!n) return interaction.reply({ ...note(`Send a whole number of troops, from 1 to ${war.MAX_SEND}.`, node), flags: MessageFlags.Ephemeral });
+  return handleAlertGo(interaction, node, n);
 }
 
 // ---------- buying ----------
@@ -297,6 +398,23 @@ module.exports = {
       await interaction.deferUpdate();
       return showPanel(interaction);
     }
+    if (id.startsWith(ALERT_GO_PREFIX)) {
+      const rest = id.slice(ALERT_GO_PREFIX.length), at = rest.lastIndexOf(":");
+      const node = war.nodeName(rest.slice(0, at)), n = war.troopCount(rest.slice(at + 1));
+      if (node && n) return handleAlertGo(interaction, node, n);
+      return;
+    }
+    if (id.startsWith(ALERT_OTHER_PREFIX)) {
+      const node = war.nodeName(id.slice(ALERT_OTHER_PREFIX.length));
+      if (!node || !(await requireTier(interaction, MIN_TIER))) return;
+      const wait = cooldownLeft(interaction.user.id);
+      if (wait > 0) return interaction.reply({ ...note(`You can send again in ${wait} seconds.`, node), flags: MessageFlags.Ephemeral });
+      return interaction.showModal(alertModal(node));
+    }
+    if (id.startsWith(ALERT_PREFIX)) {
+      const node = war.nodeName(id.slice(ALERT_PREFIX.length));
+      return node ? handleAlert(interaction, node) : undefined;
+    }
     if (id === SEND_ID) return handleSendButton(interaction);
     if (id === SEND_TYPE_ID) {
       if (!(await requireTier(interaction, MIN_TIER))) return;
@@ -321,6 +439,10 @@ module.exports = {
 
   handleModal(interaction) {
     const id = interaction.customId;
+    if (id.startsWith(ALERT_MODAL_PREFIX)) {
+      const node = war.nodeName(id.slice(ALERT_MODAL_PREFIX.length));
+      return node ? handleAlertModal(interaction, node) : undefined;
+    }
     if (id === SEND_MODAL_ID || id.startsWith(SEND_MODAL_ID + ":")) return handleSendModal(interaction);
   },
 

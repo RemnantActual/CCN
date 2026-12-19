@@ -34,7 +34,10 @@
     "maxOpenBountiesPerMember": 3
   },
   "war": {
-    "troopPrices": { "red": 15, "green": 15, "blue": 15, "yellow": 30, "cyan": 30, "magenta": 30, "spectrum": 50 }
+    "troopPrices": { "red": 15, "green": 15, "blue": 15, "yellow": 30, "cyan": 30, "magenta": 30, "spectrum": 50 },
+    "alertChannel": "",
+    "alertFallHours": 3,
+    "alertShare": 30
   },
   "ccn": {
     "checkInIntervalHours": 24,

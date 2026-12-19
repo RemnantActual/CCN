@@ -12,6 +12,7 @@ const tokens = require("../src/lib/tokens");
 const orders = require("../src/lib/orders/orders");
 const war = require("../src/lib/war");
 const warCommand = require("../src/commands/war");
+const warAlerts = require("../src/lib/warAlerts");
 const router = require("../src/events/interactionCreate");
 
 // The site's two files, and the comments posted on the War moves issue.
@@ -40,8 +41,9 @@ global.fetch = async (url, { method = "GET", body } = {}) => {
 };
 test.beforeEach(() => {
   state = liveWar(); moves = { issue: 7, moves: [] }; comments = []; siteFails = null; githubFails = null;
-  db.exec("DELETE FROM war_outbox; DELETE FROM war_chat; DELETE FROM token_balances;");
+  db.exec("DELETE FROM war_outbox; DELETE FROM war_chat; DELETE FROM war_alerts; DELETE FROM token_balances;");
   warCommand.forget();
+  config.war.alertChannel = "";
 });
 
 const COGNIZANT = [config.roles.cognizants], RANDOM = [config.roles.randoms];
@@ -70,6 +72,7 @@ const json = (x) => (x?.toJSON ? x.toJSON() : x);
 const rows = (screen) => screen.components.map((r) => json(r).components);
 const ids = (screen) => rows(screen).flatMap((r) => r.map((c) => c.custom_id ?? c.url));
 const text = (screen) => screen.content || screen.embeds?.[0]?.description || "";
+const outbox = () => db.prepare("SELECT move FROM war_outbox ORDER BY id").all().map((r) => JSON.parse(r.move));
 
 // ---------- checks ----------
 
@@ -121,10 +124,25 @@ test("a send is posted as the member's move and answered with a map link", async
   assert.equal(box.components.length, 1, "only the amount is asked");
   assert.equal(box.components[0].components[0].value, "40", "filled in with what the node needs");
   const done = await step("modal", "war:send:modal:G-01", { fields: { getTextInputValue: (k) => (k === "amount" ? "50" : assert.fail("no node box")) } });
-  assert.match(done.content, /^Sent 50 troops at G-01\. It shows on the map in a few minutes\.$/, "nothing about the rules");
+  assert.match(done.content, /^Sent 50 troops at G-01\. It shows on the map within a minute\.$/, "nothing about the rules");
   assert.deepEqual(ids(done), [war.mapUrl("G-01")]);
   assert.equal(war.mapUrl("G-01"), "https://remnantactual.github.io/MessageBoard/#war/G-01");
-  assert.deepEqual(comments, [[["send", { node: "G-01", n: 50, by: "u1" }]]]);
+  assert.deepEqual(comments, [], "queued, not posted yet");
+  assert.deepEqual(outbox(), [["send", { node: "G-01", n: 50, by: "u1" }]]);
+});
+
+test("queued sends go out with earnings in one comment, and come off the pool players see", async () => {
+  await sendForm("G-01", "30");
+  await sendForm("G-01", "25", COGNIZANT, "u2");
+  assert.equal(war.queuedSends(), 55);
+  assert.equal(war.freePool(state), 45);
+  assert.deepEqual(json((await slash()).embeds[0]).fields[1], { name: "Player pool", value: "45 troops", inline: true });
+  assert.match((await click("war:send", COGNIZANT, "u3")).content, /The pool has \*\*45\*\* troops/);
+  assert.match((await sendForm("G-01", "46", COGNIZANT, "u3")).content, /^The pool has only 45 troops not already on their way\. Nothing was sent\./);
+  war.earnCheckin();
+  await war.tick();
+  assert.deepEqual(comments, [[["send", { node: "G-01", n: 30, by: "u1" }], ["send", { node: "G-01", n: 25, by: "u2" }], ["earn", { kind: "checkin" }]]]);
+  assert.equal(war.freePool(state), 100, "the site's pool takes over once they're posted");
 });
 
 test("sending is for Cognizants and up, 30 seconds apart", async () => {
@@ -134,7 +152,7 @@ test("sending is for Cognizants and up, 30 seconds apart", async () => {
   assert.match((await click("war:send")).content, /send again in \d+ seconds/);
   assert.match((await sendForm("G-01", "5")).content, /send again in \d+ seconds/);
   assert.match((await sendForm("G-01", "5", COGNIZANT, "u2")).content, /^Sent/, "the cooldown is per member");
-  assert.equal(comments.length, 2);
+  assert.equal(outbox().length, 2);
 });
 
 test("a send that can't work says why and posts nothing", async () => {
@@ -148,10 +166,18 @@ test("a send that can't work says why and posts nothing", async () => {
   assert.match((await sendForm("G-01", "5")).content, /No war right now/);
   state = liveWar(); moves = null;
   assert.match((await sendForm("G-01", "5")).content, /No war right now/);
-  assert.equal(comments.length, 0);
-  moves = { issue: 7 }; githubFails = 401;
-  assert.match((await sendForm("G-01", "5")).content, /Couldn't send\. .*expired/);
-  githubFails = null;
+  moves = { issue: 7 };
+  const saved = process.env.SITE_GITHUB_TOKEN;
+  delete process.env.SITE_GITHUB_TOKEN;
+  try {
+    assert.match((await sendForm("G-01", "5")).content, /^Couldn't send\. The war isn't connected\. Add `WAR_GITHUB_TOKEN`/);
+  } finally {
+    process.env.SITE_GITHUB_TOKEN = saved;
+  }
+  siteFails = 503;
+  assert.match((await sendForm("G-01", "5")).content, /^Couldn't send\. The website answered 503/);
+  siteFails = null;
+  assert.deepEqual([comments.length, outbox().length], [0, 0]);
   assert.match((await sendForm("G-01", "5")).content, /^Sent/, "a failed send doesn't start the cooldown");
 });
 
@@ -215,8 +241,6 @@ test("a buy that doesn't go through gives the tokens back", async () => {
 
 // ---------- earnings ----------
 
-const outbox = () => db.prepare("SELECT move FROM war_outbox ORDER BY id").all().map((r) => JSON.parse(r.move));
-
 test("earnings wait, then go out together in one comment", async () => {
   war.earnCheckin(); war.earnOrder(); war.earnCheckin();
   await war.tick();
@@ -258,4 +282,141 @@ test("an order completion earns once, however often it's recorded", () => {
   orders.recordCompletion(order, "m1");
   orders.recordCompletion(order, "m2");
   assert.deepEqual(outbox(), [["earn", { kind: "order" }], ["earn", { kind: "order" }]]);
+});
+
+// ---------- alerts ----------
+
+let posts, postFails;
+const client = { channels: { fetch: async () => ({ send: async (m) => { if (postFails) throw new Error(postFails); posts.push(m); } }) } };
+const ago = (now, h) => new Date(now - h * 3600000).toISOString();
+const alertText = (m) => json(m.embeds[0]).description;
+const quietWarn = async (fn) => {
+  const warned = [], warn = console.warn;
+  console.warn = (...a) => warned.push(a.join(" "));
+  try { await fn(); } finally { console.warn = warn; }
+  return warned;
+};
+test.beforeEach(() => { posts = []; postFails = null; });
+
+test("alerts: the first poll only remembers, then news is posted once, and old or minor lines are skipped", async () => {
+  const now = Date.now();
+  await warAlerts.poll(client, now);
+  assert.equal(posts.length, 0, "off while alertChannel is empty");
+  config.war.alertChannel = "alerts";
+  state = liveWar({ feed: [{ at: ago(now, 0.5), kind: "loss", text: "We lost B-02." }] });
+  await warAlerts.poll(client, now);
+  assert.equal(posts.length, 0, "the first run is silent");
+  state.feed = [
+    { at: ago(now, 0.1), kind: "alert", text: "Front 1 is hitting G-01." },
+    { at: ago(now, 0.2), kind: "earn", text: "+3 troops to the player pool (chat)." },
+    { at: ago(now, 4), kind: "win", text: "We took C-03." },
+    ...state.feed
+  ];
+  await warAlerts.poll(client, now);
+  assert.equal(posts.length, 1);
+  const embed = json(posts[0].embeds[0]);
+  assert.deepEqual([embed.title, embed.color, embed.url, embed.description], ["WAR ALERT", 0xff4d4d, war.MAP_URL, "• Front 1 is hitting G-01."]);
+  assert.deepEqual(ids(posts[0]), ["war:alert:G-01", war.MAP_URL]);
+  await warAlerts.poll(client, now);
+  state = liveWar({ war: "off", feed: [{ at: ago(now, 0), kind: "alert", text: "Something" }] });
+  await warAlerts.poll(client, now);
+  assert.equal(posts.length, 1, "nothing twice, and nothing with no war on");
+});
+
+test("alerts: a node about to fall alerts once per threat", async () => {
+  config.war.alertChannel = "alerts";
+  const now = Date.now(), risk = (eta) => node("B-02", "us", "a", { them: 30, hp: 20, eta, need: 38, send: true });
+  state = liveWar();
+  await warAlerts.poll(client, now);
+  state = liveWar({ nodes: [...liveWar().nodes, risk(5)] });
+  await warAlerts.poll(client, now);
+  assert.equal(posts.length, 0, "5h is past alertFallHours");
+  state.nodes[3] = risk(2);
+  await warAlerts.poll(client, now);
+  assert.equal(alertText(posts[0]), "• ⚠️ B-02 falls in 2h. Front 1 has 30 troops on it; it needs 38 to clear.");
+  assert.deepEqual(ids(posts[0]), ["war:alert:B-02", war.MAP_URL]);
+  await warAlerts.poll(client, now);
+  state.nodes[3] = risk(null);
+  await warAlerts.poll(client, now);
+  assert.equal(posts.length, 1);
+  state.nodes[3] = risk(1);
+  await warAlerts.poll(client, now);
+  assert.equal(posts.length, 2, "a new threat after it was safe alerts again");
+});
+
+test("alerts: a failed post is tried again next minute, and said once", async () => {
+  config.war.alertChannel = "alerts";
+  const now = Date.now();
+  state = liveWar({ feed: [] });
+  await warAlerts.poll(client, now);
+  state.feed = [{ at: ago(now, 0), kind: "clash", text: "Fronts clash at C-04." }];
+  postFails = "Missing Access";
+  const warned = await quietWarn(async () => { await warAlerts.poll(client, now); await warAlerts.poll(client, now); });
+  assert.deepEqual(warned, ["War alerts failed: Missing Access"]);
+  postFails = null;
+  await warAlerts.poll(client, now);
+  assert.equal(alertText(posts[0]), "• Fronts clash at C-04.");
+});
+
+test("an alert shows the last 10 lines and buttons for up to 5 nodes players can send to", () => {
+  const names = ["A-01", "A-02", "A-03", "A-04", "A-05", "A-06", "B-01"];
+  const s = liveWar({ nodes: [...names.map((n) => node(n, "us", null, { send: n !== "A-02" })), node("Core Systems", "us", null, { send: true })] });
+  const lines = [...names.map((n) => `Hit at ${n}.`), "Core Systems is hit.", "x", "y", "z", "last"];
+  const m = warAlerts.message(s, lines);
+  const desc = json(m.embeds[0]).description.split("\n");
+  assert.equal(desc.length, 11);
+  assert.deepEqual([desc[0], desc.at(-2), desc.at(-1)], ["• Hit at A-03.", "• last", "…and 2 more on the map."]);
+  assert.deepEqual(rows(m)[0].map((b) => [b.custom_id, b.label]), ["A-01", "A-03", "A-04", "A-05", "A-06"].map((n) => [`war:alert:${n}`, `Send troops to ${n}`]));
+});
+
+// ---------- alert buttons ----------
+
+const ours = () => node("B-02", "us", "a", { them: 6, hp: 84, eta: 2, need: 13, send: true });
+const alertWar = (extra = {}) => liveWar({ nodes: [...liveWar().nodes, ours()], ...extra });
+const labels = (screen) => rows(screen)[0].map((b) => [b.label, b.style]);
+
+test("an alert button offers amounts capped at 30% of the free pool", async () => {
+  state = alertWar();
+  const enemy = await click("war:alert:G-01");
+  assert.equal(enemy.content, "**G-01** (Front 1) · 100 HP\nIt needs **40**. From an alert you can send up to **30** (30% of the pool's 100).");
+  assert.deepEqual(labels(enemy), [["Send 8", 2], ["Send 15", 2], ["Send 30 (max)", 2]]);
+  assert.deepEqual(ids(enemy), ["war:alert:go:G-01:8", "war:alert:go:G-01:15", "war:alert:go:G-01:30", "war:alert:other:G-01", war.mapUrl("G-01")]);
+  const mine = await click("war:alert:B-02");
+  assert.match(mine.content, /^\*\*B-02\*\* · 84 HP · Front 1 has 6 troops on it · falls in 2h\nIt needs \*\*13\*\*\./);
+  assert.deepEqual(labels(mine), [["Send 8", 2], ["Send 13 (all it needs)", 4], ["Send 15", 2], ["Send 30 (max)", 2]]);
+  assert.match((await click("war:alert:G-01", RANDOM)).content, /requires Cognizants/);
+});
+
+test("sending from an alert queues it, and a pool that changed refuses an amount over the new cap", async () => {
+  state = alertWar();
+  const done = await click("war:alert:go:G-01:30");
+  assert.equal(done.content, "Sent 30 troops at G-01. It shows on the map within a minute.");
+  assert.deepEqual(outbox(), [["send", { node: "G-01", n: 30, by: "u1" }]]);
+  assert.match((await click("war:alert:B-02")).content, /send again in \d+ seconds/);
+  assert.match((await click("war:alert:go:B-02:8")).content, /send again in \d+ seconds/);
+  const changed = await click("war:alert:go:G-01:30", COGNIZANT, "u2");
+  assert.match(changed.content, /^The pool changed: from an alert you can send up to 21 now\.\n\n\*\*G-01\*\*/);
+  assert.equal(outbox().length, 1);
+  const box = await click("war:alert:other:G-01", COGNIZANT, "u2");
+  assert.equal(box.custom_id, "war:alert:modal:G-01");
+  const other = (amount, user) => step("modal", "war:alert:modal:G-01", { fields: { getTextInputValue: () => amount } }, COGNIZANT, user);
+  assert.match((await other("ten", "u2")).content, /whole number of troops/);
+  assert.match((await other("22", "u2")).content, /^The pool changed: from an alert you can send up to 21/);
+  assert.equal((await other("20", "u2")).content, "Sent 20 troops at G-01. It shows on the map within a minute.");
+  assert.equal(war.queuedSends(), 50);
+});
+
+test("an alert button says why when nothing can be sent", async () => {
+  state = alertWar({ paused: true });
+  assert.equal((await click("war:alert:G-01")).content, "The war is paused. Nothing can be sent.");
+  state = alertWar();
+  assert.equal((await click("war:alert:A-01")).content, "A-01 doesn't need troops right now.");
+  assert.equal((await click("war:alert:F-09")).content, "There's no node called F-09 on the map.");
+  state = alertWar({ war: "off" });
+  assert.equal((await click("war:alert:go:G-01:5")).content, "No war right now. Nothing can be sent.");
+  state = alertWar({ troops: 3 });
+  const tiny = await click("war:alert:G-01");
+  assert.equal(tiny.content, "**G-01** (Front 1) · 100 HP\nThe pool has 3 troops: too few to send from an alert. `/war` can still send them.");
+  assert.deepEqual(ids(tiny), [war.mapUrl("G-01")]);
+  assert.equal(outbox().length, 0);
 });
