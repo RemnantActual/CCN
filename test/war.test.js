@@ -15,8 +15,10 @@ const warCommand = require("../src/commands/war");
 const warAlerts = require("../src/lib/warAlerts");
 const router = require("../src/events/interactionCreate");
 
-// The site's two files, and the comments posted on the War moves issue.
-let state, moves, comments, siteFails, githubFails;
+// The site's files, the comments posted on the War moves issue, and what GitHub answers to reads:
+// the rules (engine, war/front.js) and the issue's comments. With no engine, reads answer 404, so
+// getWar falls back to front-war.json (state).
+let state, moves, snap, comments, siteFails, githubFails, engine, issueComments, reads;
 const node = (name, own = "us", tf = null, more = {}) => ({ name, own, hp: 100, them: 0, tf, send: false, need: 0, ...more });
 const liveWar = (extra = {}) => ({
   war: "on", paused: false, troops: 100,
@@ -30,8 +32,16 @@ const liveWar = (extra = {}) => ({
 global.fetch = async (url, { method = "GET", body } = {}) => {
   if (url.startsWith("https://remnantactual.github.io/")) {
     if (siteFails) return { ok: false, status: siteFails };
-    const data = url.includes("front-war.json") ? state : moves;
+    const data = url.includes("front-war.json") ? state : url.includes("front-snap.json") ? snap : moves;
     return data ? { ok: true, status: 200, json: async () => data } : { ok: false, status: 404 };
+  }
+  if (method === "GET") {
+    const path = url.replace("https://api.github.com/repos/RemnantActual/MessageBoard/", "");
+    reads.push(path);
+    if (path === "contents/war/front.js?ref=main" && engine) return { ok: true, status: 200, text: async () => engine };
+    const page = path.match(/^issues\/7\/comments\?since=[^&]+&per_page=100&page=(\d+)$/)?.[1];
+    if (page && issueComments) return { ok: true, status: 200, json: async () => issueComments.slice((page - 1) * 100, page * 100) };
+    return { ok: false, status: 404 };
   }
   if (githubFails) return { ok: false, status: githubFails };
   assert.equal(method, "POST");
@@ -40,7 +50,9 @@ global.fetch = async (url, { method = "GET", body } = {}) => {
   return { ok: true, status: 201, json: async () => ({}) };
 };
 test.beforeEach(() => {
-  state = liveWar(); moves = { issue: 7, moves: [] }; comments = []; siteFails = null; githubFails = null;
+  state = liveWar(); moves = { issue: 7, moves: [] }; snap = null; comments = []; siteFails = null; githubFails = null;
+  engine = null; issueComments = null; reads = [];
+  war.forgetLive();
   db.exec("DELETE FROM war_outbox; DELETE FROM war_chat; DELETE FROM war_alerts; DELETE FROM token_balances;");
   warCommand.forget();
   config.war.alertChannel = "";
@@ -419,4 +431,71 @@ test("an alert button says why when nothing can be sent", async () => {
   assert.equal(tiny.content, "**G-01** (Front 1) · 100 HP\nThe pool has 3 troops: too few to send from an alert. `/war` can still send them.");
   assert.deepEqual(ids(tiny), [war.mapUrl("G-01")]);
   assert.equal(outbox().length, 0);
+});
+
+// ---------- the war, replayed live ----------
+
+// A stand-in for the site's war/front.js: UMD like the real one; the pool is the sum of earn moves.
+const ENGINE = `(function (root, make) {
+  if (typeof module === "object" && module.exports) module.exports = make();
+  else root.FrontWar = make();
+})(this, function () {
+  const replay = (moves, now) => (moves.some((m) => m[0] === "start") ? { now, moves, snap: null } : null);
+  const resume = (snap, moves, now) => { const s = replay(moves, now); if (s) s.snap = snap && snap.at; return s; };
+  const view = (s) => ({
+    war: "on", paused: false, troops: s.moves.filter((m) => m[0] === "earn").reduce((a, m) => a + m[2].n, 0),
+    at: new Date(s.now).toISOString(), snap: s.snap, played: s.moves.map((m) => m[0] + "@" + m[1]),
+    fronts: [], nodes: [], orders: [], feed: [], rejected: []
+  });
+  return { replay, resume, view };
+});`;
+
+test("the war is replayed live: saved moves up to the cut, then the issue's comments, each once", async () => {
+  const T = Date.parse("2026-12-19T04:00:00Z"), at = (min) => new Date(T + min * 60000).toISOString();
+  engine = ENGINE;
+  snap = { rules: 3, at: T - 15 * 60000 };
+  moves = { issue: 7, at: at(0), moves: [["start", at(-120), {}], ["earn", at(-30), { n: 5 }], ["earn", at(-5), { n: 7 }]] };
+  const by = (login, min, body) => ({ user: { login }, created_at: at(min), body });
+  const filler = Array.from({ length: 99 }, (_, k) => by("someone", -10, `["earn",{"n":${k}}]`));
+  issueComments = [
+    ...filler,
+    by("RemnantActual", -5, '["earn",{"n":7}]\n["lock",{"id":"x"}]\nnot a move\n[broken'),
+    by("RemnantActual", -20, '["earn",{"n":1000}]'), // before the cut: the saved moves already have what came before it
+    by("RemnantActual", 3, '["earn",{"n":20}]\n["unlock",{"id":"x"}]')
+  ];
+  const s = await war.getWar(T + 5 * 60000);
+  assert.equal(s.troops, 32, "5 saved + 7 and 20 from comments, not 7 twice");
+  assert.deepEqual(s.played, ["start@" + at(-120), "earn@" + at(-30), "earn@" + at(-5), "earn@" + at(3)]);
+  assert.equal(s.snap, snap.at, "carries on from the site's snapshot");
+  assert.deepEqual(reads, [
+    "contents/war/front.js?ref=main",
+    `issues/7/comments?since=${at(-15)}&per_page=100&page=1`,
+    `issues/7/comments?since=${at(-15)}&per_page=100&page=2`
+  ]);
+  assert.deepEqual(war.movesFrom([by("RemnantActual", 1, '["send",{"node":"G-01","n":5}]'), by("x", 1, '["earn",{}]')], T), [["send", at(1), { node: "G-01", n: 5 }]]);
+
+  reads = [];
+  await war.getWar(T + 5 * 60000 + 10000);
+  assert.deepEqual(reads, [], "reused for 15 seconds");
+  await war.getWar(T + 5 * 60000 + 20000);
+  assert.equal(reads.filter((r) => r.startsWith("contents/")).length, 0, "the rules are kept for 10 minutes");
+  assert.equal(reads.filter((r) => r.startsWith("issues/")).length, 2, "the comments are read again");
+  reads = [];
+  await war.postMoves([["earn", { kind: "checkin" }]]);
+  await war.getWar(T + 5 * 60000 + 21000);
+  assert.ok(reads.length, "a post clears it");
+});
+
+test("the war falls back to the site's copy when it can't be replayed, and says so once", async () => {
+  moves = { issue: 7, at: new Date().toISOString(), moves: [] };
+  const warned = await quietWarn(async () => {
+    assert.equal((await war.getWar()).troops, 100);
+    assert.equal((await war.getWar()).troops, 100);
+  });
+  assert.deepEqual(warned, ["Couldn't replay the war, using the site's copy: GitHub answered 404 for contents/war/front.js."]);
+  engine = "module.exports = { replay: 1 };";
+  war.forgetLive();
+  assert.match((await quietWarn(() => war.getWar()))[0], /the site's war rules didn't load/i);
+  moves = { issue: 7, moves: [] };
+  assert.deepEqual(await quietWarn(() => war.getWar()), [], "no saved moves to replay from: the site's copy, quietly");
 });

@@ -9,7 +9,12 @@
 // together once a minute, so a slow or down GitHub never holds up a check-in or a send, and nothing is
 // lost to a restart. Sends already waiting come off the pool players see (freePool), so two members
 // can't both spend the same troops.
+//
+// The war now (getWar) is played here, not waited for: the site's own rules (war/front.js, read from
+// the repo) replay its saved moves and snapshot plus the War moves comments since, so a send shows the
+// moment it's posted. If that can't be done, front-war.json from the last Action run is used instead.
 
+const vm = require("vm");
 const db = require("../db/db");
 
 const REPO = "RemnantActual/MessageBoard";
@@ -51,8 +56,90 @@ async function readSite(file) {
   if (!res.ok) throw new Error(`The website answered ${res.status}.`);
   return res.json();
 }
-const getWar = () => readSite("front-war.json");
 const getIssue = async () => (await readSite("front-moves.json"))?.issue ?? null;
+
+// ---------- the war, replayed live ----------
+
+const API = `https://api.github.com/repos/${REPO}/`;
+const AUTHOR = "RemnantActual"; // the rules only count this account's comments
+const RULES_MS = 10 * 60000; // how long the site's rules are kept before reading them again
+const LIVE_MS = 15000; // how long a replayed war is reused
+const OVERLAP_MS = 15 * 60000; // comments this long before the saved moves are read again, so none fall between
+const NOT_MOVES = ["lock", "unlock"]; // admin passwords share the issue; they aren't war moves
+
+async function github(path, accept = "application/vnd.github+json") {
+  const res = await fetch(API + path, {
+    headers: { Authorization: `Bearer ${token()}`, Accept: accept, "User-Agent": "CCN" },
+    signal: AbortSignal.timeout(15000)
+  });
+  if (!res.ok) throw new Error(`GitHub answered ${res.status} for ${path.split("?")[0]}.`);
+  return res;
+}
+
+let rules = null; // { W, at }
+async function loadRules(now) {
+  if (rules && now - rules.at < RULES_MS) return rules.W;
+  const src = await (await github("contents/war/front.js?ref=main", "application/vnd.github.raw")).text();
+  const sandbox = { module: { exports: {} } };
+  vm.runInNewContext(src, sandbox, { timeout: 5000 });
+  const W = sandbox.module.exports;
+  if (typeof W?.replay !== "function" || typeof W?.view !== "function") throw new Error("The site's war rules didn't load.");
+  rules = { W, at: now };
+  return W;
+}
+
+// War moves in comments by AUTHOR made after cut (ms): [type, created_at, data], the way the Action reads them.
+function movesFrom(comments, cut) {
+  return comments
+    .filter((c) => c.user?.login === AUTHOR && Date.parse(c.created_at) > cut)
+    .flatMap((c) => String(c.body ?? "").split("\n").map((l) => l.trim()).filter((l) => l.startsWith("[")).map((l) => {
+      try {
+        const [type, data] = JSON.parse(l);
+        return typeof type === "string" && !NOT_MOVES.includes(type) ? [type, c.created_at, data ?? {}] : null;
+      } catch {
+        return null;
+      }
+    }))
+    .filter(Boolean);
+}
+
+async function commentsSince(issue, cut) {
+  const all = [];
+  for (let page = 1; ; page++) {
+    const batch = await (await github(`issues/${issue}/comments?since=${new Date(cut).toISOString()}&per_page=100&page=${page}`)).json();
+    all.push(...batch);
+    if (batch.length < 100) return all;
+  }
+}
+
+let live = null; // { at, state }
+let replayProblem = null;
+async function replayWar(now) {
+  const saved = await readSite("front-moves.json");
+  if (!saved?.issue || !Array.isArray(saved.moves) || !saved.at) return undefined; // nothing to replay from
+  const [snap, W] = await Promise.all([readSite("front-snap.json").catch(() => null), loadRules(now)]);
+  const cut = Date.parse(saved.at) - OVERLAP_MS;
+  const moves = [...saved.moves.filter((m) => Date.parse(m?.[1]) <= cut), ...movesFrom(await commentsSince(saved.issue, cut), cut)];
+  const s = W.resume ? W.resume(snap, moves, now) : W.replay(moves, now);
+  return s ? JSON.parse(JSON.stringify(W.view(s))) : null;
+}
+
+async function getWar(now = Date.now()) {
+  if (!isConnected()) return readSite("front-war.json");
+  if (live && now >= live.at && now - live.at < LIVE_MS) return live.state;
+  try {
+    const state = await replayWar(now);
+    if (state === undefined) return readSite("front-war.json");
+    live = { at: now, state };
+    replayProblem = null;
+    return state;
+  } catch (err) {
+    if (err.message !== replayProblem) console.warn(`Couldn't replay the war, using the site's copy: ${err.message}`);
+    replayProblem = err.message;
+    return readSite("front-war.json");
+  }
+}
+const forgetLive = () => { live = null; rules = null; replayProblem = null; };
 
 // Why players can't act right now, or null when they can.
 function closedReason(war) {
@@ -85,7 +172,10 @@ async function postMoves(moves) {
     body: JSON.stringify({ body: moves.map((m) => JSON.stringify(m)).join("\n") }),
     signal: AbortSignal.timeout(15000)
   });
-  if (res.ok) return true;
+  if (res.ok) {
+    live = null; // so the next look includes it
+    return true;
+  }
   if (res.status === 401) throw new Error("GitHub rejected the war token. It may have expired.");
   if (res.status === 403 || res.status === 404) throw new Error("The war token can't comment on the MessageBoard repo.");
   throw new Error(`GitHub answered ${res.status}.`);
@@ -149,4 +239,4 @@ async function sendOutbox() {
 let running = Promise.resolve();
 const tick = () => (running = running.then(sendOutbox, sendOutbox));
 
-module.exports = { MAP_URL, MAX_SEND, mapUrl, nodeName, troopCount, targets, isConnected, getWar, getIssue, closedReason, postMoves, earnCheckin, earnOrder, queueSend, queuedSends, freePool, countChat, rollChat, tick, hourOf };
+module.exports = { MAP_URL, MAX_SEND, mapUrl, nodeName, troopCount, targets, isConnected, getWar, getIssue, forgetLive, movesFrom, closedReason, postMoves, earnCheckin, earnOrder, queueSend, queuedSends, freePool, countChat, rollChat, tick, hourOf };
