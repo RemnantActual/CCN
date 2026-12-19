@@ -5,6 +5,7 @@ const { checkinEmbed } = require("../../embeds");
 const { rewardCheckin } = require("../../tokens");
 const { discordTimestampFromUnix } = require("../../time");
 const orders = require("../../orders/orders");
+const war = require("../../war");
 
 // Global, not scoped to a hub's launcher message — this modal is reused
 // as-is from both /m's Checkin button and the "Check in now" button on a
@@ -88,6 +89,8 @@ async function handleModalSubmit(interaction) {
   // /m message or the poke DM itself.
   // One random Tier I token per check-in window (sync DB, before the ack).
   const reward = rewardCheckin(interaction.user.id);
+  // The war counts a check-in once per window too: the same one that pays the token.
+  if (reward.token) war.earnCheckin();
   const rewardLine = reward.token
     ? `\n+1 ${reward.emoji} ${reward.label} token.`
     : `\nNext check-in token ${discordTimestampFromUnix(Math.floor(reward.nextAt / 1000), "R")}.`;

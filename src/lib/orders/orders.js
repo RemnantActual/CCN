@@ -4,6 +4,7 @@ const config = require("../../config");
 const tokens = require("../tokens");
 const { discordTimestamp } = require("../time");
 const { getType } = require("./types");
+const war = require("../war");
 
 // Order engine: one active order at a time (enforced by a partial unique
 // index on orders.status), completion detection fed by the event listeners
@@ -120,6 +121,7 @@ async function startOrder(client, order) {
 const recordCompletion = db.transaction((order, userId) => {
   const inserted = db.prepare("INSERT OR IGNORE INTO order_completions (order_id, discord_id) VALUES (?, ?)").run(order.id, userId).changes === 1;
   if (inserted) tokens.grantMany(userId, order.reward, { reason: "order_reward", actorId: null, ref: String(order.id) });
+  if (inserted) war.earnOrder(); // queued with the payment, so a completion counts for the war exactly once
   return inserted;
 });
 

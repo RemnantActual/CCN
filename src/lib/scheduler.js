@@ -10,6 +10,7 @@ const siteOrder = require("./orders/siteOrder");
 const { runQuestSweep } = require("./quests/board");
 const { pollUploads } = require("./uploads");
 const { runBirthdaySweep } = require("./birthdays");
+const war = require("./war");
 
 const MS_PER_HOUR = 3600000;
 
@@ -162,6 +163,10 @@ function startScheduler(client) {
   // Quest board: expire past-deadline quests, refund expired bounties.
   cron.schedule("* * * * *", () => {
     runQuestSweep(client).catch((err) => console.error("Quest sweep failed:", err));
+  });
+  // The war: earnings waiting to go out, and last hour's chat (src/lib/war.js).
+  cron.schedule("* * * * *", () => {
+    war.tick().catch((err) => console.error("War earnings failed:", err));
   });
   // New YouTube uploads from the curated channel list.
   cron.schedule("*/10 * * * *", () => {

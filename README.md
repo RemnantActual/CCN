@@ -31,6 +31,8 @@ referrals, custom roles, cyberware, and a pile of everyday tools.
    MAIGRET_PYTHON=
    # Optional: lets /a -> Site update the message board page (see Website below)
    SITE_GITHUB_TOKEN=
+   # Optional: posts /war moves (see The war below); falls back to SITE_GITHUB_TOKEN
+   WAR_GITHUB_TOKEN=
    ```
    `GUILD_ID` is the home server: guild-scoped commands register there, and home-only tools (Task, Tokens, Cyberware, Quests) only appear in `/m` when it's run there.
    `PURGE_ALL_CHANNELS_PHRASE` gates the "all channels" scope of Purge Channel (see below) — anyone who knows it and holds Council can wipe every text channel in the server, so treat it like a secret and hand it out sparingly. It's optional in the sense that the bot runs fine without it, but leaving it unset **disables** the all-channels purge outright (fails closed) rather than leaving it reachable with no gate.
@@ -247,10 +249,20 @@ Council only. **New notice** sets the banner at the top of the [message board pa
 
 To connect it: while signed in to GitHub as `RemnantActual`, make a [fine-grained token](https://github.com/settings/personal-access-tokens/new) with access to **only** the MessageBoard repo and one permission, **Issues: Read and write**. Put it in `.env` as `SITE_GITHUB_TOKEN`, then restart the bot. When the token expires, Site says so; make a new one the same way.
 
+## The war (`/war`)
+
+The Outer Heaven war is played on the message board's War tab. Every move is a line of JSON in a comment on the open **War moves** issue in `RemnantActual/MessageBoard`, written by `RemnantActual`; a GitHub Action replays them a few minutes later and saves the war to the site (`data/front-war.json`, and `data/front-moves.json` with the issue's number). The bot only ever adds comments there. Never edit or delete one: the war is replayed from them. Until a war is started there are no files, and the bot posts nothing.
+
+**`/war`** (`src/commands/war.js`, engine in `src/lib/war.js`) — everything is ephemeral and links to the map. It shows who holds how many nodes, the player pool, the major order, the last three lines of the feed and, for an hour, the last send the rules refused. Anyone can look. **Send troops** (Cognizants+, once every 30 seconds per member) asks for a node (`G-01`, or `Outer Heaven`) and 1–9999 troops, checks the war is on and the pool is big enough, and posts `["send", {"node", "n", "by"}]`; the rules check it all again (a node can only be hit from our lines). **Buy troops** (Cognizants+) spends tokens for troops at the prices in `config.json` `war.troopPrices` (15 a primary, 30 a secondary, 50 a Full Spectrum) and posts `["earn", {"kind": "buy", "n", "by"}]`; the tokens go back if it can't be posted.
+
+**Earnings are automatic**: a check-in that pays its token (so once per window) adds `checkin`, every order completion adds `order` (once per member per order, approved claims included), and messages in the home server are counted per hour and sent once the hour is over as one `chat` move (capped at 500). They wait in `war_outbox` and go out together once a minute, survive a restart or GitHub being down, and are dropped while no war is running or it's paused.
+
+To connect it: the same kind of token as the website's (RemnantActual, MessageBoard only, **Issues: Read and write**) in `.env` as `WAR_GITHUB_TOKEN`. Without one it uses `SITE_GITHUB_TOKEN`.
+
 ## Data
 
 All state lives in a single SQLite file (`data/ccn.sqlite` by default, gitignored).
-Tables: `users`, `checkins`, `meetups`, `missed_checkin_alerts`, `birthday_pings`, `poke_dms`, `dm_threads`, `dm_relay_messages`, `tasks`, `warnings`, `personal_reminders`, `unmatched_game_activities`, `encryption_sessions`, `token_balances`, `token_ledger`, `orders`, `order_completions`, `order_claims`, `order_voice_progress`, `reward_redemptions`, `custom_roles`, `referrals`, `cyberware_installs`, `quests`, `quest_claims`, `quest_voice_progress`, `quest_board`, `youtube_channels`, `youtube_seen`, `ron_runs`, and `games` / `game_submissions` / `game_cards` (from the retired Fill in the Blank game).
+Tables: `users`, `checkins`, `meetups`, `missed_checkin_alerts`, `birthday_pings`, `poke_dms`, `dm_threads`, `dm_relay_messages`, `tasks`, `warnings`, `personal_reminders`, `unmatched_game_activities`, `encryption_sessions`, `token_balances`, `token_ledger`, `orders`, `order_completions`, `order_claims`, `order_voice_progress`, `reward_redemptions`, `custom_roles`, `referrals`, `cyberware_installs`, `quests`, `quest_claims`, `quest_voice_progress`, `quest_board`, `youtube_channels`, `youtube_seen`, `ron_runs`, `war_outbox`, `war_chat`, and `games` / `game_submissions` / `game_cards` (from the retired Fill in the Blank game).
 
 A task's row is deleted the moment it's marked complete (or its thread is deleted
 some other way) — there's no completed-task archive, matching "the thread is

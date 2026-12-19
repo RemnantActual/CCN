@@ -476,3 +476,18 @@ CREATE TABLE IF NOT EXISTS birthday_pings (
   year INTEGER NOT NULL,
   PRIMARY KEY (discord_id, year)
 );
+
+-- The war (src/lib/war.js): earnings waiting to be posted to the War moves
+-- issue, one move (JSON) per row, sent together once a minute.
+CREATE TABLE IF NOT EXISTS war_outbox (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  move TEXT NOT NULL,
+  queued_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- Chat messages in the home server per UTC hour ("2026-12-18T19"), sent as
+-- one chat earning once the hour is over.
+CREATE TABLE IF NOT EXISTS war_chat (
+  hour TEXT PRIMARY KEY,
+  count INTEGER NOT NULL DEFAULT 0
+);
