@@ -13,5 +13,5 @@ test("outside Remnant Division, Council sees only the portable actions", () => {
 test("in Remnant Division, Council sees every action", () => {
   const all = keys(mainMenuComponents(true, "c", true));
   assert.ok(all.includes("rank") && all.includes("quests") && all.includes("purge-channel"));
-  assert.equal(all.length, 19);
+  assert.equal(all.length, 18); // Site moved to Core Systems (/site)
 });

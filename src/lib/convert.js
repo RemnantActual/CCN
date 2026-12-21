@@ -5,7 +5,8 @@ const os = require("os");
 const path = require("path");
 const { pipeline } = require("stream/promises");
 const { Readable } = require("stream");
-const ffmpegPath = require("ffmpeg-static");
+// FFMPEG_PATH in .env wins: on the phone (Termux) ffmpeg-static has no binary, so it uses Termux's own ffmpeg.
+const ffmpegPath = process.env.FFMPEG_PATH || require("ffmpeg-static");
 const { lowerChild } = require("./priority");
 
 // Formats we accept as a conversion target, mapped to the ffmpeg args needed

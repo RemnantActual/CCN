@@ -31,7 +31,6 @@ const tokensAdmin = require("../lib/hubs/admin/tokens");
 const cyberwareAdmin = require("../lib/hubs/admin/cyberware");
 const questAdmin = require("../lib/hubs/admin/quest");
 const uploadsAdmin = require("../lib/hubs/admin/uploads");
-const siteAdmin = require("../lib/hubs/admin/site");
 const { getActiveOrder } = require("../lib/orders/orders");
 
 const MAIN_PREFIX = "ab:main:";
@@ -93,13 +92,6 @@ const CATEGORIES = [
       // Toggle: label reads Enable/Disable for the current channel.
       ["encryption", "Encryption", encryption, "trustedFew", (i) => encryption.handleToggle(i)]
     ]
-  },
-  {
-    // Its own row because Comms is already at Discord's five buttons.
-    name: "Website",
-    emoji: "⬛",
-    style: ButtonStyle.Secondary,
-    actions: [["site", "Site", siteAdmin, "council", (i) => siteAdmin.start(i)]]
   }
 ];
 
@@ -235,7 +227,6 @@ module.exports = {
     if (order.isOrderComponent(id)) return order.handleSelect(interaction);
     if (questAdmin.isQuestComponent(id)) return questAdmin.handleSelect(interaction);
     if (uploadsAdmin.isUploadsComponent(id)) return uploadsAdmin.handleSelect(interaction);
-    if (siteAdmin.isSiteComponent(id)) return siteAdmin.handleSelect(interaction);
   },
 
   async handleOtherButton(interaction) {
@@ -263,7 +254,6 @@ module.exports = {
     if (order.isOrderComponent(id)) return order.handleButton(interaction);
     if (questAdmin.isQuestComponent(id)) return questAdmin.handleButton(interaction);
     if (uploadsAdmin.isUploadsComponent(id)) return uploadsAdmin.handleButton(interaction);
-    if (siteAdmin.isSiteComponent(id)) return siteAdmin.handleButton(interaction);
   },
 
   MODAL_IDS: [
@@ -279,8 +269,7 @@ module.exports = {
     osintUsername.MODAL_ID,
     ...order.MODAL_IDS,
     ...questAdmin.MODAL_IDS,
-    ...uploadsAdmin.MODAL_IDS,
-    ...siteAdmin.MODAL_IDS
+    ...uploadsAdmin.MODAL_IDS
   ],
 
   async handleModalSubmit(interaction) {
@@ -298,6 +287,5 @@ module.exports = {
     if (order.MODAL_IDS.includes(id)) return order.handleModal(interaction);
     if (questAdmin.MODAL_IDS.includes(id)) return questAdmin.handleModal(interaction);
     if (uploadsAdmin.MODAL_IDS.includes(id)) return uploadsAdmin.handleModal(interaction);
-    if (siteAdmin.MODAL_IDS.includes(id)) return siteAdmin.handleModal(interaction);
   }
 };

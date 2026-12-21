@@ -1,13 +1,13 @@
-// Posts for the public message board (github.com/RemnantActual/MessageBoard).
+// Posts for the public message board (github.com/RemnantActual/RemnantDivision, the board/ page).
 // Each post is an open issue in that repo; the page reads them from GitHub's API
 // and only shows ones opened by the repo's owner, so SITE_GITHUB_TOKEN has to be
 // the owner's token. An issue titled "Notice" is the banner, and one titled
 // "Front: Automatons" (or Terminids, Illuminate) gives the whole board that
 // faction's colours while it's open.
 
-const REPO = "RemnantActual/MessageBoard";
+const REPO = "RemnantActual/RemnantDivision";
 const OWNER = REPO.split("/")[0];
-const PAGE_URL = "https://remnantactual.github.io/MessageBoard/";
+const PAGE_URL = "https://remnantactual.github.io/RemnantDivision/board/"
 const NOTICE = /^\s*notice\s*(?::|$)\s*/i; // same rule as the page
 const LORE = /^\s*lore\s*:\s*/i; // "Lore: Title" goes on the Lore tab; same rule as the page
 const PROJECT = /^\s*project\s*:\s*/i; // "Project: Title" goes on the Projects tab; same rule as the page
@@ -83,7 +83,7 @@ async function github(method, path, body) {
   });
   if (res.ok) return res.json();
   if (res.status === 401) throw new Error("GitHub rejected the token. It may have expired.");
-  if (res.status === 403 || res.status === 404) throw new Error("The GitHub token can't change issues on the MessageBoard repo.");
+  if (res.status === 403 || res.status === 404) throw new Error("The GitHub token can't change issues on the RemnantDivision repo.");
   throw new Error(`GitHub answered ${res.status}.`);
 }
 

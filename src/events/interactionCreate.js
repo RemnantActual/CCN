@@ -8,7 +8,6 @@ const lobby = require("../lib/hubs/games/lobby");
 const cardGame = require("../lib/hubs/games/cardGame");
 const cardBank = require("../lib/hubs/games/cardBank");
 const ron = require("../commands/ron");
-const war = require("../commands/war");
 const tokensPanel = require("../lib/hubs/menu/tokens");
 const orderClaims = require("../lib/orders/claims");
 const questBoard = require("../lib/quests/board");
@@ -70,10 +69,6 @@ module.exports = {
         if (interaction.customId.startsWith("game:vote:")) return await cardGame.handleVoteButton(interaction);
         if (interaction.customId.startsWith(cardBank.SAVE_BUTTON_ID)) return await cardBank.handleSaveButton(interaction);
 
-        // "war:" buttons live on a /war panel and carry what they need
-        // themselves (see commands/war.js), so they work after a restart.
-        if (interaction.customId.startsWith("war:")) return await war.handleButton(interaction);
-
         // "tok:" buttons live on a /m Tokens panel, which can be public and
         // outlive pendingState -- they carry the owner's id themselves.
         // Only a private panel (the /m launcher itself) gets "Back to menu"; a
@@ -129,8 +124,6 @@ module.exports = {
         if (interaction.customId.startsWith(cardGame.VOTE_SELECT_ID)) return await cardGame.handleVoteSelect(interaction);
         if (interaction.customId.startsWith(cardBank.SAVE_SELECT_ID)) return await cardBank.handleSaveSelect(interaction);
         if (interaction.customId === ron.MISSION_SELECT_ID) return await ron.handleMissionSelect(withBackButton(interaction, ron.MAIN_PREFIX));
-        // The /war node dropdown carries nothing but the node, so it works after a restart too.
-        if (interaction.customId.startsWith("war:")) return await war.handleSelect(interaction);
 
         if (interaction.customId.startsWith("qst:")) {
           if (interaction.message?.flags.has(MessageFlags.Ephemeral)) withBackButton(interaction, menu.MAIN_PREFIX);
@@ -163,7 +156,6 @@ module.exports = {
         // "game:" buttons above.
         if (interaction.customId.startsWith(cardGame.SUBMIT_MODAL_ID)) return await cardGame.handleSubmitModalSubmit(interaction);
         if (interaction.customId.startsWith("ord:")) return await orderClaims.handleModalSubmit(interaction);
-        if (interaction.customId.startsWith("war:")) return await war.handleModal(interaction);
         if (interaction.customId.startsWith(questBoard.CLAIM_MODAL_PREFIX)) return await questBoard.handleClaimModal(interaction);
         if (bountyFlow.isBountyComponent(interaction.customId)) {
           if (interaction.message?.flags.has(MessageFlags.Ephemeral)) withBackButton(interaction, menu.MAIN_PREFIX);

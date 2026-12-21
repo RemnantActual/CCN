@@ -10,8 +10,6 @@ const siteOrder = require("./orders/siteOrder");
 const { runQuestSweep } = require("./quests/board");
 const { pollUploads } = require("./uploads");
 const { runBirthdaySweep } = require("./birthdays");
-const war = require("./war");
-const warAlerts = require("./warAlerts");
 
 const MS_PER_HOUR = 3600000;
 
@@ -165,14 +163,7 @@ function startScheduler(client) {
   cron.schedule("* * * * *", () => {
     runQuestSweep(client).catch((err) => console.error("Quest sweep failed:", err));
   });
-  // The war: earnings waiting to go out, and last hour's chat (src/lib/war.js).
-  cron.schedule("* * * * *", () => {
-    war.tick().catch((err) => console.error("War earnings failed:", err));
-  });
-  // WAR ALERTs to war.alertChannel (src/lib/warAlerts.js).
-  cron.schedule("* * * * *", () => {
-    warAlerts.tick(client).catch((err) => console.error("War alerts failed:", err));
-  });
+  // The war (outbox, WAR ALERTs, the map) runs in Remnant Division Core Systems, which shares this database.
   // New YouTube uploads from the curated channel list.
   cron.schedule("*/10 * * * *", () => {
     pollUploads(client).catch((err) => console.error("Upload poll failed:", err));
