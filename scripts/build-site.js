@@ -28,10 +28,12 @@ const inlineJson = (v) => JSON.stringify(v).replace(/</g, "\\u003c");
 // ---------- shared vocab (mirrors src/lib/tokens.js, permissions.js, cyberware.js) ----------
 
 const TIERS = [
-  { key: "randoms", label: "Randoms / Vetting", blurb: "New arrivals. Paperwork pending, finding their feet." },
-  { key: "cognizants", label: "Cognizants", blurb: "Onboarded agents. Expected to check in." },
-  { key: "trustedFew", label: "Trusted Few", blurb: "Staff. Run orders, quests, vetting and check-ins." },
-  { key: "council", label: "All-Knowing Council", blurb: "Leadership." }
+  { key: "randoms", label: "Clearance Level 0", blurb: "New arrivals. Paperwork pending, finding their feet." },
+  { key: "level1", label: "Clearance Level 1", blurb: "Cleared past the door, not yet an agent." },
+  { key: "cognizants", label: "Clearance Level 2", blurb: "Onboarded agents. Expected to check in." },
+  { key: "level3", label: "Clearance Level 3", blurb: "Agents who have earned more trust." },
+  { key: "trustedFew", label: "Clearance Level 4", blurb: "Staff. Run orders, quests, vetting and check-ins." },
+  { key: "council", label: "Clearance Level 5", blurb: "The Council. Leadership." }
 ];
 const tierLabel = (k) => TIERS.find((t) => t.key === k)?.label ?? k;
 
@@ -74,7 +76,7 @@ const costText = (cost, plus = 0) => Object.entries(cost).map(([k, n]) => `${n +
 
 const TIER_ART = { randoms: "vetting", cognizants: "cognizant", trustedFew: "trusted", council: "council" };
 const ranks = `<ol class="tiers">${TIERS.map((t, i) =>
-  `<li><img src="{{ROOT}}assets/art/${TIER_ART[t.key]}.webp" width="160" height="160" alt="" loading="lazy"><span class="lvl">Tier 0${i + 1}</span><b>${esc(t.label)}</b><small>${esc(t.blurb)}</small></li>`
+  `<li>${TIER_ART[t.key] ? `<img src="{{ROOT}}assets/art/${TIER_ART[t.key]}.webp" width="160" height="160" alt="" loading="lazy">` : ""}<span class="lvl">Level ${i}</span><b>${esc(t.label)}</b><small>${esc(t.blurb)}</small></li>`
 ).join("")}</ol>`;
 
 const vetting = `<ul>${(config.vettingChecklist ?? []).map((v) => `<li>${esc(v)}</li>`).join("")}</ul>`;

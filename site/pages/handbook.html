@@ -9,7 +9,7 @@
     <p>Contents</p>
     <ol>
       <li><a href="#start">Getting started</a></li>
-      <li><a href="#ranks">Ranks &amp; check-ins</a></li>
+      <li><a href="#ranks">Clearance &amp; check-ins</a></li>
       <li><a href="#m">The /m menu</a></li>
       <li><a href="#tokens">Tokens</a></li>
       <li><a href="#rewards">Rewards &amp; custom roles</a></li>
@@ -31,13 +31,13 @@
     <p>Most results are private to you. Add <code>public:True</code> when you run it (<code>/m public:True</code>) and tools like Tarot, Bible Verse, Revelation, Tokens and Cyberware post for the channel instead.</p>
     <p>Lost? <code>/help</code> lists the commands you can use.</p>
 
-    <h2 id="ranks">Ranks &amp; check-ins</h2>
-    <p>Members are sorted into four ranks, lowest to highest:</p>
+    <h2 id="ranks">Clearance &amp; check-ins</h2>
+    <p>Members are sorted into six clearance levels, lowest to highest:</p>
     {{RANKS}}
-    <p>New arrivals start in Vetting. Filling in the Remnant Division intake form (the "paperwork", <b>/m → Intake</b>) is the first step out of it. <b>/m → Status</b> shows your rank and your vetting checklist:</p>
+    <p>New arrivals start at Clearance Level 0. Filling in the Remnant Division intake form (the "paperwork", <b>/m → Intake</b>) is the first step up. <b>/m → Status</b> shows your clearance level and your vetting checklist:</p>
     {{VETTING}}
     <h3>Check-ins</h3>
-    <p>Cognizants and above are expected to check in about every {{CHECKIN_HOURS}} hours. Press <b>/m → Checkin</b> to confirm you're fine. If your window runs out, staff get an alert and may send you a nudge by DM. Staff can give someone a different window.</p>
+    <p>Clearance Level 2 and up are expected to check in about every {{CHECKIN_HOURS}} hours. Press <b>/m → Checkin</b> to confirm you're fine. If your window runs out, staff get an alert and may send you a nudge by DM. Staff can give someone a different window.</p>
 
     <h2 id="m">The /m menu</h2>
     <p>The buttons come in colour-coded rows.</p>
@@ -46,7 +46,7 @@
         <div class="cat">🟩 User</div>
         <dl>
           <dt>Checkin</dt><dd>Tell CCN you're fine. Resets your check-in window.</dd>
-          <dt>Status</dt><dd>Your rank and vetting checklist.</dd>
+          <dt>Status</dt><dd>Your clearance level and vetting checklist.</dd>
           <dt>Tokens</dt><dd>Your balance, token fusions, the Rewards list, your referral stats and your custom roles. See <a href="#tokens">Tokens</a>.</dd>
           <dt>Cyberware</dt><dd>Your installed chrome, the catalog, and the server roster. See <a href="#cyberware">Cyberware</a>.</dd>
           <dt>Task</dt><dd>Make a to-do: pick who's in on it (or just you), give it a title, and CCN opens a private thread for it. The creator can raise its priority (up to CRITICAL, which pings everyone on it), set a one-off reminder from 15 minutes to 7 days, and mark it complete. Completing a task deletes its thread.</dd>
@@ -109,7 +109,7 @@
       <li>Some quests are <b>tracked automatically</b>: vote in a poll, react to a message, post in a channel, spend time in voice, play a game, check in, or recruit someone. Just do it and you're paid.</li>
       <li>Others need <b>proof</b>: press <b>Complete: submit proof</b> and staff review it. If it's denied you can submit again.</li>
       <li>You can drop a quest any time before you've sent proof. <b>📜 My quest list</b> shows everything you've taken on.</li>
-      <li>Quests have ranks, and you need the matching member rank to take one:</li>
+      <li>Quests have ranks, and you need the matching clearance level to take one:</li>
     </ul>
     {{QUEST_RANKS}}
     <h3>Bounties</h3>
@@ -124,8 +124,8 @@
       <thead><tr><th>Your recruit…</th><th>You earn</th></tr></thead>
       <tbody>
         <tr><td>Joins (account at least 7 days old)</td><td>2 random Tier I tokens</td></tr>
-        <tr><td>Reaches Cognizant</td><td>2 random Tier II tokens</td></tr>
-        <tr><td>Reaches Trusted Few</td><td>1 Tier III token</td></tr>
+        <tr><td>Reaches Clearance Level 2</td><td>2 random Tier II tokens</td></tr>
+        <tr><td>Reaches Clearance Level 4</td><td>1 Tier III token</td></tr>
       </tbody>
     </table></div>
     <p class="small muted">Each step pays once per recruit, and someone leaving and rejoining doesn't pay again. Your referral stats are on the Tokens panel. A live "recruit someone" order or quest pays on top.</p>
@@ -158,6 +158,6 @@
 
     <h2 id="staff">Reaching staff</h2>
     <p><b>DM CCN.</b> Anything you send the bot in DMs goes to staff, and their replies come back to you as DMs from CCN. Images and reactions come through in both directions.</p>
-    <p>For bugs, use <b>/m → Report a Bug/Issue</b>. Trusted Few and Council run things through a separate staff menu, <code>/a</code>: check-ins, ranks, orders, quests and moderation.</p>
+    <p>For bugs, use <b>/m → Report a Bug/Issue</b>. Levels 4 and 5 run things through a separate staff menu, <code>/a</code>: check-ins, clearance levels, orders, quests and moderation.</p>
   </article>
 </div>
