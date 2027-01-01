@@ -74,7 +74,7 @@ const costText = (cost, plus = 0) => Object.entries(cost).map(([k, n]) => `${n +
 
 // ---------- generated fragments ----------
 
-const TIER_ART = { randoms: "vetting", cognizants: "cognizant", trustedFew: "trusted", council: "council" };
+const TIER_ART = { randoms: "vetting", level1: "level1", cognizants: "cognizant", level3: "level3", trustedFew: "trusted", council: "council" };
 const ranks = `<ol class="tiers">${TIERS.map((t, i) =>
   `<li>${TIER_ART[t.key] ? `<img src="{{ROOT}}assets/art/${TIER_ART[t.key]}.webp" width="160" height="160" alt="" loading="lazy">` : ""}<span class="lvl">Level ${i}</span><b>${esc(t.label)}</b><small>${esc(t.blurb)}</small></li>`
 ).join("")}</ol>`;
